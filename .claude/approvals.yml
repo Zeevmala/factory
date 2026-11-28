@@ -39,5 +39,8 @@ rules:
     paths:
       - "design/lab/PROGRAM.md"
       - "design/lab/harness/**"
+      - "design/lab/tools/ledger.mjs"
       - "design/test/**"
+      - "design/lib/**"
+      - "design/scripts/**"
     verdict: { claude: comments, seats: [{ count: 1, from: humans }] }

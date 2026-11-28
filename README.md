@@ -9,14 +9,17 @@ Every run reads a shared brain (`brain/`: facts, voice, principles, decisions, p
 ```
 .github/workflows/   build.yml, review.yml, drift.yml   reusable workflows (all the logic)
                      curate.yml                         weekly loop; runs in this repo only
+                     lab.yml, design.yml                the design lab's weekly cycle; the design system's checks
 prompts/             build.md, review.md, drift.md,     what each run is told
-                     curate.md
+                     curate.md, lab-scout.md,
+                     lab-experiment.md
 brain/               facts, voice, principles,          shared context every run reads
                      decisions, playbooks, digests
 profiles/            node/, python/                     starting gate files per stack
 caller/              files copied into each project
 ship/                REVIEW.md, .claude/approvals.yml           Claude Ship files, copied with -ClaudeShip
-design/              Cartowolf design system and its lab        see design/README.md
+design/              Cartowolf design system and its lab        see design/README.md, design/lab/README.md
+REVIEW.md, .claude/  Claude Ship files for this repository itself
 Deploy-Factory.ps1   publish or update this repository
 Add-FactoryRepo.ps1  connect one project
 ```
@@ -57,6 +60,26 @@ curate PR: digests/<week>.md + playbooks  ◀── Friday curate run reads ever
 - **Cost per job.** Every run and review comment carries its cost (API-equivalent USD) and turn count, plus a machine-readable `<!-- factory-cost -->` line. The digest totals them per project and per merged ticket.
 - **Curate.** Fridays 06:37 UTC, or by hand from the Actions tab. The agent runs with a read-only token and may edit only `brain/playbooks/` and `brain/digests/`; a separate job applies the patch only if every path is a plain Markdown file under those two folders. Facts, voice, principles, stack and decisions change only when you edit them. It reads public projects only; a private one shows up as unreadable in the digest.
 - **Private context stays out.** This repo is public. Customer data, private numbers and your personal notes go in a private repository that runs do not read.
+
+## The design system and its lab
+
+`design/` holds Cartowolf, the cartographic design system every map app the factory builds draws from: tokens, basemap flavors, data palettes, MapLibre recipes and the checks that hold them together. Build and review runs receive its brand book with the brain, and apply it where a project uses the system.
+
+`design/lab/` is a second brain, for one question: what makes a map good, and how do we know? It has what the first brain lacks, an evaluator.
+
+```
+PROGRAM.md (you) ─▶ scout ─▶ experiment ─▶ measure ─▶ publish ─▶ pull request ─▶ you merge
+                    web,      token values,   harness on a   ledger rows from        │
+                    no write  no web          clean checkout the gate's output       ▼
+                                                                     tokens · findings · INDEX.md
+```
+
+- **It measures.** A scorecard computes about a hundred numbers from the tokens (how far apart categories are for seven ways of seeing, how even a ramp is, how much contrast a label keeps on every ground), and MapLibre draws probe scenes in headless Chromium so the pixels can be measured too.
+- **It keeps or discards by arithmetic.** Something short of its target must improve; nothing may move away from one. The first dark palette of this version was discarded by that rule and replaced by a better one.
+- **It remembers.** Sources with their licences, hypotheses, every experiment kept or discarded, and findings with an evidence grade and a review date, all in git. `design/lab/INDEX.md` is where a run, or you, starts.
+- **It cannot reach its judge.** The harness, the thresholds, the tests and the programme are yours. The loop changes token values and writes findings; a script checks every path.
+
+It is off until you set the repository variable `LAB_ENABLED` to `true`. Then it runs on Tuesdays, or by hand; a good first run is `workflow_dispatch` with hypothesis `H-0012`. Settings: `LAB_SCOUT_MODEL` and `LAB_EXPERIMENT_MODEL` (default `sonnet`), `LAB_SCOUT_MAX_TURNS` (`40`), `LAB_EXPERIMENT_MAX_TURNS` (`60`).
 
 ## Claude Ship
 
@@ -185,6 +208,12 @@ Verified here: workflows pass `actionlint` (callers and reusable workflows toget
 
 The brain and loop were checked the same way: the curate gather step against a scratch project (a lesson from this week collected, an old one skipped, a malformed `projects.txt` line and an unreadable repo skipped); the curate publish check against nine patches (accepted only the plain Markdown one under the allowed folders; rejected a symlink, binary, executable, rename, nested path, non-Markdown file, a forged edit to a prompt, and a `..` path); the brain fetch from `main` with fallback to `v1`; the append-only warning on five branches; cost parsing; and both PowerShell scripts under 7.4 against a stand-in `gh`.
 
+The design system: 70 checks pass under Node 22 (`node --test design/test/*.test.mjs`), and the rendered check passes with MapLibre GL JS 6.20.0 in headless Chromium, twice with identical output. The colour maths matches colorspacious, apca-w3 and DaltonLens reference values. Every recipe's output is accepted by MapLibre's style validator. The gate judged this version against the previous tokens: 149 measures, 48 improved, none moved away from its target.
+
+The lab's cycle: the measure and publish steps of `lab.yml` ran, as written in the workflow, against a scratch clone in five cases: a kept change (tokens, regenerated files, ledger rows and a finding committed), a discarded one (ledger rows only; a finding that edited an existing file dropped; an unknown source id stripped), a patch that also loosened a threshold (refused by measure, and again by publish when handed a forged verdict), and a cycle with no change. The step that cleans the scout's file ran against a hostile one (a non-https link, control characters, wrong shapes, extra keys) and against one that was not JSON. The brand-book hand-off in `build.yml` and `review.yml` ran on its fetch, fallback and missing-file paths.
+
+Not verified: the lab's two agent jobs (they need the action and a credential), and Playwright's browser install on a GitHub runner. The rendered scenes are synthetic; no real tile set has been drawn.
+
 The Claude Ship pieces: the wider protected-path revert against a scratch repository (a run that edited `REVIEW.md`, the root policy, a nested policy and a classifier had all four undone and its other changes kept; a clean branch was left alone); the check-run filter the curate run uses against sample API output; `Add-FactoryRepo.ps1` under PowerShell 7.4 with and without `-ClaudeShip`.
 
 Not verified, because it needs a Claude Team or Enterprise organisation: anything Claude Ship does. The policy file parses as YAML and follows the published reference; no `Claude Approvals` check has evaluated it. Whether Code Review reviews pull requests opened by `github-actions` automatically is not stated in its documentation (drafts and forks are the documented exceptions); if it does not, comment `@claude review`.
@@ -211,4 +240,5 @@ Edit this repository, then run `./Deploy-Factory.ps1` again. It pushes `main` an
 | Read-only agent job with a separate publishing job | pattern from [github/gh-aw](https://github.com/github/gh-aw) |
 | Always / Ask first / Never block in `CLAUDE.md` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) |
 | Second reviewer, fixes on request and policy-bound approval | [Claude Ship](https://code.claude.com/docs/en/claude-ship): Code Review, PR Steward, Claude Approvals |
+| Evaluator a loop cannot edit, fixed budget per experiment, keep or discard | [karpathy/autoresearch](https://github.com/karpathy/autoresearch); Pareto selection from [GEPA](https://github.com/gepa-ai/gepa); edits by id, never a rewrite, from [ACE](https://arxiv.org/abs/2510.04618) |
 | Shared brain, facts file, append-only dated entries, weekly playbook rewrite, cost per job | Greg Isenberg's "most AI-pilled company" list (items 1–9, 30, 38–41), adapted to a public repo |

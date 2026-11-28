@@ -1,0 +1,528 @@
+name: lab
+
+# The design lab's weekly cycle. Runs in the factory repository only.
+#
+#   scout       an agent searches the web for sources and testable ideas        (read-only token, no shell, no edits)
+#   experiment  an agent changes token values to test one hypothesis            (read-only token, no web)
+#   measure     no agent: applies the token patch to a clean checkout, runs the
+#               tests and the gate with rendered scenes                         (read-only token)
+#   publish     no agent: checks every path, rebuilds, records the cycle in the
+#               ledger from the gate's own output, opens one pull request       (write token, runs nothing from the patch)
+#
+# The job that reads the web cannot write; the job that writes cannot read the web;
+# the job that judges has no agent in it; a person merges. A discarded experiment
+# still opens a pull request: it carries the ledger rows and leaves the tokens alone.
+#
+# Off unless the repository variable LAB_ENABLED is 'true'. See design/lab/README.md.
+
+on:
+  schedule:
+    - cron: "41 13 * * 2" # Tuesdays 13:41 UTC
+  workflow_dispatch:
+    inputs:
+      hypothesis:
+        description: "Hypothesis to test (H-nnnn). Empty = the run chooses."
+        type: string
+        required: false
+      scout:
+        description: "Search the web first"
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: factory-lab
+  cancel-in-progress: false
+
+env:
+  PLAYWRIGHT_VERSION: 1.63.0
+  # The only files an experiment may change, and where a finding may be added.
+  TOKEN_PATHS: '^design/tokens/(core|theme\.light|theme\.dark)\.tokens\.json$'
+  FINDING_PATHS: '^design/lab/findings/F-[0-9]{4}-[a-z0-9-]{3,60}\.md$'
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      go: ${{ steps.check.outputs.go }}
+      cycle: ${{ steps.check.outputs.cycle }}
+    steps:
+      - name: Should a cycle run?
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ENABLED: ${{ vars.LAB_ENABLED || 'false' }}
+        run: |
+          set -euo pipefail
+          echo "cycle=$(date -u +%Y-%m-%d)-${GITHUB_RUN_ID}" >> "$GITHUB_OUTPUT"
+          if [ "$ENABLED" != "true" ]; then
+            echo "The lab is off. Set the repository variable LAB_ENABLED to 'true' to run it."
+            echo "go=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # Unread results are not progress: with two lab pull requests waiting, do not add a third.
+          waiting=$(gh pr list --repo "$REPO" --state open --limit 100 --json headRefName --jq '[.[] | select(.headRefName | startswith("lab/"))] | length')
+          if [ "$waiting" -ge 2 ]; then
+            echo "$waiting lab pull requests are open. Merge or close them first."
+            echo "go=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "go=true" >> "$GITHUB_OUTPUT"
+
+  scout:
+    needs: preflight
+    if: needs.preflight.outputs.go == 'true' && (github.event_name == 'schedule' || inputs.scout)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Prepare
+        run: |
+          set -euo pipefail
+          mkdir -p .factory-run
+          printf '%s\n' ".factory-run/" >> .git/info/exclude
+          cp prompts/lab-scout.md .factory-run/prompt.md
+
+      - name: Scout
+        id: claude
+        continue-on-error: true
+        uses: anthropics/claude-code-action@4fa93a88de49bbef68b10eb15aabedf28ca0e1ed # v1.0.271
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ github.token }} # read-only in this job
+          prompt: |
+            You are the design lab's unattended scout run.
+            Read `.factory-run/prompt.md` for your instructions, then do the work.
+          # This run reads pages anyone can write. It has no shell and can write one file.
+          settings: |
+            {
+              "permissions": {
+                "deny": [
+                  "Edit(./design/**)",
+                  "Edit(./brain/**)",
+                  "Edit(./prompts/**)",
+                  "Edit(./profiles/**)",
+                  "Edit(./caller/**)",
+                  "Edit(./ship/**)",
+                  "Edit(./.github/**)",
+                  "Edit(./.claude/**)",
+                  "Edit(./*.md)",
+                  "Edit(./*.ps1)",
+                  "Read(.env)",
+                  "Read(*.pem)",
+                  "Read(**/secrets/**)"
+                ]
+              }
+            }
+          claude_args: |
+            --max-turns ${{ vars.LAB_SCOUT_MAX_TURNS || '40' }}
+            --model ${{ vars.LAB_SCOUT_MODEL || 'sonnet' }}
+            --allowedTools "Read,Glob,Grep,LS,WebSearch,WebFetch,Write"
+
+      - name: Package what the scout found
+        env:
+          EXEC_FILE: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/out"
+          mkdir -p "$out"
+          # Keep only the expected fields, as strings cut to length. Everything else is dropped.
+          if [ -s .factory-run/scout.json ] && [ "$(wc -c < .factory-run/scout.json)" -le 65536 ] \
+             && jq -e 'type == "object"' .factory-run/scout.json >/dev/null 2>&1; then
+            jq '
+              def text(n): (. // "") | tostring | gsub("[\u0001-\u001f\u007f]"; " ") | .[0:n];
+              def list(n): if type == "array" then .[:n] else [] end;
+              {
+                sources: [(.sources | list(8))[] | select(type == "object") | select((.url // "") | tostring | test("^https://[^\\s]+$"))
+                  | { url: (.url | text(300)), title: (.title | text(200)), kind: (.kind | text(20)), licence: (.licence | text(80)), read: (.read | text(10)), watch: (.watch | text(200)) }],
+                hypotheses: [(.hypotheses | list(5))[] | select(type == "object")
+                  | { statement: (.statement | text(400)), metric: (.metric | text(80)), because: (.because | text(400)), source_url: (.source_url | text(300)) }],
+                needs_person: [(.needs_person | list(8))[] | text(400)],
+                anomalies: [(.anomalies | list(8))[] | text(400)]
+              }' .factory-run/scout.json > "$out/scout.json" || { rm -f "$out/scout.json"; echo "::warning::The scout's file could not be read as the expected shape; dropped."; }
+          else
+            echo "::warning::The scout produced no usable file."
+          fi
+          cost_cents=""
+          if [ -n "${EXEC_FILE:-}" ] && [ -s "$EXEC_FILE" ]; then
+            cost_cents=$(jq -r '[.[] | select(.type == "result")] | last | .total_cost_usd // empty | . * 100 | round' "$EXEC_FILE" 2>/dev/null || true)
+          fi
+          echo "cost_cents=$cost_cents" > "$out/scout-result.txt"
+
+      - name: Hand over
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: lab-scout
+          path: ${{ runner.temp }}/out
+          if-no-files-found: ignore
+          retention-days: 7
+
+  experiment:
+    needs: [preflight, scout]
+    # A failed or skipped scout does not stop the cycle: the ledger has hypotheses waiting.
+    if: always() && needs.preflight.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+
+      - name: Fetch the scout's file
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: lab-scout
+          path: ${{ runner.temp }}/scout
+
+      - name: Prepare
+        env:
+          REQUESTED: ${{ inputs.hypothesis }}
+        run: |
+          set -euo pipefail
+          mkdir -p .factory-run/base-tokens
+          printf '%s\n' ".factory-run/" >> .git/info/exclude
+          cp prompts/lab-experiment.md .factory-run/prompt.md
+          cp design/tokens/*.tokens.json .factory-run/base-tokens/
+          if [ -s "$RUNNER_TEMP/scout/scout.json" ]; then cp "$RUNNER_TEMP/scout/scout.json" .factory-run/scout.json; fi
+          if [[ "${REQUESTED:-}" =~ ^H-[0-9]{4}$ ]]; then echo "$REQUESTED" > .factory-run/requested-hypothesis.txt; fi
+
+      - name: Experiment
+        id: claude
+        continue-on-error: true
+        uses: anthropics/claude-code-action@4fa93a88de49bbef68b10eb15aabedf28ca0e1ed # v1.0.271
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ github.token }} # read-only in this job
+          prompt: |
+            You are the design lab's unattended experiment run.
+            Read `.factory-run/prompt.md` for your instructions, then do the work.
+          # Enforced by Claude Code itself: the evaluator and everything a person owns are out of reach.
+          settings: |
+            {
+              "permissions": {
+                "deny": [
+                  "Edit(./design/lab/harness/**)",
+                  "Edit(./design/lab/ledger/**)",
+                  "Edit(./design/lab/tools/**)",
+                  "Edit(./design/lab/PROGRAM.md)",
+                  "Edit(./design/lab/README.md)",
+                  "Edit(./design/test/**)",
+                  "Edit(./design/lib/**)",
+                  "Edit(./design/scripts/**)",
+                  "Edit(./design/system/**)",
+                  "Edit(./brain/**)",
+                  "Edit(./prompts/**)",
+                  "Edit(./profiles/**)",
+                  "Edit(./caller/**)",
+                  "Edit(./ship/**)",
+                  "Edit(./.github/**)",
+                  "Edit(./.claude/**)",
+                  "Edit(./*.md)",
+                  "Edit(./*.ps1)",
+                  "Read(.env)",
+                  "Read(*.pem)",
+                  "Read(**/secrets/**)"
+                ]
+              }
+            }
+          claude_args: |
+            --max-turns ${{ vars.LAB_EXPERIMENT_MAX_TURNS || '60' }}
+            --model ${{ vars.LAB_EXPERIMENT_MODEL || 'sonnet' }}
+            --allowedTools "Read,Write,Edit,Glob,Grep,LS,Bash(node design/scripts/build.mjs:*),Bash(node design/lab/harness/scorecard.mjs:*),Bash(node design/lab/harness/gate.mjs:*),Bash(node design/lab/tools/palette-search.mjs:*),Bash(node design/lab/tools/ramp-respace.mjs:*),Bash(node design/lab/tools/bivariate-build.mjs:*),Bash(node --test:*),Bash(cp .factory-run/base-tokens/:*),Bash(git diff:*),Bash(git status:*)"
+
+      - name: Package the proposal
+        env:
+          EXEC_FILE: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/out"
+          mkdir -p "$out" design/lab/findings
+          # The token change: source files only. Generated files are rebuilt by the jobs that follow.
+          git diff --binary --no-renames -- design/tokens > "$out/tokens.patch"
+          git add -A -- design/lab/findings
+          git diff --cached --binary --no-renames -- design/lab/findings > "$out/findings.patch"
+          if [ -s .factory-run/proposal.json ] && [ "$(wc -c < .factory-run/proposal.json)" -le 16384 ] \
+             && jq -e 'type == "object"' .factory-run/proposal.json >/dev/null 2>&1; then
+            jq '{hypothesis_id, statement, metric, source_ids: (if (.source_ids | type) == "array" then .source_ids[:12] else [] end), change, prediction, needs_person}' .factory-run/proposal.json > "$out/proposal.json"
+          else
+            echo "::warning::The run wrote no usable proposal."
+          fi
+          cost_cents=""
+          if [ -n "${EXEC_FILE:-}" ] && [ -s "$EXEC_FILE" ]; then
+            cost_cents=$(jq -r '[.[] | select(.type == "result")] | last | .total_cost_usd // empty | . * 100 | round' "$EXEC_FILE" 2>/dev/null || true)
+          fi
+          echo "cost_cents=$cost_cents" > "$out/experiment-result.txt"
+          echo "tokens.patch: $(wc -l < "$out/tokens.patch") lines; findings.patch: $(wc -l < "$out/findings.patch") lines"
+
+      - name: Hand over
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: lab-experiment
+          path: ${{ runner.temp }}/out
+          if-no-files-found: ignore
+          retention-days: 7
+
+  measure:
+    needs: [preflight, experiment]
+    if: always() && needs.preflight.outputs.go == 'true' && needs.experiment.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+
+      - name: Fetch the proposal
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: lab-experiment
+          path: ${{ runner.temp }}/run
+
+      # The evaluator is this checkout's own code. The patch may change three JSON files and nothing else.
+      - name: Apply the token change
+        id: apply
+        run: |
+          set -euo pipefail
+          patch="$RUNNER_TEMP/run/tokens.patch"
+          cp -r design/tokens "$RUNNER_TEMP/base-tokens"
+          if [ ! -s "$patch" ]; then echo "changed=false" >> "$GITHUB_OUTPUT"; echo "The run changed no token."; exit 0; fi
+          if grep -qE '^(GIT binary patch|Binary files |similarity index|rename (from|to) |copy (from|to) |new file |deleted file )' "$patch" \
+             || grep -E '^(old |new )?mode ' "$patch" | grep -qvE 'mode 100644$'; then
+            echo "::error::The token patch adds, deletes, renames or changes the mode of a file. Not applied."; exit 1
+          fi
+          git apply --check "$patch"
+          bad=$(git apply --numstat "$patch" | cut -f3- | grep -vE "$TOKEN_PATHS" || true)
+          if [ -n "$bad" ]; then echo "::error::The token patch touches other files:"; echo "$bad"; exit 1; fi
+          git apply "$patch"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Rebuild and run the design system's checks
+        id: checks
+        if: steps.apply.outputs.changed == 'true'
+        run: |
+          set -uo pipefail
+          tests=fail
+          if node design/scripts/build.mjs --fix-components > "$RUNNER_TEMP/build.log" 2>&1 \
+             && node --test design/test/*.test.mjs > "$RUNNER_TEMP/tests.log" 2>&1; then tests=pass; fi
+          tail -n 40 "$RUNNER_TEMP/build.log" "$RUNNER_TEMP/tests.log" 2>/dev/null || true
+          echo "tests=$tests" >> "$GITHUB_OUTPUT"
+
+      - name: Install the renderer
+        if: steps.apply.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          npm ci --prefix design/lab/harness
+          # Playwright is pinned here and kept out of the harness lockfile: its browser download belongs to the machine.
+          npm install --prefix design/lab/harness --no-save "playwright@$PLAYWRIGHT_VERSION"
+          npx --prefix design/lab/harness playwright install --with-deps chromium
+
+      - name: Gate
+        if: steps.apply.outputs.changed == 'true'
+        env:
+          TESTS: ${{ steps.checks.outputs.tests }}
+        run: |
+          set -uo pipefail
+          out="$RUNNER_TEMP/out"
+          mkdir -p "$out"
+          node design/lab/harness/gate.mjs --base "$RUNNER_TEMP/base-tokens" --candidate design/tokens --render --json > "$out/verdict.json" 2> "$RUNNER_TEMP/gate.err"
+          code=$?
+          cat "$RUNNER_TEMP/gate.err"
+          # 0 keep, 3 discard. Anything else is a crash of the harness on this candidate.
+          if [ "$code" != "0" ] && [ "$code" != "3" ]; then
+            jq -n --arg why "$(head -c 300 "$RUNNER_TEMP/gate.err")" '{verdict: "crash", reasons: ["the gate could not score the candidate: " + $why], improved: [], regressed: [], gateFailures: [], judged: 0}' > "$out/verdict.json"
+          fi
+          # A candidate that fails the design system's own tests is a discard whatever the gate measured.
+          if [ "$TESTS" != "pass" ] && [ "$(jq -r .verdict "$out/verdict.json")" = "keep" ]; then
+            jq '.verdict = "discard" | .reasons += ["the design system tests fail with this change"]' "$out/verdict.json" > "$out/v.json" && mv "$out/v.json" "$out/verdict.json"
+          fi
+          jq -r '"verdict: \(.verdict) \(.reasons | join("; "))"' "$out/verdict.json"
+          node design/lab/harness/render.mjs --out "$RUNNER_TEMP/scenes" > /dev/null 2>&1 || true
+
+      - name: No change, no verdict
+        if: steps.apply.outputs.changed != 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          jq -n '{verdict: "discard", reasons: ["the run kept no token change"], improved: [], regressed: [], gateFailures: [], judged: 0}' > "$RUNNER_TEMP/out/verdict.json"
+
+      - name: Hand the verdict to the publish job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: lab-verdict
+          path: ${{ runner.temp }}/out
+          retention-days: 7
+
+      - name: Keep the drawn scenes for the reviewer
+        if: steps.apply.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: lab-scenes
+          path: ${{ runner.temp }}/scenes
+          if-no-files-found: ignore
+          retention-days: 30
+
+  publish:
+    needs: [preflight, experiment, measure]
+    if: always() && needs.preflight.outputs.go == 'true' && needs.measure.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      CYCLE: ${{ needs.preflight.outputs.cycle }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+
+      - name: Fetch the proposal
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: lab-experiment
+          path: ${{ runner.temp }}/run
+
+      - name: Fetch the verdict
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: lab-verdict
+          path: ${{ runner.temp }}/verdict
+
+      - name: Fetch the scout's file
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: lab-scout
+          path: ${{ runner.temp }}/scout
+
+      # Everything here is this checkout's own code, with no dependencies, run on
+      # files whose every path has been checked. Nothing from the patch is executed.
+      - name: Record the cycle and open the pull request
+        run: |
+          set -euo pipefail
+          [[ "$CYCLE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]+$ ]] || { echo "::error::Bad cycle id '$CYCLE'"; exit 1; }
+          run="$RUNNER_TEMP/run"; verdict_file="$RUNNER_TEMP/verdict/verdict.json"
+          [ -s "$verdict_file" ] || { echo "::error::No verdict."; exit 1; }
+          [ -s "$run/proposal.json" ] || { echo "The run wrote no proposal: nothing to record."; exit 0; }
+          verdict=$(jq -r '.verdict // "crash"' "$verdict_file")
+          base_sha=$(git rev-parse HEAD)
+
+          plain() { # a patch of plain text files only: no binary data, no renames, every mode 100644
+            ! grep -qE '^(GIT binary patch|Binary files |similarity index|rename (from|to) |copy (from|to) )' "$1" \
+              && ! grep -E '^(new file |deleted file |old |new )?mode ' "$1" | grep -qvE 'mode 100644$'
+          }
+
+          # A kept experiment brings its token change. A discarded one leaves the tokens as they were.
+          if [ "$verdict" = "keep" ]; then
+            patch="$run/tokens.patch"
+            if ! plain "$patch" || grep -qE '^(new file |deleted file )' "$patch"; then echo "::error::The token patch is not a plain edit. Not applied."; exit 1; fi
+            git apply --check "$patch"
+            bad=$(git apply --numstat "$patch" | cut -f3- | grep -vE "$TOKEN_PATHS" || true)
+            [ -z "$bad" ] || { echo "::error::The token patch touches other files:"; echo "$bad"; exit 1; }
+            git apply "$patch"
+            node design/scripts/build.mjs --fix-components > /dev/null
+            node design/scripts/build.mjs
+          fi
+
+          cost=0
+          for f in "$RUNNER_TEMP/scout/scout-result.txt" "$run/experiment-result.txt"; do
+            c=$(grep -E '^cost_cents=[0-9]{1,8}$' "$f" 2>/dev/null | cut -d= -f2 || true)
+            cost=$((cost + ${c:-0}))
+          done
+
+          record=(node design/lab/tools/ledger.mjs record --proposal "$run/proposal.json" --verdict "$verdict_file"
+                  --base-sha "$base_sha" --run-url "$RUN_URL" --cost-cents "$cost" --date "${CYCLE:0:10}" --by lab)
+          if [ -s "$RUNNER_TEMP/scout/scout.json" ]; then record+=(--scout "$RUNNER_TEMP/scout/scout.json"); fi
+          recorded=$("${record[@]}")
+          echo "recorded: $recorded"
+
+          # Findings: new files in the findings folder only, and only if the ledger still checks out with them.
+          finding_note=""
+          fpatch="$run/findings.patch"
+          if [ -s "$fpatch" ]; then
+            added=$(git apply --numstat "$fpatch" | cut -f3-)
+            if plain "$fpatch" && ! grep -qE '^deleted file ' "$fpatch" && [ -z "$(grep -vE "$FINDING_PATHS" <<<"$added" || true)" ] \
+               && [ "$(grep -c '^new file ' "$fpatch")" = "$(wc -l <<<"$added" | tr -d ' ')" ] && git apply --check "$fpatch" 2>/dev/null; then
+              git apply "$fpatch"
+              node design/lab/tools/ledger.mjs index > /dev/null
+              if ! node design/lab/tools/ledger.mjs check > "$RUNNER_TEMP/ledger.log" 2>&1; then
+                while IFS= read -r f; do rm -f -- "$f"; done <<<"$added"
+                node design/lab/tools/ledger.mjs index > /dev/null
+                finding_note="A finding the run wrote was dropped: it did not pass the ledger's check ($(head -n 1 "$RUNNER_TEMP/ledger.log" | head -c 200))."
+              fi
+            else
+              finding_note="A finding the run wrote was dropped: its patch edits or deletes existing files, or adds a file outside design/lab/findings/."
+            fi
+          fi
+          node design/lab/tools/ledger.mjs check
+
+          branch="lab/$CYCLE"
+          experiment=$(jq -r .experiment <<<"$recorded")
+          hypothesis=$(jq -r .hypothesis <<<"$recorded")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q -B "$branch"
+          git add -A -- design
+          git commit -q -m "Lab $experiment ($hypothesis): $verdict"
+          git push -q -f origin "HEAD:refs/heads/$branch"
+
+          body="$RUNNER_TEMP/pr-body.md"
+          {
+            echo "Lab cycle $CYCLE ([log]($RUN_URL)): experiment **$experiment** on hypothesis **$hypothesis**. Cost: \$$(printf '%d.%02d' $((cost / 100)) $((cost % 100))) API-equivalent."
+            echo
+            if [ "$verdict" = "keep" ]; then
+              echo "The gate kept this change. Merging makes the new token values the system's; the drawn scenes are in the run's \`lab-scenes\` artifact: look at them before you merge."
+            else
+              echo "The gate did not keep this change, so the tokens are untouched. This pull request records the attempt in the ledger so the next cycle does not repeat it. Merge to remember it; close to forget it."
+            fi
+            echo
+            # The run's words are quoted as data. "@" is spelled out so they cannot notify anyone.
+            echo "**What the run says it did** (its words, unverified):"
+            echo
+            jq -r '"> " + ((.change // "(nothing)") | tostring | gsub("[\\r\\n]+"; " ") | gsub("@"; "(at)") | .[0:600])' "$run/proposal.json"
+            echo
+            echo "**What the gate measured** (the harness on a clean checkout; this is what counts):"
+            echo
+            node design/lab/harness/gate.mjs --report "$verdict_file"
+            needs=$(jq -r '(.needs_person // "") | tostring | gsub("[\\r\\n]+"; " ") | gsub("@"; "(at)") | .[0:600]' "$run/proposal.json")
+            if [ -n "$needs" ] && [ "$needs" != "null" ]; then echo; echo "**Needs a person** (the run's words):"; echo; echo "> $needs"; fi
+            if [ -n "$finding_note" ]; then echo; echo "$finding_note"; fi
+            echo
+            echo "Pull requests opened by a workflow do not start other workflows, so the \`design\` checks do not run here. The measure job ran the design system's tests on this change before the gate."
+            echo
+            echo '```text'
+            git diff --stat HEAD~1 HEAD
+            echo '```'
+          } > "$body"
+          gh pr create --repo "$REPO" --head "$branch" --title "Lab $experiment: $verdict ($hypothesis)" --body-file "$body"

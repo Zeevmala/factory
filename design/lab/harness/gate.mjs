@@ -3,6 +3,7 @@
  * base and the candidate with the same harness and applies thresholds.json.
  *
  *   node design/lab/harness/gate.mjs --base <tokens dir> --candidate <tokens dir> [--render] [--json]
+ *   node design/lab/harness/gate.mjs --report <verdict.json>      a stored verdict as Markdown
  *
  * Keep, when all of these hold:
  *   1. The candidate misses no gate the base holds, and is no further from any gate the base misses.
@@ -16,6 +17,7 @@
  * Exit code 0 for keep, 3 for discard, 1 for an error.
  */
 
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadThresholds, ruleFor, score } from "./scorecard.mjs";
@@ -98,6 +100,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   };
   /** @type {string[]} */
   const notes = [];
+  if (args.includes("--report")) {
+    const stored = JSON.parse(fs.readFileSync(path.resolve(args[args.indexOf("--report") + 1]), "utf8"));
+    console.log(report({ reasons: [], improved: [], regressed: [], gateFailures: [], judged: 0, ...stored }));
+    process.exit(0);
+  }
   try {
     const cards = { base: score(dir("base")), candidate: score(dir("candidate")) };
     if (args.includes("--render")) {

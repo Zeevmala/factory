@@ -197,6 +197,45 @@ const SCENES = {
   },
 };
 
+/**
+ * Every recipe in one style, scenes or no scenes: the relief, each label class,
+ * bivariate, confidence and dimming are not all drawn below, and must still be
+ * something the renderer's validator accepts.
+ * @param {ReturnType<typeof recipes>} cw
+ * @returns {object}
+ */
+function everyRecipe(cw) {
+  const empty = { type: "geojson", data: { type: "FeatureCollection", features: [] } };
+  const route = cw.route();
+  const zone = cw.area(cw.values.cat[1]);
+  const line = cw.line(cw.values.cat[2], 3);
+  const labels = ["country", "region", "city", "town", "neighbourhood", "road", "water", "poi"].map((kind) => {
+    const label = cw.label(/** @type {any} */ (kind));
+    return { id: `label-${kind}`, type: "symbol", source: "points", layout: { ...label.layout, "text-field": ["get", "name"] }, paint: label.paint };
+  });
+  return {
+    version: 8,
+    sources: { areas: empty, points: empty, lines: empty, dem: { type: "raster-dem", tiles: ["http://localhost/{z}/{x}/{y}.png"], tileSize: 256 } },
+    layers: [
+      { id: "land", type: "background", paint: { "background-color": cw.values.color.land } },
+      { id: "relief", type: "hillshade", source: "dem", ...cw.hillshade() },
+      { id: "classes", type: "fill", source: "areas", ...cw.choropleth(cw.classes("seq-hydro", ["get", "v"], [1, 2, 3, 4]), cw.confidence(["get", "n"], [30, 100])) },
+      { id: "classes-edge", type: "line", source: "areas", ...cw.choroplethOutline() },
+      { id: "two", type: "fill", source: "areas", ...cw.choropleth(cw.bivariate(["get", "a"], [1, 2], ["get", "b"], [1, 2])) },
+      { id: "zone", type: "fill", source: "areas", ...zone.fill },
+      { id: "zone-edge", type: "line", source: "areas", ...zone.outline },
+      { id: "line-casing", type: "line", source: "lines", ...line.casing },
+      { id: "line", type: "line", source: "lines", ...line.line },
+      { id: "route-casing", type: "line", source: "lines", ...route.casing },
+      { id: "route", type: "line", source: "lines", ...route.line },
+      { id: "amount", type: "circle", source: "points", paint: { "circle-color": cw.continuous("div-geyser", ["get", "t"], -2, 2), "circle-opacity": cw.dimUnless(["==", ["get", "id"], 1]) } },
+      { id: "kinds", type: "circle", source: "points", ...cw.point(cw.categories(["get", "kind"], ["a", "b", "c"])) },
+      ...labels,
+      { id: "selected", type: "line", source: "areas", ...cw.selection() },
+    ],
+  };
+}
+
 /** The page: builds each scene from pixel positions, draws it, and hands back its pixels. */
 const PAGE = `<!doctype html><meta charset="utf-8">
 <link rel="stylesheet" href="/maplibre/maplibre-gl.css">
@@ -422,6 +461,8 @@ export async function render(options = {}) {
         const id = `${theme}.${emphasis}`;
         const flavor = flavorOf(tokens, /** @type {any} */ (emphasis));
         const cw = recipes(toMapLibreValues(tokens, theme, /** @type {any} */ (emphasis)));
+        const invalid = validateStyleMin(/** @type {any} */ (everyRecipe(cw)));
+        if (invalid.length) throw new Error(`${id}: a recipe produces a style the renderer rejects: ${invalid.map((p) => p.message).join("; ")}`);
 
         for (const [name, scene] of Object.entries(SCENES)) {
           if (options.set && scene.set !== options.set) continue;

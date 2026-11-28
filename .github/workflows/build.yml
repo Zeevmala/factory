@@ -244,6 +244,12 @@ jobs:
             rm -rf .factory-run/brain
             if [ -d "$RUNNER_TEMP/factory-src/brain" ]; then cp -r "$RUNNER_TEMP/factory-src/brain" .factory-run/brain; fi
           fi
+          # The design system's brand book travels with the brain: the rules for maps and interfaces,
+          # for projects that use Cartowolf. Content, so it is read from the same ref as the brain.
+          mkdir -p .factory-run/design
+          git -C "$RUNNER_TEMP/factory-src" show FETCH_HEAD:design/system/project/README.md > .factory-run/design/BRANDBOOK.md 2>/dev/null \
+            || cp "$RUNNER_TEMP/factory-src/design/system/project/README.md" .factory-run/design/BRANDBOOK.md 2>/dev/null \
+            || rm -f .factory-run/design/BRANDBOOK.md
 
           {
             echo "# Ticket #$ISSUE"
