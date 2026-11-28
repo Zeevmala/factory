@@ -22,6 +22,7 @@ Everything else is proposed in words, in the cycle's proposal file, and reaches 
 - The evaluator: `design/lab/harness/`, `design/test/`, `design/lib/`, `design/scripts/`. A loop that edits its judge learns to pass, not to improve. If a measure is wrong or missing, say so in the proposal under `needs_person`.
 - This file, the brand book (`design/system/project/README.md`), the components, the fonts.
 - Token names. Adding, renaming or removing a token changes what apps consume and what the harness measures: a person does it.
+- The parameters the measures are taken at: `size.mark-min`, `opacity.fill-area`, `opacity.fill-choropleth`. Declaring the smallest mark larger makes categories "more distinct" without changing a colour. The gate refuses a candidate that touches them; a person changes them together with the thresholds.
 - Anything outside `design/`.
 
 ## How a change is judged

@@ -31,6 +31,8 @@ const EMPHASES = ["default", "muted"];
 /** Basemap colours that fill area: what data is drawn on. */
 const FILLS = ["land", "water", "greenspace", "built", "road-minor", "road-major", "road-motorway"];
 const CATEGORIES = [1, 2, 3, 4, 5, 6];
+/** Tokens the measures are taken at. A person changes these; a candidate that does is refused. */
+export const PARAMETERS = ["size.mark-min", "opacity.fill-area", "opacity.fill-choropleth"];
 
 /**
  * @param {TokenMap} tokens
@@ -85,6 +87,11 @@ export function score(dir) {
   const set = (/** @type {string} */ id, /** @type {number} */ value) => {
     if (Number.isFinite(value)) out[id] = round(value);
   };
+
+  // What the measures below are taken at. Reported so the gate can refuse a change to them:
+  // a category does not get more distinct because the smallest mark was declared larger.
+  const shared = loadTheme("light", dir);
+  for (const key of PARAMETERS) if (shared.has(key)) set(`param.${key}`, numberOf(shared, key, NaN));
 
   for (const theme of THEMES) {
     const tokens = loadTheme(theme, dir);

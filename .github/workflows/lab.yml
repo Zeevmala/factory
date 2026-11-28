@@ -37,9 +37,6 @@ concurrency:
 
 env:
   PLAYWRIGHT_VERSION: 1.63.0
-  # The only files an experiment may change, and where a finding may be added.
-  TOKEN_PATHS: '^design/tokens/(core|theme\.light|theme\.dark)\.tokens\.json$'
-  FINDING_PATHS: '^design/lab/findings/F-[0-9]{4}-[a-z0-9-]{3,60}\.md$'
 
 jobs:
   preflight:
@@ -215,7 +212,8 @@ jobs:
           prompt: |
             You are the design lab's unattended experiment run.
             Read `.factory-run/prompt.md` for your instructions, then do the work.
-          # Enforced by Claude Code itself: the evaluator and everything a person owns are out of reach.
+          # Enforced by Claude Code itself: the evaluator and everything a person owns are out of reach,
+          # and the only commands allowed are the lab's own scripts, none of which runs a file it is given.
           settings: |
             {
               "permissions": {
@@ -247,7 +245,7 @@ jobs:
           claude_args: |
             --max-turns ${{ vars.LAB_EXPERIMENT_MAX_TURNS || '60' }}
             --model ${{ vars.LAB_EXPERIMENT_MODEL || 'sonnet' }}
-            --allowedTools "Read,Write,Edit,Glob,Grep,LS,Bash(node design/scripts/build.mjs:*),Bash(node design/lab/harness/scorecard.mjs:*),Bash(node design/lab/harness/gate.mjs:*),Bash(node design/lab/tools/palette-search.mjs:*),Bash(node design/lab/tools/ramp-respace.mjs:*),Bash(node design/lab/tools/bivariate-build.mjs:*),Bash(node --test:*),Bash(cp .factory-run/base-tokens/:*),Bash(git diff:*),Bash(git status:*)"
+            --allowedTools "Read,Write,Edit,Glob,Grep,LS,Bash(node design/lab/tools/try.mjs),Bash(node design/lab/tools/try.mjs --restore),Bash(node design/lab/harness/scorecard.mjs --table),Bash(node design/lab/tools/palette-search.mjs:*),Bash(node design/lab/tools/ramp-respace.mjs:*),Bash(node design/lab/tools/bivariate-build.mjs:*)"
 
       - name: Package the proposal
         env:
@@ -304,7 +302,8 @@ jobs:
           name: lab-experiment
           path: ${{ runner.temp }}/run
 
-      # The evaluator is this checkout's own code. The patch may change three JSON files and nothing else.
+      # The evaluator is this checkout's own code. The patch may modify three JSON files and nothing else:
+      # check-patch applies it in a throwaway worktree and reads what git actually staged.
       - name: Apply the token change
         id: apply
         run: |
@@ -312,13 +311,7 @@ jobs:
           patch="$RUNNER_TEMP/run/tokens.patch"
           cp -r design/tokens "$RUNNER_TEMP/base-tokens"
           if [ ! -s "$patch" ]; then echo "changed=false" >> "$GITHUB_OUTPUT"; echo "The run changed no token."; exit 0; fi
-          if grep -qE '^(GIT binary patch|Binary files |similarity index|rename (from|to) |copy (from|to) |new file |deleted file )' "$patch" \
-             || grep -E '^(old |new )?mode ' "$patch" | grep -qvE 'mode 100644$'; then
-            echo "::error::The token patch adds, deletes, renames or changes the mode of a file. Not applied."; exit 1
-          fi
-          git apply --check "$patch"
-          bad=$(git apply --numstat "$patch" | cut -f3- | grep -vE "$TOKEN_PATHS" || true)
-          if [ -n "$bad" ]; then echo "::error::The token patch touches other files:"; echo "$bad"; exit 1; fi
+          node design/lab/tools/check-patch.mjs tokens "$patch"
           git apply "$patch"
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
@@ -326,7 +319,7 @@ jobs:
         id: checks
         if: steps.apply.outputs.changed == 'true'
         run: |
-          set -uo pipefail
+          set -euo pipefail
           tests=fail
           if node design/scripts/build.mjs --fix-components > "$RUNNER_TEMP/build.log" 2>&1 \
              && node --test design/test/*.test.mjs > "$RUNNER_TEMP/tests.log" 2>&1; then tests=pass; fi
@@ -347,15 +340,18 @@ jobs:
         env:
           TESTS: ${{ steps.checks.outputs.tests }}
         run: |
-          set -uo pipefail
+          set -euo pipefail
           out="$RUNNER_TEMP/out"
           mkdir -p "$out"
-          node design/lab/harness/gate.mjs --base "$RUNNER_TEMP/base-tokens" --candidate design/tokens --render --json > "$out/verdict.json" 2> "$RUNNER_TEMP/gate.err"
-          code=$?
-          cat "$RUNNER_TEMP/gate.err"
           # 0 keep, 3 discard. Anything else is a crash of the harness on this candidate.
+          # The shell runs with -e, so the exit code is caught here and never left to end the step.
+          code=0
+          node design/lab/harness/gate.mjs --base "$RUNNER_TEMP/base-tokens" --candidate design/tokens --render --json > "$out/verdict.json" 2> "$RUNNER_TEMP/gate.err" || code=$?
+          cat "$RUNNER_TEMP/gate.err"
           if [ "$code" != "0" ] && [ "$code" != "3" ]; then
-            jq -n --arg why "$(head -c 300 "$RUNNER_TEMP/gate.err")" '{verdict: "crash", reasons: ["the gate could not score the candidate: " + $why], improved: [], regressed: [], gateFailures: [], judged: 0}' > "$out/verdict.json"
+            # The error can quote token names the run chose: keep letters, digits and plain punctuation only.
+            why=$(head -c 300 "$RUNNER_TEMP/gate.err" | tr -c '[:alnum:] .,:_/()-' ' ' | tr -s ' ')
+            jq -n --arg why "$why" '{verdict: "crash", reasons: ["the gate could not score the candidate: " + $why], improved: [], regressed: [], gateFailures: [], judged: 0}' > "$out/verdict.json"
           fi
           # A candidate that fails the design system's own tests is a discard whatever the gate measured.
           if [ "$TESTS" != "pass" ] && [ "$(jq -r .verdict "$out/verdict.json")" = "keep" ]; then
@@ -426,8 +422,8 @@ jobs:
           name: lab-scout
           path: ${{ runner.temp }}/scout
 
-      # Everything here is this checkout's own code, with no dependencies, run on
-      # files whose every path has been checked. Nothing from the patch is executed.
+      # Everything here is this checkout's own code, with no dependencies. Each patch is applied
+      # only after check-patch has confirmed what it changes. Nothing from a patch is executed.
       - name: Record the cycle and open the pull request
         run: |
           set -euo pipefail
@@ -438,19 +434,11 @@ jobs:
           verdict=$(jq -r '.verdict // "crash"' "$verdict_file")
           base_sha=$(git rev-parse HEAD)
 
-          plain() { # a patch of plain text files only: no binary data, no renames, every mode 100644
-            ! grep -qE '^(GIT binary patch|Binary files |similarity index|rename (from|to) |copy (from|to) )' "$1" \
-              && ! grep -E '^(new file |deleted file |old |new )?mode ' "$1" | grep -qvE 'mode 100644$'
-          }
-
           # A kept experiment brings its token change. A discarded one leaves the tokens as they were.
+          # The patch is checked again here, by what it does and not by what it says: this job trusts no other.
           if [ "$verdict" = "keep" ]; then
-            patch="$run/tokens.patch"
-            if ! plain "$patch" || grep -qE '^(new file |deleted file )' "$patch"; then echo "::error::The token patch is not a plain edit. Not applied."; exit 1; fi
-            git apply --check "$patch"
-            bad=$(git apply --numstat "$patch" | cut -f3- | grep -vE "$TOKEN_PATHS" || true)
-            [ -z "$bad" ] || { echo "::error::The token patch touches other files:"; echo "$bad"; exit 1; }
-            git apply "$patch"
+            node design/lab/tools/check-patch.mjs tokens "$run/tokens.patch"
+            git apply "$run/tokens.patch"
             node design/scripts/build.mjs --fix-components > /dev/null
             node design/scripts/build.mjs
           fi
@@ -471,18 +459,19 @@ jobs:
           finding_note=""
           fpatch="$run/findings.patch"
           if [ -s "$fpatch" ]; then
-            added=$(git apply --numstat "$fpatch" | cut -f3-)
-            if plain "$fpatch" && ! grep -qE '^deleted file ' "$fpatch" && [ -z "$(grep -vE "$FINDING_PATHS" <<<"$added" || true)" ] \
-               && [ "$(grep -c '^new file ' "$fpatch")" = "$(wc -l <<<"$added" | tr -d ' ')" ] && git apply --check "$fpatch" 2>/dev/null; then
+            if added=$(node design/lab/tools/check-patch.mjs findings "$fpatch" 2> "$RUNNER_TEMP/patch.log"); then
               git apply "$fpatch"
-              node design/lab/tools/ledger.mjs index > /dev/null
-              if ! node design/lab/tools/ledger.mjs check > "$RUNNER_TEMP/ledger.log" 2>&1; then
+              if ! { node design/lab/tools/ledger.mjs index > /dev/null 2> "$RUNNER_TEMP/ledger.log" \
+                     && node design/lab/tools/ledger.mjs check > "$RUNNER_TEMP/ledger.log" 2>&1; }; then
+                # check-patch showed these to be files this patch added, on the findings path: removing them undoes it.
                 while IFS= read -r f; do rm -f -- "$f"; done <<<"$added"
                 node design/lab/tools/ledger.mjs index > /dev/null
-                finding_note="A finding the run wrote was dropped: it did not pass the ledger's check ($(head -n 1 "$RUNNER_TEMP/ledger.log" | head -c 200))."
+                finding_note="A finding the run wrote was dropped: it did not pass the ledger's check. The reason is in this run's log."
+                echo "::warning::Finding dropped:"; head -n 5 "$RUNNER_TEMP/ledger.log"
               fi
             else
-              finding_note="A finding the run wrote was dropped: its patch edits or deletes existing files, or adds a file outside design/lab/findings/."
+              finding_note="A finding the run wrote was dropped: its patch does something other than add new files under design/lab/findings/. The reason is in this run's log."
+              echo "::warning::Findings patch refused:"; head -n 3 "$RUNNER_TEMP/patch.log"
             fi
           fi
           node design/lab/tools/ledger.mjs check

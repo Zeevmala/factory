@@ -5,11 +5,13 @@
  */
 
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { DESIGN_ROOT } from "../lib/tokens.mjs";
+import { checkPatch } from "../lab/tools/check-patch.mjs";
 import { frontier, harnessHash, index, load, problems, record } from "../lab/tools/ledger.mjs";
 
 const LAB = path.join(DESIGN_ROOT, "lab");
@@ -29,12 +31,11 @@ test("the committed ledger is in order and its index is current", () => {
   assert.equal(fs.readFileSync(path.join(LAB, "INDEX.md"), "utf8"), index(LAB), "INDEX.md is stale. Run: node design/lab/tools/ledger.mjs index");
 });
 
-test("every experiment was judged by the evaluator as it is now, or says which one judged it", () => {
-  const current = harnessHash(LAB);
+test("every experiment says which evaluator judged it", () => {
   const ledger = load(LAB);
   assert.ok(ledger.experiments.length >= 7);
-  // The first cycle's rows were measured in the session that built the evaluator and must match it.
-  for (const experiment of ledger.experiments.filter((e) => e.base_sha === "f9682fc")) assert.equal(experiment.harness_hash, current, `${experiment.id} was measured by another version of the harness`);
+  for (const experiment of ledger.experiments) assert.match(experiment.harness_hash, /^[0-9a-f]{16}$/, experiment.id);
+  assert.match(harnessHash(LAB), /^[0-9a-f]{16}$/);
 });
 
 test("the frontier lists exactly the measures short of their target", () => {
@@ -104,4 +105,80 @@ test("the evaluator's hash changes when a threshold does", () => {
   fs.appendFileSync(path.join(root, "harness/thresholds.json"), "\n");
   assert.notEqual(harnessHash(root), before);
   fs.rmSync(root, { recursive: true });
+});
+
+test("recorded words survive hostile shapes: half a character, an object, a grade named after a built-in", () => {
+  const root = copyOfLab();
+  record(root, { proposal: { hypothesis_id: "H-0010", change: `${"x".repeat(599)}\u{1F5FA}`, prediction: { toString: 1 } }, verdict: { verdict: "discard" }, date: "2026-12-01" });
+  const row = load(root).experiments.at(-1);
+  assert.equal(Array.from(row.change).length, 600);
+  assert.equal(row.change.isWellFormed(), true);
+  assert.equal(row.prediction, '{"toString":1}');
+  assert.equal(fs.readFileSync(path.join(root, "INDEX.md"), "utf8"), index(root));
+  const broken = load(LAB);
+  broken.findings[0].meta.evidence = "constructor";
+  assert.ok(problems(broken).some((problem) => problem.includes("evidence must be one of")));
+  fs.rmSync(root, { recursive: true });
+});
+
+test("a patch is judged by what it does: only token edits, only new findings, only regular files", () => {
+  // A small repository with the paths the checker knows, so the cases cannot touch this one.
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), "cw-repo-"));
+  const git = (...args) => execFileSync("git", args, { cwd: repo, stdio: ["ignore", "pipe", "pipe"] }).toString();
+  const write = (file, text) => {
+    fs.mkdirSync(path.dirname(path.join(repo, file)), { recursive: true });
+    fs.writeFileSync(path.join(repo, file), text);
+  };
+  git("init", "-q", "-b", "main");
+  git("config", "user.email", "t@example.org");
+  git("config", "user.name", "t");
+  write("design/tokens/core.tokens.json", '{\n  "a": 1\n}\n');
+  write("design/test/keep.test.mjs", "// a check\n");
+  write("design/lab/findings/F-0001-first.md", "---\nid: F-0001\n---\n\nbody\n");
+  git("add", "-A");
+  git("commit", "-q", "-m", "base");
+
+  /** Make a patch from an edit to the working tree, then put the tree back. */
+  const patchOf = (name, edit) => {
+    edit();
+    git("add", "-A");
+    const file = path.join(repo, `../${path.basename(repo)}-${name}.patch`);
+    fs.writeFileSync(file, git("diff", "--cached", "--binary", "--no-renames"));
+    git("reset", "-q", "--hard", "HEAD");
+    return file;
+  };
+  const check = (kind, file) => checkPatch(kind, file, repo);
+
+  const edit = patchOf("edit", () => write("design/tokens/core.tokens.json", '{\n  "a": 2\n}\n'));
+  assert.deepEqual(check("tokens", edit), { ok: true, paths: ["design/tokens/core.tokens.json"] });
+  assert.equal(check("findings", edit).ok, false, "a token edit is not a finding");
+
+  const finding = patchOf("finding", () => write("design/lab/findings/F-0002-second.md", "---\nid: F-0002\n---\n\nbody\n"));
+  assert.deepEqual(check("findings", finding), { ok: true, paths: ["design/lab/findings/F-0002-second.md"] });
+
+  const refused = {
+    "deletes a test": ["tokens", patchOf("delete", () => { write("design/tokens/core.tokens.json", '{\n  "a": 2\n}\n'); fs.rmSync(path.join(repo, "design/test/keep.test.mjs")); })],
+    "adds a token file": ["tokens", patchOf("add", () => write("design/tokens/theme.light.tokens.json", "{}\n"))],
+    "touches the harness": ["tokens", patchOf("harness", () => write("design/lab/harness/thresholds.json", "{}\n"))],
+    "edits an existing finding": ["findings", patchOf("rewrite", () => write("design/lab/findings/F-0001-first.md", "---\nid: F-0001\n---\n\nrewritten\n"))],
+    "adds a finding outside the folder": ["findings", patchOf("outside", () => write("design/lab/PROGRAM.md", "mine now\n"))],
+    "adds an executable": ["findings", patchOf("exec", () => { write("design/lab/findings/F-0003-run.md", "x\n"); fs.chmodSync(path.join(repo, "design/lab/findings/F-0003-run.md"), 0o755); })],
+    "adds a symlink": ["findings", patchOf("link", () => fs.symlinkSync("../../../.git/config", path.join(repo, "design/lab/findings/F-0004-link.md")))],
+  };
+  for (const [what, [kind, file]] of Object.entries(refused)) assert.equal(check(kind, file).ok, false, `a patch that ${what} was accepted`);
+
+  // A header that names one file as the old side and another as the new: git deletes the first.
+  const text = fs.readFileSync(edit, "utf8").replace("diff --git a/design/tokens/core.tokens.json", "diff --git a/design/test/keep.test.mjs").replace("--- a/design/tokens/core.tokens.json", "--- a/design/test/keep.test.mjs");
+  const forged = path.join(repo, `../${path.basename(repo)}-forged.patch`);
+  fs.writeFileSync(forged, text);
+  assert.equal(check("tokens", forged).ok, false, "a mismatched header was accepted");
+  // Lines that only look like patch headers do not change the answer.
+  const padded = path.join(repo, `../${path.basename(repo)}-padded.patch`);
+  fs.writeFileSync(padded, `new file mode 100644\n${fs.readFileSync(refused["edits an existing finding"][1], "utf8")}`);
+  assert.equal(check("findings", padded).ok, false, "a junk header line hid an edit");
+
+  assert.equal(git("status", "--porcelain").trim(), "", "checking a patch changed the repository");
+  assert.equal(git("worktree", "list").trim().split("\n").length, 1, "a scratch worktree was left behind");
+  fs.rmSync(repo, { recursive: true });
+  for (const file of fs.readdirSync(path.dirname(repo))) if (file.startsWith(`${path.basename(repo)}-`)) fs.rmSync(path.join(path.dirname(repo), file));
 });

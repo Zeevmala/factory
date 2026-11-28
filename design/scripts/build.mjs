@@ -10,6 +10,7 @@
  *   dist/maplibre.mjs           recipes for data, labels and relief layers, with the values built in
  *   system/project/tokens.json  the same tokens in the shape the design-system page reads
  *   lab/baseline.scorecard.json every number the lab judges these tokens by
+ *   lab/INDEX.md                the lab's index: its frontier follows the scorecard
  *
  * Usage:
  *   node design/scripts/build.mjs                   write the outputs
@@ -23,6 +24,7 @@ import { hexToSrgb } from "../lib/color.mjs";
 import { EMPHASES, toMapLibreValues, toMapboxStandard, toProtomapsFlavor } from "../lib/adapters.mjs";
 import { DESIGN_ROOT, PREFIX, THEMES, cssEntries, cssName, cssValue, loadTheme, resolve } from "../lib/tokens.mjs";
 import { score } from "../lab/harness/scorecard.mjs";
+import { index as labIndex } from "../lab/tools/ledger.mjs";
 
 const BANNER = "Cartowolf — generated from design/tokens by design/scripts/build.mjs. Do not edit.";
 
@@ -170,7 +172,10 @@ function build() {
 
   out.set("system/project/tokens.json", `${JSON.stringify(systemTokens(themes, entries), null, 2)}\n`);
   // The scorecard of these tokens, committed: a token change shows its effect on every metric in the diff.
-  out.set("lab/baseline.scorecard.json", `${JSON.stringify(score(), null, 2)}\n`);
+  const scorecard = score();
+  out.set("lab/baseline.scorecard.json", `${JSON.stringify(scorecard, null, 2)}\n`);
+  // The lab's index lists what is short of its target, so it follows the scorecard.
+  out.set("lab/INDEX.md", labIndex(path.join(DESIGN_ROOT, "lab"), scorecard));
   return out;
 }
 

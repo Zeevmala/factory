@@ -103,6 +103,11 @@ test("the gate keeps an improvement, discards a regression, a no-op and a missed
   const plenty = { "a.x": 30, "b.x": 0.8 };
   assert.equal(judge(plenty, { "a.x": 25, "b.x": 0.6 }, rules).verdict, "keep");
   assert.equal(judge(plenty, { "a.x": 35, "b.x": 0.8 }, rules).verdict, "discard", "only a metric already past target moved");
+  // The size and opacities the measures are taken at are not a candidate's to move.
+  const sized = { "a.x": 12, "b.x": 0.8, "param.size.mark-min": 8 };
+  assert.equal(judge(sized, { "a.x": 14, "b.x": 0.8, "param.size.mark-min": 8 }, rules).verdict, "keep");
+  assert.equal(judge(sized, { "a.x": 14, "b.x": 0.8, "param.size.mark-min": 40 }, rules).verdict, "discard", "a measurement parameter moved");
+  assert.equal(judge(sized, { "a.x": 14, "b.x": 0.8 }, rules).verdict, "discard", "a measurement parameter removed");
   // A base that already misses a gate may be improved, and may not be made worse.
   const broken = { "a.x": 8, "b.x": 0.8 };
   assert.equal(judge(broken, { "a.x": 9, "b.x": 0.8 }, rules).verdict, "keep");

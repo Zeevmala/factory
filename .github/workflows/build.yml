@@ -397,7 +397,8 @@ jobs:
           # The run may not change the factory config, CI, or the review and approval policy. Undo it if it did.
           protected=false
           mapfile -t protected_paths < <(printf '%s\n' "$PROTECTED_PATHS" | sed '/^[[:space:]]*$/d')
-          mapfile -t touched < <(git diff --name-only "origin/$DEFAULT_BRANCH...HEAD" -- "${protected_paths[@]}")
+          # NUL-separated: git quotes names with spaces or non-ASCII characters otherwise, and the restore would miss them.
+          mapfile -d '' -t touched < <(git diff --name-only -z "origin/$DEFAULT_BRANCH...HEAD" -- "${protected_paths[@]}")
           if [ "${#touched[@]}" -gt 0 ]; then
             protected=true
             # Literal paths: a file the run added is absent from the source and is removed.

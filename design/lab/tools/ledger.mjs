@@ -181,7 +181,7 @@ export function problems(ledger) {
     if (!text(meta.claim, 300)) out.push(`${where}: claim missing or over 300 characters. One finding, one sentence.`);
     if (claims.has(meta.claim)) out.push(`${where}: the same claim is already a finding`);
     claims.add(meta.claim);
-    if (!(meta.evidence in GRADES)) out.push(`${where}: evidence must be one of ${Object.keys(GRADES).join(", ")}`);
+    if (!Object.hasOwn(GRADES, meta.evidence ?? "")) out.push(`${where}: evidence must be one of ${Object.keys(GRADES).join(", ")}`);
     if (!DATE.test(meta.date ?? "") || !DATE.test(meta.review_by ?? "")) out.push(`${where}: date and review_by must be dates`);
     for (const id of meta.source_ids ?? []) if (!sources.has(id)) out.push(`${where}: cites ${id}, which is not in sources`);
     for (const id of meta.experiment_ids ?? []) if (!experiments.has(id)) out.push(`${where}: cites ${id}, which is not in experiments`);
@@ -202,13 +202,14 @@ export function problems(ledger) {
 /**
  * Metrics of the committed scorecard that are short of their target: where the lab should look.
  * @param {string} root lab folder
+ * @param {Record<string, number>} [scorecard] the scorecard to read instead of the committed one (the build passes the one it just computed)
  * @returns {{ id: string, value: number, target: number, better: string }[]}
  */
-export function frontier(root) {
+export function frontier(root, scorecard) {
   const cardFile = path.join(root, "baseline.scorecard.json");
   const rulesFile = path.join(root, "harness/thresholds.json");
-  if (!fs.existsSync(cardFile) || !fs.existsSync(rulesFile)) return [];
-  const card = JSON.parse(fs.readFileSync(cardFile, "utf8"));
+  if ((!scorecard && !fs.existsSync(cardFile)) || !fs.existsSync(rulesFile)) return [];
+  const card = scorecard ?? JSON.parse(fs.readFileSync(cardFile, "utf8"));
   const rules = JSON.parse(fs.readFileSync(rulesFile, "utf8")).metrics;
   const out = [];
   for (const [id, value] of Object.entries(card)) {
@@ -225,9 +226,10 @@ export function frontier(root) {
 /**
  * INDEX.md: the page a run reads first.
  * @param {string} root lab folder
+ * @param {Record<string, number>} [scorecard] see `frontier`
  * @returns {string}
  */
-export function index(root) {
+export function index(root, scorecard) {
   const ledger = load(root);
   const today = new Date().toISOString().slice(0, 10);
   const live = ledger.findings.filter((f) => !f.meta.superseded_by);
@@ -244,7 +246,7 @@ export function index(root) {
     "",
     "| Metric | Now | Target |",
     "| --- | --- | --- |",
-    ...frontier(root).map((m) => `| \`${m.id}\` | ${m.value} | ${m.better === "higher" ? "at least" : "at most"} ${m.target} |`),
+    ...frontier(root, scorecard).map((m) => `| \`${m.id}\` | ${m.value} | ${m.better === "higher" ? "at least" : "at most"} ${m.target} |`),
     "",
     "## Open hypotheses",
     "",
@@ -279,8 +281,12 @@ export function index(root) {
  * @returns {string}
  */
 function clean(value, max) {
+  // Anything but a string or a number is stored as its JSON, never asked to describe itself.
+  const text = typeof value === "string" ? value : typeof value === "number" ? String(value) : value == null ? "" : JSON.stringify(value) ?? "";
   // eslint-disable-next-line no-control-regex
-  return String(value ?? "").replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+  const line = text.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim();
+  // Cut by code point, so a cut never leaves half a character behind.
+  return Array.from(line.toWellFormed()).slice(0, max).join("");
 }
 
 /**

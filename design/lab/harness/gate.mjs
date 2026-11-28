@@ -6,7 +6,8 @@
  *   node design/lab/harness/gate.mjs --report <verdict.json>      a stored verdict as Markdown
  *
  * Keep, when all of these hold:
- *   1. The candidate misses no gate the base holds, and is no further from any gate the base misses.
+ *   1. The candidate misses no gate the base holds, is no further from any gate the base misses,
+ *      and leaves the parameters the measures are taken at (smallest mark, fill opacities) alone.
  *   2. At least one judged metric that was short of its target moves toward it by more than epsilon.
  *   3. No judged metric moves away from its target by more than epsilon, unless it stays at or past the target.
  * Otherwise discard. A change that moves nothing is a discard: it cost a review and bought nothing.
@@ -43,6 +44,11 @@ export function judge(base, candidate, thresholds) {
   let judged = 0;
 
   for (const [id, after] of Object.entries(candidate)) {
+    if (id.startsWith("param.")) {
+      // A measurement parameter: the size and opacities the other measures are taken at.
+      if (base[id] !== undefined && base[id] !== after) gateFailures.push(`${id.slice(6)} changed from ${base[id]} to ${after}: the measures are taken at this value, so a person changes it, with the thresholds`);
+      continue;
+    }
     const rule = ruleFor(thresholds, id);
     if (!rule) continue;
     judged += 1;
@@ -65,7 +71,7 @@ export function judge(base, candidate, thresholds) {
     if (gain < -epsilon && shortAfter) regressed.push({ id, base: before, candidate: after, why: rule.why });
   }
   for (const id of Object.keys(base)) {
-    if (!(id in candidate) && ruleFor(thresholds, id)) gateFailures.push(`${id} is no longer measured: the candidate removed what it measures`);
+    if (!(id in candidate) && (id.startsWith("param.") || ruleFor(thresholds, id))) gateFailures.push(`${id} is no longer measured: the candidate removed what it measures`);
   }
 
   const reasons = [];

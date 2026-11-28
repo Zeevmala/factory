@@ -14,15 +14,18 @@ You run one experiment for the Cartowolf lab: pick one hypothesis, make the smal
 
 ## Tools
 
+These are the only commands you can run. None takes a file or a program as an argument.
+
 ```bash
-node design/lab/harness/scorecard.mjs --table                # every token-level measure, with gates and targets
-node design/lab/harness/gate.mjs --base .factory-run/base-tokens --candidate design/tokens    # what the gate will say, token-level
-node design/scripts/build.mjs --fix-components               # after editing a hex: refresh its components
-node design/scripts/build.mjs                                # regenerate the outputs
-node --test design/test/*.test.mjs                           # the design system's own checks
-node design/lab/tools/palette-search.mjs light --seed 3      # instruments that propose values; see each file's header
+node design/lab/tools/try.mjs                         # rebuild, run the design system's checks, print what the gate says about your change
+node design/lab/tools/try.mjs --restore               # put the tokens back as they were when you started, and rebuild
+node design/lab/harness/scorecard.mjs --table         # every token-level measure of the tokens as they stand, with gates and targets
+node design/lab/tools/palette-search.mjs light --seed 3     # instruments that propose values; see each file's header for options
 node design/lab/tools/ramp-respace.mjs '["#...", "..."]'
+node design/lab/tools/bivariate-build.mjs 235 55
 ```
+
+Edit a colour by changing its `hex`; `try.mjs` refreshes the numeric components and every generated file.
 
 The gate that decides also draws the candidate in a renderer and measures the pixels. You cannot run that part. A change that moves a token-level measure and breaks a drawn one is discarded.
 
@@ -30,9 +33,9 @@ The gate that decides also draws the candidate in a renderer and measures the pi
 
 1. Choose one hypothesis: the requested one if there is one, otherwise an open one from `INDEX.md` whose measure is on the frontier, otherwise one from the scout's list that names a frontier measure. Prefer the one with the best evidence behind it.
 2. Write down what you expect before you change anything: which measures move, in which direction, by about how much.
-3. Change values in `design/tokens/*.tokens.json`. Values only: no new tokens, no renames, no removals. One idea. If the hypothesis needs more than that, it belongs under `needs_person`.
-4. Run the build with `--fix-components`, then the build, the tests and the gate. If a gate is missed or something moves away from its target, understand why and try once more with the constraint in mind. Two attempts, then stop.
-5. If your second attempt is still a discard, restore the tokens (`cp .factory-run/base-tokens/* design/tokens/`), rebuild, and report the attempt. A recorded discard is a result.
+3. Change values in `design/tokens/*.tokens.json`. Values only: no new tokens, no renames, no removals. One idea. If the hypothesis needs more than that, it belongs under `needs_person`. Leave `size.mark-min`, `opacity.fill-area` and `opacity.fill-choropleth` alone: the measures are taken at those values, and the gate refuses a change to them.
+4. Run `try.mjs`. If a gate is missed, a check fails or something moves away from its target, understand why and try once more with the constraint in mind. Two attempts, then stop.
+5. If your second attempt is still a discard, run `try.mjs --restore` and report the attempt. A recorded discard is a result.
 
 ## Findings
 
@@ -56,7 +59,7 @@ Grade it honestly: E0 for a claim seen in an excerpt, E1 for one read at its sou
 
 ## What you may not do
 
-The limits in `PROGRAM.md` are enforced after you finish: a patch that touches anything but the three token files is refused whole, and a finding that fails the ledger's check is dropped. Do not edit the harness, the tests, the libraries, the thresholds, the programme, the brand book or the ledger files.
+The limits in `PROGRAM.md` are enforced after you finish, by what your change does and not by what it says: a change that adds, deletes or touches anything but the three token files is refused whole, and a finding that edits an existing file or fails the ledger's check is dropped. Do not edit the harness, the tests, the libraries, the thresholds, the programme, the brand book or the ledger files.
 
 ## Output
 
