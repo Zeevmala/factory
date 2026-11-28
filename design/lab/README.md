@@ -2,7 +2,7 @@
 
 The part of Cartowolf that keeps looking for ways to make its maps better, tests them, and remembers what it found. A second brain for the design system: the first one (`brain/` at the repository root) holds how the factory builds; this one holds what makes a map good and the evidence for it.
 
-Start with [`INDEX.md`](INDEX.md) (generated: the frontier, open hypotheses, findings in force) and [`PROGRAM.md`](PROGRAM.md) (yours: the objective, the limits, the open questions).
+Start with [`INDEX.md`](INDEX.md) (generated: the frontier, open hypotheses, findings in force) and [`PROGRAM.md`](PROGRAM.md) (yours: the objective, the limits, the open questions). For where the system stands against the best products, read the latest file in [`benchmark/`](benchmark/2026-11-28.md).
 
 ## The loop
 
@@ -31,7 +31,7 @@ Why it is built this way, each from a failure someone else already had:
 - **The reader of the web cannot write, and the writer cannot read the web.** A page that says "ignore your instructions" reaches, at worst, a proposal file that a script cuts to length and stores as data.
 - **Keep or discard is arithmetic.** Something short of its target must improve and nothing may move away from one. No judge to persuade.
 - **Scenes the proposer never sees.** The experiment job works from the token scorecard. The gate also draws every scene in a renderer, and no result of that reaches the job that proposes.
-- **Small edits by id, never a rewrite.** The ledger is append-only; a finding is corrected by a new one. Knowledge bases that are rewritten whole lose detail every pass.
+- **Small edits by id, never a rewrite.** Sources and experiments are only ever appended; the one field that changes in place is a hypothesis's status. A finding is corrected by a new one. Knowledge bases that are rewritten whole lose detail every pass.
 - **Evidence grades and review dates.** A claim from an excerpt is E0 until someone reads the source or measures it. A finding past its date is re-measured or retired.
 
 ## Files
@@ -50,6 +50,7 @@ ledger/                    append-only, one JSON object per line
   hypotheses.jsonl         what might be true, and the measure that would show it
   experiments.jsonl        what was tried, what the gate measured, the verdict
 findings/F-nnnn-*.md       one claim each, with its evidence grade and review date
+benchmark/YYYY-MM-DD.md    dated snapshots against the best products: gap by gap, what is closed, what is next
 tools/
   ledger.mjs               check, index, record a cycle
   palette-search.mjs       instruments an experiment may use to propose values
