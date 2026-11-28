@@ -397,6 +397,32 @@
           "hex": "#515a62"
         },
         "$description": "Point-of-interest icons and their labels on land."
+      },
+      "relief-shadow": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3569,
+            0.3098,
+            0.2392
+          ],
+          "hex": "#5b4f3d",
+          "alpha": 0.28
+        },
+        "$description": "Hillshade shadow. Its alpha is the darkest it gets."
+      },
+      "relief-highlight": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "hex": "#ffffff",
+          "alpha": 0.35
+        },
+        "$description": "Hillshade highlight on slopes facing the light."
       }
     },
     "muted": {
@@ -568,6 +594,32 @@
           "hex": "#6b747d"
         },
         "$description": "Point-of-interest icons and their labels on land."
+      },
+      "relief-shadow": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3098,
+            0.3373,
+            0.3647
+          ],
+          "hex": "#4f565d",
+          "alpha": 0.18
+        },
+        "$description": "Hillshade shadow. Its alpha is the darkest it gets."
+      },
+      "relief-highlight": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "hex": "#ffffff",
+          "alpha": 0.3
+        },
+        "$description": "Hillshade highlight on slopes facing the light."
       }
     }
   },
@@ -578,84 +630,84 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0,
-            0.2627,
-            0.4863
+            0.0039,
+            0.549,
+            0.9451
           ],
-          "hex": "#00437c"
+          "hex": "#018cf1"
         },
-        "$description": "Navy."
+        "$description": "Azure."
       },
       "2": {
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.8431,
-            0.4118,
+            0.6471,
+            0.0314,
             0
           ],
-          "hex": "#d76900"
+          "hex": "#a50800"
         },
-        "$description": "Orange."
+        "$description": "Madder red."
       },
       "3": {
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0,
-            0.5608,
-            0.4667
+            0.6941,
+            0.4902,
+            0
           ],
-          "hex": "#008f77"
+          "hex": "#b17d00"
         },
-        "$description": "Sea green."
+        "$description": "Ochre."
       },
       "4": {
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.4745,
-            0,
-            0.3059
+            0.3765,
+            0.2078,
+            0.7098
           ],
-          "hex": "#79004e"
+          "hex": "#6035b5"
         },
-        "$description": "Plum."
+        "$description": "Violet."
       },
       "5": {
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.6863,
-            0.302,
-            0.1216
+            0,
+            0.4588,
+            0.349
           ],
-          "hex": "#af4d1f"
+          "hex": "#007559"
         },
-        "$description": "Rust."
+        "$description": "Viridian."
       },
       "6": {
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0,
-            0.4,
-            0.5451
+            0.4627,
+            0.0118,
+            0.3451
           ],
-          "hex": "#00668b"
+          "hex": "#760358"
         },
-        "$description": "Cerulean."
+        "$description": "Plum."
       },
-      "$description": "Categorical palette for this theme's basemap. Use in order; six is the limit. Every pair stays apart under protan, deutan and tritan simulation, and each holds 3:1 against land in both emphases.",
+      "$description": "Categorical palette for this theme's basemap. Use in order: each prefix is the most distinct set of its size, and six is the limit. Every pair stays apart in CAM02-UCS for normal vision and for protan, deutan and tritan readers at full and at half severity; none is mistaken for other, selection or route; each holds 3:1 against land in both emphases.",
       "other": {
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.3373,
-            0.3451,
-            0.3529
+            0.5137,
+            0.5255,
+            0.5373
           ],
-          "hex": "#56585a"
+          "hex": "#838689"
         },
         "$description": "Other, unknown or no data. Never one of the six."
       }
@@ -707,6 +759,57 @@
         "hex": "#ffffff"
       },
       "$description": "Casing under the route line."
+    },
+    "seq": {
+      "$description": "Sequential ramps for amounts. Step 1 is low and sits nearest the ground colour: light on the light map, dark on the dark one, so that 'little' recedes and 'much' stands out in both.",
+      "hydro": {
+        "1": {
+          "$value": "{ramp.hydro.1}"
+        },
+        "2": {
+          "$value": "{ramp.hydro.2}"
+        },
+        "3": {
+          "$value": "{ramp.hydro.3}"
+        },
+        "4": {
+          "$value": "{ramp.hydro.4}"
+        },
+        "5": {
+          "$value": "{ramp.hydro.5}"
+        },
+        "6": {
+          "$value": "{ramp.hydro.6}"
+        },
+        "7": {
+          "$value": "{ramp.hydro.7}"
+        },
+        "$description": "Sequential, single hue. Counts and densities. Steps are evenly spaced in CAM02-UCS."
+      },
+      "emrld": {
+        "1": {
+          "$value": "{ramp.emrld.1}"
+        },
+        "2": {
+          "$value": "{ramp.emrld.2}"
+        },
+        "3": {
+          "$value": "{ramp.emrld.3}"
+        },
+        "4": {
+          "$value": "{ramp.emrld.4}"
+        },
+        "5": {
+          "$value": "{ramp.emrld.5}"
+        },
+        "6": {
+          "$value": "{ramp.emrld.6}"
+        },
+        "7": {
+          "$value": "{ramp.emrld.7}"
+        },
+        "$description": "Sequential, yellow-green to deep teal (after CARTOColors Emrld, CC BY 4.0; inner steps re-spaced evenly). Wider range than hydro."
+      }
     }
   }
 }

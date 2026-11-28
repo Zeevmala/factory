@@ -24,11 +24,12 @@ export const PREFIX = "cw";
 
 /**
  * Read and parse one token file.
- * @param {string} name file name inside design/tokens
+ * @param {string} name file name inside the tokens directory
+ * @param {string} dir tokens directory
  * @returns {Record<string, unknown>}
  */
-function readTokenFile(name) {
-  return JSON.parse(fs.readFileSync(path.join(DESIGN_ROOT, "tokens", name), "utf8"));
+function readTokenFile(name, dir) {
+  return JSON.parse(fs.readFileSync(path.join(dir, name), "utf8"));
 }
 
 /**
@@ -83,15 +84,17 @@ export function resolve(tokens, key, seen = []) {
 /**
  * Load the core tokens merged with one theme, with every token typed and every alias checked.
  * @param {ThemeId} theme
+ * @param {string} [dir] tokens directory; the system's own by default. The lab's
+ *   harness passes another one to score a candidate against the base.
  * @returns {TokenMap}
  */
-export function loadTheme(theme) {
+export function loadTheme(theme, dir = path.join(DESIGN_ROOT, "tokens")) {
   /** @type {TokenMap} */
   const tokens = new Map();
-  flatten(readTokenFile("core.tokens.json"), tokens);
+  flatten(readTokenFile("core.tokens.json", dir), tokens);
   /** @type {TokenMap} */
   const themed = new Map();
-  flatten(readTokenFile(`theme.${theme}.tokens.json`), themed);
+  flatten(readTokenFile(`theme.${theme}.tokens.json`, dir), themed);
   for (const [key, token] of themed) {
     if (tokens.has(key)) throw new Error(`Theme token "${key}" redefines a core token`);
     tokens.set(key, token);

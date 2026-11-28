@@ -1139,6 +1139,14 @@
         "unit": "px"
       },
       "$description": "Diameter of a point marker."
+    },
+    "mark-min": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$description": "Smallest mark that may tell categories apart by colour. Below it, hue is not seen reliably: use one colour and a shape or a label."
     }
   },
   "stroke": {
@@ -1170,6 +1178,11 @@
         "unit": "px"
       },
       "$description": "Casing under a route line."
+    },
+    "zoom-base": {
+      "$type": "number",
+      "$value": 1.6,
+      "$description": "Base of the exponential curve line widths follow across zoom. 2 would keep a constant ground width; 1 a constant screen width."
     }
   },
   "font": {
@@ -1290,172 +1303,190 @@
     "fill-area": {
       "$value": 0.35,
       "$description": "Fill of a data polygon over the basemap; its outline stays opaque."
+    },
+    "fill-choropleth": {
+      "$value": 0.85,
+      "$description": "Fill of a classed polygon (choropleth, bivariate). High enough that neighbouring classes stay apart after blending with the basemap."
+    },
+    "dimmed": {
+      "$value": 0.3,
+      "$description": "Features outside the current filter, hover or selection."
+    },
+    "confidence-low": {
+      "$value": 0.35,
+      "$description": "Value-by-alpha: estimates with low confidence fade toward the basemap."
+    },
+    "confidence-medium": {
+      "$value": 0.65,
+      "$description": "Value-by-alpha: estimates with medium confidence. High confidence is drawn at fill-choropleth."
+    }
+  },
+  "ramp": {
+    "$type": "color",
+    "$description": "Sequential ramps as raw scales, 1 light to 7 dark. Maps use the themed data.seq tokens, which run them from the ground colour outward.",
+    "hydro": {
+      "1": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8784,
+            0.9451,
+            1
+          ],
+          "hex": "#e0f1ff"
+        }
+      },
+      "2": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6667,
+            0.851,
+            0.9961
+          ],
+          "hex": "#aad9fe"
+        }
+      },
+      "3": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4314,
+            0.7255,
+            0.9451
+          ],
+          "hex": "#6eb9f1"
+        }
+      },
+      "4": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.2039,
+            0.5922,
+            0.8588
+          ],
+          "hex": "#3497db"
+        }
+      },
+      "5": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0196,
+            0.4588,
+            0.702
+          ],
+          "hex": "#0575b3"
+        }
+      },
+      "6": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0.3333,
+            0.5176
+          ],
+          "hex": "#005584"
+        }
+      },
+      "7": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0275,
+            0.2118,
+            0.3294
+          ],
+          "hex": "#073654"
+        }
+      },
+      "$description": "Sequential, single hue. Counts and densities. Light is low. Steps are evenly spaced in CAM02-UCS."
+    },
+    "emrld": {
+      "1": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8275,
+            0.949,
+            0.6392
+          ],
+          "hex": "#d3f2a3"
+        }
+      },
+      "2": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5686,
+            0.8627,
+            0.5843
+          ],
+          "hex": "#91dc95"
+        }
+      },
+      "3": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4078,
+            0.7333,
+            0.5412
+          ],
+          "hex": "#68bb8a"
+        }
+      },
+      "4": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.298,
+            0.6078,
+            0.5098
+          ],
+          "hex": "#4c9b82"
+        }
+      },
+      "5": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1529,
+            0.4941,
+            0.4784
+          ],
+          "hex": "#277e7a"
+        }
+      },
+      "6": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0745,
+            0.3765,
+            0.4118
+          ],
+          "hex": "#136069"
+        }
+      },
+      "7": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0275,
+            0.251,
+            0.3137
+          ],
+          "hex": "#074050"
+        }
+      },
+      "$description": "Sequential, yellow-green to deep teal (after CARTOColors Emrld, CC BY 4.0; inner steps re-spaced evenly). Wider range than hydro. Light is low."
     }
   },
   "data": {
     "$type": "color",
-    "seq": {
-      "hydro": {
-        "1": {
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              0.8784,
-              0.9451,
-              1
-            ],
-            "hex": "#e0f1ff"
-          }
-        },
-        "2": {
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              0.6157,
-              0.8275,
-              0.9961
-            ],
-            "hex": "#9dd3fe"
-          }
-        },
-        "3": {
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              0.3922,
-              0.702,
-              0.9333
-            ],
-            "hex": "#64b3ee"
-          }
-        },
-        "4": {
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              0.1608,
-              0.5725,
-              0.8431
-            ],
-            "hex": "#2992d7"
-          }
-        },
-        "5": {
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              0,
-              0.4471,
-              0.6863
-            ],
-            "hex": "#0072af"
-          }
-        },
-        "6": {
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              0,
-              0.3255,
-              0.5098
-            ],
-            "hex": "#005382"
-          }
-        },
-        "7": {
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              0.0275,
-              0.2118,
-              0.3294
-            ],
-            "hex": "#073654"
-          }
-        },
-        "$description": "Sequential, single hue. Counts and densities. Light is low."
-      },
-      "emrld": {
-        "1": {
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              0.8275,
-              0.949,
-              0.6392
-            ],
-            "hex": "#d3f2a3"
-          }
-        },
-        "2": {
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              0.5922,
-              0.8824,
-              0.5882
-            ],
-            "hex": "#97e196"
-          }
-        },
-        "3": {
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              0.4235,
-              0.7529,
-              0.5451
-            ],
-            "hex": "#6cc08b"
-          }
-        },
-        "4": {
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              0.298,
-              0.6078,
-              0.5098
-            ],
-            "hex": "#4c9b82"
-          }
-        },
-        "5": {
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              0.1294,
-              0.4784,
-              0.4745
-            ],
-            "hex": "#217a79"
-          }
-        },
-        "6": {
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              0.0627,
-              0.349,
-              0.3961
-            ],
-            "hex": "#105965"
-          }
-        },
-        "7": {
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              0.0275,
-              0.251,
-              0.3137
-            ],
-            "hex": "#074050"
-          }
-        },
-        "$description": "Sequential, multi-hue (CARTOColors Emrld, CC BY 4.0). Wider perceptual range than a single hue."
-      }
-    },
     "div": {
       "geyser": {
         "1": {
@@ -1473,22 +1504,22 @@
           "$value": {
             "colorSpace": "srgb",
             "components": [
-              0.4392,
-              0.6431,
-              0.5804
+              0.4235,
+              0.6353,
+              0.5765
             ],
-            "hex": "#70a494"
+            "hex": "#6ca293"
           }
         },
         "3": {
           "$value": {
             "colorSpace": "srgb",
             "components": [
-              0.7059,
-              0.7843,
-              0.6588
+              0.6784,
+              0.7686,
+              0.651
             ],
-            "hex": "#b4c8a8"
+            "hex": "#adc4a6"
           }
         },
         "4": {
@@ -1507,21 +1538,21 @@
             "colorSpace": "srgb",
             "components": [
               0.9294,
-              0.7333,
-              0.5412
+              0.7294,
+              0.5373
             ],
-            "hex": "#edbb8a"
+            "hex": "#edba89"
           }
         },
         "6": {
           "$value": {
             "colorSpace": "srgb",
             "components": [
-              0.8706,
-              0.5412,
-              0.3529
+              0.8667,
+              0.5333,
+              0.349
             ],
-            "hex": "#de8a5a"
+            "hex": "#dd8859"
           }
         },
         "7": {
@@ -1535,7 +1566,7 @@
             "hex": "#ca562c"
           }
         },
-        "$description": "Diverging (CARTOColors Geyser, CC BY 4.0). Change around a midpoint: below is teal, above is rust."
+        "$description": "Diverging (after CARTOColors Geyser, CC BY 4.0; inner steps of each arm re-spaced evenly). Change around a midpoint: below is teal, above is rust."
       },
       "earth": {
         "1": {
@@ -1553,22 +1584,22 @@
           "$value": {
             "colorSpace": "srgb",
             "components": [
-              0.7412,
-              0.5725,
-              0.3529
+              0.7373,
+              0.5647,
+              0.3451
             ],
-            "hex": "#bd925a"
+            "hex": "#bc9058"
           }
         },
         "3": {
           "$value": {
             "colorSpace": "srgb",
             "components": [
-              0.8392,
-              0.7412,
-              0.5529
+              0.8353,
+              0.7333,
+              0.5451
             ],
-            "hex": "#d6bd8d"
+            "hex": "#d5bb8b"
           }
         },
         "4": {
@@ -1586,22 +1617,22 @@
           "$value": {
             "colorSpace": "srgb",
             "components": [
-              0.7098,
-              0.7843,
-              0.7216
+              0.6941,
+              0.7765,
+              0.7176
             ],
-            "hex": "#b5c8b8"
+            "hex": "#b1c6b7"
           }
         },
         "6": {
           "$value": {
             "colorSpace": "srgb",
             "components": [
-              0.4745,
-              0.6549,
+              0.4706,
+              0.651,
               0.6745
             ],
-            "hex": "#79a7ac"
+            "hex": "#78a6ac"
           }
         },
         "7": {
@@ -1615,8 +1646,120 @@
             "hex": "#2887a1"
           }
         },
-        "$description": "Diverging (CARTOColors Earth, CC BY 4.0). Dry to wet, loss to gain."
+        "$description": "Diverging (after CARTOColors Earth, CC BY 4.0; inner steps of each arm re-spaced evenly). Change around a midpoint: below is brown, above is blue."
       }
+    },
+    "biv": {
+      "11": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8902,
+            0.9059,
+            0.902
+          ],
+          "hex": "#e3e7e6"
+        },
+        "$description": "First variable low, second low."
+      },
+      "12": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8627,
+            0.6902,
+            0.5569
+          ],
+          "hex": "#dcb08e"
+        },
+        "$description": "First variable low, second middle."
+      },
+      "13": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7529,
+            0.4471,
+            0.1922
+          ],
+          "hex": "#c07231"
+        },
+        "$description": "First variable low, second high."
+      },
+      "21": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5412,
+            0.7647,
+            0.8863
+          ],
+          "hex": "#8ac3e2"
+        },
+        "$description": "First variable middle, second low."
+      },
+      "22": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5255,
+            0.5804,
+            0.549
+          ],
+          "hex": "#86948c"
+        },
+        "$description": "First variable middle, second middle."
+      },
+      "23": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4588,
+            0.3765,
+            0.1922
+          ],
+          "hex": "#756031"
+        },
+        "$description": "First variable middle, second high."
+      },
+      "31": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0706,
+            0.5804,
+            0.7922
+          ],
+          "hex": "#1294ca"
+        },
+        "$description": "First variable high, second low."
+      },
+      "32": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0667,
+            0.4392,
+            0.4902
+          ],
+          "hex": "#11707d"
+        },
+        "$description": "First variable high, second middle."
+      },
+      "33": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0588,
+            0.2863,
+            0.1686
+          ],
+          "hex": "#0f492b"
+        },
+        "$description": "First variable high, second high."
+      },
+      "$type": "color",
+      "$description": "Bivariate 3 x 3. First digit is the first variable (blue), second digit the second (orange); 33 is high in both. Two variables on one map, three classes each, never more."
     }
   },
   "type": {
@@ -1764,6 +1907,267 @@
         }
       },
       "$description": "Coordinates, distances, durations. Tabular figures."
+    }
+  },
+  "relief": {
+    "$type": "number",
+    "$description": "Terrain shading. One light for the whole map, from the north-west as relief has been drawn since Imhof.",
+    "direction": {
+      "$value": 315,
+      "$description": "Light azimuth in degrees. Lit from the upper left, slopes read as raised; from below they invert."
+    },
+    "exaggeration": {
+      "$value": 0.35,
+      "$description": "Hillshade intensity in the default emphasis."
+    },
+    "exaggeration-muted": {
+      "$value": 0.2,
+      "$description": "Hillshade intensity under data."
+    }
+  },
+  "maplabel": {
+    "$description": "Typography of labels drawn by the map renderer. Rank is carried by size and weight, kind by case, tracking and slant. Nothing is set below 10px.",
+    "country": {
+      "$description": "Countries. Uppercase in scripts that have it.",
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 11,
+          "unit": "px"
+        },
+        "$description": "Text size where the class first appears."
+      },
+      "size-max": {
+        "$type": "dimension",
+        "$value": {
+          "value": 15,
+          "unit": "px"
+        },
+        "$description": "Text size at the closest zoom."
+      },
+      "weight": {
+        "$type": "number",
+        "$value": 500,
+        "$description": "Font weight."
+      },
+      "tracking": {
+        "$type": "number",
+        "$value": 0.1,
+        "$description": "Letter spacing in em."
+      }
+    },
+    "region": {
+      "$description": "States, districts and other regions. Uppercase in scripts that have it.",
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 10,
+          "unit": "px"
+        },
+        "$description": "Text size where the class first appears."
+      },
+      "size-max": {
+        "$type": "dimension",
+        "$value": {
+          "value": 13,
+          "unit": "px"
+        },
+        "$description": "Text size at the closest zoom."
+      },
+      "weight": {
+        "$type": "number",
+        "$value": 400,
+        "$description": "Font weight."
+      },
+      "tracking": {
+        "$type": "number",
+        "$value": 0.1,
+        "$description": "Letter spacing in em."
+      }
+    },
+    "city": {
+      "$description": "Cities.",
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        },
+        "$description": "Text size where the class first appears."
+      },
+      "size-max": {
+        "$type": "dimension",
+        "$value": {
+          "value": 18,
+          "unit": "px"
+        },
+        "$description": "Text size at the closest zoom."
+      },
+      "weight": {
+        "$type": "number",
+        "$value": 600,
+        "$description": "Font weight."
+      },
+      "tracking": {
+        "$type": "number",
+        "$value": 0,
+        "$description": "Letter spacing in em."
+      }
+    },
+    "town": {
+      "$description": "Towns and villages.",
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 11,
+          "unit": "px"
+        },
+        "$description": "Text size where the class first appears."
+      },
+      "size-max": {
+        "$type": "dimension",
+        "$value": {
+          "value": 14,
+          "unit": "px"
+        },
+        "$description": "Text size at the closest zoom."
+      },
+      "weight": {
+        "$type": "number",
+        "$value": 500,
+        "$description": "Font weight."
+      },
+      "tracking": {
+        "$type": "number",
+        "$value": 0,
+        "$description": "Letter spacing in em."
+      }
+    },
+    "neighbourhood": {
+      "$description": "Neighbourhoods and quarters. Uppercase in scripts that have it.",
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 10,
+          "unit": "px"
+        },
+        "$description": "Text size where the class first appears."
+      },
+      "size-max": {
+        "$type": "dimension",
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        },
+        "$description": "Text size at the closest zoom."
+      },
+      "weight": {
+        "$type": "number",
+        "$value": 500,
+        "$description": "Font weight."
+      },
+      "tracking": {
+        "$type": "number",
+        "$value": 0.06,
+        "$description": "Letter spacing in em."
+      }
+    },
+    "road": {
+      "$description": "Road names, along the line.",
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 10,
+          "unit": "px"
+        },
+        "$description": "Text size where the class first appears."
+      },
+      "size-max": {
+        "$type": "dimension",
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        },
+        "$description": "Text size at the closest zoom."
+      },
+      "weight": {
+        "$type": "number",
+        "$value": 400,
+        "$description": "Font weight."
+      },
+      "tracking": {
+        "$type": "number",
+        "$value": 0.01,
+        "$description": "Letter spacing in em."
+      }
+    },
+    "water": {
+      "$description": "Seas, lakes and rivers. Italic in Latin script; spaced out.",
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 11,
+          "unit": "px"
+        },
+        "$description": "Text size where the class first appears."
+      },
+      "size-max": {
+        "$type": "dimension",
+        "$value": {
+          "value": 15,
+          "unit": "px"
+        },
+        "$description": "Text size at the closest zoom."
+      },
+      "weight": {
+        "$type": "number",
+        "$value": 400,
+        "$description": "Font weight."
+      },
+      "tracking": {
+        "$type": "number",
+        "$value": 0.12,
+        "$description": "Letter spacing in em."
+      }
+    },
+    "poi": {
+      "$description": "Points of interest.",
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 10,
+          "unit": "px"
+        },
+        "$description": "Text size where the class first appears."
+      },
+      "size-max": {
+        "$type": "dimension",
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        },
+        "$description": "Text size at the closest zoom."
+      },
+      "weight": {
+        "$type": "number",
+        "$value": 400,
+        "$description": "Font weight."
+      },
+      "tracking": {
+        "$type": "number",
+        "$value": 0,
+        "$description": "Letter spacing in em."
+      }
+    },
+    "halo-ratio": {
+      "$type": "number",
+      "$value": 0.125,
+      "$description": "Halo width as a share of text size. The renderer cannot draw a halo wider than a quarter of the size."
+    },
+    "max-width": {
+      "$type": "number",
+      "$value": 8,
+      "$description": "Line length in em before a label wraps."
     }
   }
 }

@@ -1,0 +1,46 @@
+{
+  "$comment": "What each metric must hold (gate), what counts as enough (target), and which way is better. A metric with no entry is reported and not judged. The longest matching id prefix applies. Owned by a person: the loop may not edit this file.",
+  "epsilon": { "relative": 0.01, "absolute": 0.005 },
+  "metrics": {
+    "cat.min-ucs": { "better": "higher", "gate": 16, "target": 20, "why": "Closest pair of categories in CAM02-UCS over every way of seeing. 20 is the floor Petroff (2021) holds for six colours; 16 is what both themes reach today with selection, route and other kept apart." },
+    "cat.min-noticeability": { "better": "higher", "gate": 1, "target": 3, "why": "Closest pair against the noticeable difference at the smallest mark (Stone, Szafir and Setlur 2014). 1 is seen by half of observers; palette tools aim for 3." },
+    "cat.other-min-ucs": { "better": "higher", "gate": 12, "target": 14, "why": "The neutral 'other' must not be taken for a category, for any reader." },
+    "cat.min-contrast-on-map": { "better": "higher", "gate": 3, "target": 3, "why": "WCAG 2 non-text contrast: each category against land and against its casing." },
+    "cat.min-lc-on-land": { "better": "higher", "gate": 45, "target": 45, "why": "APCA level for fine marks. WCAG 2 over-rates dark pairs; this is the check that holds on the dark map." },
+    "cat.min-ucs-to-ground": { "better": "higher", "gate": 15, "target": 15, "why": "Data must not be taken for a basemap colour." },
+    "cat.max-chroma": { "better": "lower", "gate": 0.2, "target": 0.2, "why": "Keeps a search for separation from ending in neon." },
+    "cat.drawn-area-min-ucs": { "better": "higher", "gate": 5, "target": 8, "why": "Categories as light area fills. They lean on their outline; this is how much the fill alone tells." },
+
+    "basemap.fill-band.light.muted": { "better": "lower", "gate": 0.12, "target": 0.12, "why": "A ground for data keeps all its fills in a narrow lightness band (Positron: about 0.10)." },
+    "basemap.fill-band.dark.muted": { "better": "lower", "gate": 0.23, "target": 0.2, "why": "The same for the dark ground (Dark Matter, Protomaps dark: 0.15 to 0.20)." },
+    "basemap.max-chroma.light.muted": { "better": "lower", "gate": 0.02, "target": 0.02, "why": "A ground for data is nearly neutral." },
+    "basemap.max-chroma.dark.muted": { "better": "lower", "gate": 0.03, "target": 0.03, "why": "A ground for data is nearly neutral." },
+    "basemap.land-water": { "better": "higher", "gate": 4, "target": 6, "why": "The coastline is the one basemap edge every reader needs." },
+
+    "label.min-contrast": { "better": "higher", "gate": 4.5, "target": 4.5, "why": "WCAG 2 text contrast of the main label on every ground it crosses." },
+    "label.lc-on-land": { "better": "higher", "gate": 60, "target": 60, "why": "APCA level for text that is not body text." },
+    "label.water-lc": { "better": "higher", "gate": 45, "target": 60, "why": "Water labels are large, spaced and italic, so they may sit lower than place labels, not below a fine mark." },
+    "label.min-contrast-on-relief": { "better": "higher", "gate": 4.5, "target": 4.5, "why": "Labels still read on land under the deepest hillshade shadow and the brightest highlight." },
+
+    "ramp.cv": { "better": "lower", "gate": 0.1, "target": 0.05, "why": "Evenness of class steps in CAM02-UCS (the viscm test). Uneven steps make equal differences in the data look unequal." },
+    "ramp.step-ratio": { "better": "higher", "gate": 0.8, "target": 0.9, "why": "Smallest class step over the largest." },
+    "ramp.min-step": { "better": "higher", "gate": 8, "target": 10, "why": "Neighbouring classes stay apart for every reader." },
+    "ramp.continuous-cv": { "better": "lower", "gate": 0.1, "target": 0.05, "why": "The same evenness along the continuous ramp through the classes." },
+    "ramp.arm-balance": { "better": "higher", "gate": 0.85, "target": 0.95, "why": "A diverging ramp gives both directions the same weight." },
+    "ramp.drawn-min-step": { "better": "higher", "gate": 6.5, "target": 8, "why": "Neighbouring classes after blending with land at the choropleth opacity: what the reader actually compares." },
+    "ramp.grounded": { "better": "higher", "gate": 20, "target": 20, "why": "A sequential ramp starts at the ground: its high end is further from land than its low end, in both themes." },
+    "biv.min-ucs": { "better": "higher", "gate": 15, "target": 18, "why": "The nine bivariate cells stay apart." },
+
+    "ui.text-lc": { "better": "higher", "gate": 90, "target": 90, "why": "APCA level for body text." },
+    "ui.text-muted-lc": { "better": "higher", "gate": 70, "target": 75, "why": "APCA level for small secondary text." },
+
+    "render.blend-error": { "better": "lower", "gate": 1, "target": 1, "why": "The renderer and the scorecard must agree on what a blended class looks like, or the scorecard is measuring something else." },
+    "render.mark-casing-contrast": { "better": "higher", "gate": 3, "target": 3, "why": "As drawn: each mark against the strongest pixel of its casing ring, on every ground." },
+    "render.mark-land-contrast": { "better": "higher", "gate": 3, "target": 3, "why": "As drawn: each mark against the land beside it." },
+    "render.mark-separation": { "better": "higher", "gate": 16, "target": 20, "why": "As drawn: closest pair of category marks, normal vision." },
+    "render.class-separation": { "better": "higher", "gate": 8, "target": 10, "why": "As drawn: neighbouring choropleth classes." },
+    "render.route-casing-contrast": { "better": "higher", "gate": 3, "target": 3, "why": "As drawn: the route against its casing on every ground." },
+    "render.label-contrast": { "better": "higher", "gate": 2.5, "target": 4.5, "why": "As drawn at 1x: the contrast three quarters of a label's pixels reach. Small text is mostly anti-aliased edge and never reaches its token colour." },
+    "render.muted-clutter-share": { "better": "lower", "target": 0.5, "why": "Edge density of the muted basemap as a share of the default one. Edge density is the clutter measure that best predicts search time on maps (Rosenholtz 2007). The 0.5 target is the lab's own guess." }
+  }
+}

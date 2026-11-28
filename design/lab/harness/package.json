@@ -1,0 +1,10 @@
+{
+  "name": "cartowolf-lab-harness",
+  "private": true,
+  "type": "module",
+  "description": "Renderer for the lab's rendered checks. The design system itself has no dependencies; these are for the harness only.",
+  "devDependencies": {
+    "@maplibre/maplibre-gl-style-spec": "27.0.0",
+    "maplibre-gl": "6.20.0"
+  }
+}
