@@ -56,6 +56,15 @@ jobs:
 
           markers='<!-- factory-(run|review) -->'
           humans='["OWNER","MEMBER","COLLABORATOR"]'
+          # Claude Ship check runs on one commit, one line. Code Review ends its details with a
+          # machine-readable severity count; "normal" there is its Important level.
+          ship_filter='[.check_runs[]
+            | select(.name == "Claude Code Review" or .name == "Claude Approvals")
+            | .name + ": " + (.conclusion // .status // "unknown")
+              + " \"" + ((.output.title // "") | gsub("[\r\n]"; " ") | .[0:120]) + "\""
+              + ((.output.text // "") | [capture("bughunter-severity: (?<counts>\\{[^}]*\\})")]
+                 | if length > 0 then " " + .[0].counts else "" end)]
+            | join(" | ")'
 
           grep -vE '^[[:space:]]*(#|$)' brain/projects.txt | tr -d '\r' | while IFS= read -r repo; do
             if ! [[ "$repo" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
@@ -106,6 +115,20 @@ jobs:
             gh issue list --repo "$repo" --state open --label ready-for-human --limit 100 \
               --json number,title,url --jq '.[] | "- #\(.number) \(.title) \(.url)"' > "$d/ready-for-human.md" \
               || echo "(could not be read)" > "$d/ready-for-human.md"
+
+            # Where a project also runs Claude Ship: what Code Review and Approvals reported on each
+            # pull request of the week, beside the factory reviewer's own status on the same commit.
+            # Two reviewers that disagree are the best evidence the review playbook can get.
+            {
+              gh pr list --repo "$repo" --state all --search "updated:>=$since_day" --limit 100 \
+                --json number,state,headRefOid --jq '.[] | "\(.number) \(.state) \(.headRefOid)"' \
+              | while read -r num state sha; do
+                  factory=$(gh api "repos/$repo/commits/$sha/statuses" \
+                    --jq '[.[] | select(.context == "factory/review")][0].state // "none"' 2>/dev/null || echo "unreadable")
+                  ship=$(gh api "repos/$repo/commits/$sha/check-runs" --jq "$ship_filter" 2>/dev/null || echo "unreadable")
+                  echo "- #$num ${sha:0:7} [$state] factory/review=$factory | ${ship:-no Claude Ship checks}"
+                done
+            } > "$d/ship.md" || echo "(could not be read)" > "$d/ship.md"
 
             echo "$repo: $(find "$d/lessons" -type f | wc -l | tr -d ' ') lesson(s), $(grep -c '^## ' "$d/factory-comments.md" || true) factory comment(s)"
           done

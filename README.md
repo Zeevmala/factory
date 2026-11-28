@@ -15,6 +15,8 @@ brain/               facts, voice, principles,          shared context every run
                      decisions, playbooks, digests
 profiles/            node/, python/                     starting gate files per stack
 caller/              files copied into each project
+ship/                REVIEW.md, .claude/approvals.yml           Claude Ship files, copied with -ClaudeShip
+design/              Cartowolf design system and its lab        see design/README.md
 Deploy-Factory.ps1   publish or update this repository
 Add-FactoryRepo.ps1  connect one project
 ```
@@ -33,6 +35,8 @@ label ready-for-agent ──▶ pick     claim the next unblocked ticket
                           publish  clean runner: scan, push, open PR       (write token, runs no project code)
                           review   new runner, sees diff + ticket only ──▶ review-pass / review-block ──▶ merge
 ```
+
+Where Claude Ship is switched on, Claude Code Review and Claude Approvals report on the same pull request as two more checks; see "Claude Ship" below.
 
 Merging closes the ticket and unblocks the ones behind it; a sweep every four hours picks them up. A weekly run compares `docs/designs/` with the code and keeps one `design-drift` issue current.
 
@@ -53,6 +57,51 @@ curate PR: digests/<week>.md + playbooks  ◀── Friday curate run reads ever
 - **Cost per job.** Every run and review comment carries its cost (API-equivalent USD) and turn count, plus a machine-readable `<!-- factory-cost -->` line. The digest totals them per project and per merged ticket.
 - **Curate.** Fridays 06:37 UTC, or by hand from the Actions tab. The agent runs with a read-only token and may edit only `brain/playbooks/` and `brain/digests/`; a separate job applies the patch only if every path is a plain Markdown file under those two folders. Facts, voice, principles, stack and decisions change only when you edit them. It reads public projects only; a private one shows up as unreadable in the digest.
 - **Private context stays out.** This repo is public. Customer data, private numbers and your personal notes go in a private repository that runs do not read.
+
+## Claude Ship
+
+[Claude Ship](https://code.claude.com/docs/en/claude-ship) is Anthropic's managed pull-request service: **Code Review** (generally available) posts findings, **PR Steward** (beta) pushes fixes for failing checks, conflicts and review feedback, and **Claude Approvals** (beta) approves, comments or blocks according to a policy file. It runs on Anthropic's infrastructure from the Claude GitHub App. There is no workflow to call, so the factory integrates with it through files and one status check:
+
+| Piece | What it does |
+| --- | --- |
+| `ship/REVIEW.md` | Tells Code Review what is Important in a factory project: unmet criteria, missing tests, the spatial rules, hand-written colours, edited brain entries. Includes the project's own checklist and decisions. |
+| `ship/.claude/approvals.yml` | The approvals policy, in observe mode. One human seat on every change; Claude approves only when Code Review has no Important finding open; Claude never approves `.github/`, `.factory/`, `.claude/`, `REVIEW.md`, `CLAUDE.md`, approved designs or recorded decisions. |
+| `factory/review` commit status | The factory reviewer's verdict on the reviewed commit. Approvals cannot read labels or CI, so the two meet in the branch rule as two required checks. |
+| Protected paths | A build run can no longer change `REVIEW.md`, `.claude/approvals.yml` or `.claude/classifiers/`: denied to the agent, reverted by the gate, and held by the publish job, the same as `.github/` and `.factory/`. |
+| Weekly comparison | The curate run gathers both reviewers' results per pull request (`ship.md`) and reports where they disagreed and who was right. Review playbook rules can now come from what Code Review caught and the factory reviewer passed. |
+
+The factory reviewer stays. It reads the ticket, the design and the shared brain, which Code Review does not see; Code Review runs several agents over the diff and verifies its findings. They are independent, and that is the point.
+
+**How each kind of pull request moves**
+
+| | Factory reviewer | Code Review | PR Steward | Approvals |
+| --- | --- | --- | --- | --- |
+| Factory pull request (opened by `github-actions`) | Reviews, sets `factory/review` | Reviews | Skips pull requests a bot opened. Rework stays with the factory (`FACTORY_AUTO_REWORK`, or re-label the ticket) | A bot opener fills no seat: you approve in GitHub, then merge |
+| Your own pull request | Reviews, sets `factory/review` | Reviews | On request: `@claude steward` | You fill the seat as author. Claude's approval is the approving review a one-person repository could never get before |
+
+**Switch it on, in this order, on one repository first**
+
+```powershell
+./Add-FactoryRepo.ps1 -RepoPath C:\dev\meet-me-halfway -ClaudeShip -OpenPr   # adds REVIEW.md and .claude/approvals.yml
+```
+
+1. Install the [Claude GitHub App](https://github.com/apps/claude) on the repository and link it. Do not grant it write access to workflows.
+2. In Organization settings > Claude Ship, switch on Code Review. Read a week of reviews beside the factory's.
+3. Set PR Steward to Manual. It then acts only when you comment `@claude steward`.
+4. Merge the policy file. It is in observe mode: the `Claude Approvals` check reports what it would decide.
+5. When the observed decisions match what you would have done, delete the `mode: observe` line and merge.
+6. Add a branch rule on the default branch: require a pull request, at most one approval, dismiss stale approvals on push, and two required checks: `factory/review` and `Claude Approvals` with its source set to the Claude app, not "any source".
+
+At your desk, `/ship` in Claude Code (2.1.330 or later, local sessions only) commits, pushes, opens the pull request, reviews it and watches it. It asks for no confirmation; the factory reviews that pull request like any other.
+
+**What to know before relying on it**
+
+- **Plan.** Claude Ship is for Claude Team and Enterprise organisations and is billed on usage credits, apart from the plan. Observe mode is billed too: a policy that reads `claude/code_review` starts a review. Set the monthly limits in Organization settings > Usage first.
+- **Personal GitHub accounts.** The setup pages are written for a GitHub organisation. Nothing in them rules out a personal account, and nothing confirms one. Test on one repository.
+- **PR Steward pushes do not pass the factory's publish job.** No secret scan, no size cap, no protected-path hold. What still stands: Claude does not approve guard-rail paths, the factory reviewer runs again on the new commit, and without workflow write the app cannot change CI. Keep Steward on Manual.
+- **Approval is not merge.** No policy here lets a pull request merge with no person: the seat is always `humans`, and a factory pull request has no human author. If you turn on auto-merge, your own pull requests merge on Claude's approval alone; that is the trade a solo maintainer makes, so make it knowingly.
+- **The policy cannot see CI.** Keep the project's own checks required in the branch rule.
+- **Beta.** PR Steward and Approvals are in beta. The policy follows the reference as read on 2026-11-28; `@claude approvals rerun` after any change to it.
 
 ## Rollout
 
@@ -106,6 +155,7 @@ Then in Claude Code, once per project: `/mattpocock-skills:setup-matt-pocock-ski
 - Read `review-pass` pull requests first. For `review-block`, fix it or re-apply `ready-for-agent`; the next run continues on the same branch with the review in front of it.
 - `needs-info` means the run posted a question. Answer in a comment and re-apply `ready-for-agent`.
 - `ready-for-human` means the attempt cap was hit or the branch was held.
+- With Claude Ship: `@claude review` asks for a Code Review, `@claude steward` asks for fixes on your own pull request, `@claude approvals rerun` re-evaluates the policy.
 
 ## Settings (repository variables)
 
@@ -121,11 +171,11 @@ Then in Claude Code, once per project: `/mattpocock-skills:setup-matt-pocock-ski
 ## What protects your default branch
 
 1. **The agent's token is read-only.** It cannot push, comment or label. Its work leaves the runner as a git bundle.
-2. **A clean runner publishes.** It refuses the bundle if it touches `.github/` or `.factory/`, adds a file over the size cap, or trips the secret scan (gitleaks, checksum-pinned; fails closed). It never checks out or runs the code.
-3. **Deny rules** stop the agent editing `.github/` and `.factory/` or reading `.env`, key files and `secrets/`, whatever a ticket says.
+2. **A clean runner publishes.** It refuses the bundle if it touches `.github/`, `.factory/`, `REVIEW.md` or the approvals policy, adds a file over the size cap, or trips the secret scan (gitleaks, checksum-pinned; fails closed). It never checks out or runs the code.
+3. **Deny rules** stop the agent editing `.github/`, `.factory/`, `REVIEW.md` and the approvals policy, or reading `.env`, key files and `secrets/`, whatever a ticket says.
 4. **The gate** is the default branch's `check.sh`. The agent cannot change it.
 5. **The reviewer** runs on another machine and never saw the build. It can write one report.
-6. **You merge.** Nothing in the factory approves or merges. Add a branch rule on `main` that requires a pull request, so this holds even if a workflow is changed later.
+6. **You merge.** Nothing in the factory merges, and nothing in it approves. With Claude Ship, Claude may add an approving review where the policy allows; the policy always keeps a human seat, and no policy the factory ships lets Claude approve a change to CI, the gate, the review instructions or the policy itself. Add a branch rule on `main` that requires a pull request, so this holds even if a workflow is changed later.
 
 Limits: the secret scan matches known key formats, not every possible secret. Code the agent runs (`npm`, `pytest`) can reach the network; the action is asked to strip secrets from those processes. Only text you wrote reaches the build prompt: the ticket and comments from repo owners and collaborators.
 
@@ -135,11 +185,17 @@ Verified here: workflows pass `actionlint` (callers and reusable workflows toget
 
 The brain and loop were checked the same way: the curate gather step against a scratch project (a lesson from this week collected, an old one skipped, a malformed `projects.txt` line and an unreadable repo skipped); the curate publish check against nine patches (accepted only the plain Markdown one under the allowed folders; rejected a symlink, binary, executable, rename, nested path, non-Markdown file, a forged edit to a prompt, and a `..` path); the brain fetch from `main` with fallback to `v1`; the append-only warning on five branches; cost parsing; and both PowerShell scripts under 7.4 against a stand-in `gh`.
 
+The Claude Ship pieces: the wider protected-path revert against a scratch repository (a run that edited `REVIEW.md`, the root policy, a nested policy and a classifier had all four undone and its other changes kept; a clean branch was left alone); the check-run filter the curate run uses against sample API output; `Add-FactoryRepo.ps1` under PowerShell 7.4 with and without `-ClaudeShip`.
+
+Not verified, because it needs a Claude Team or Enterprise organisation: anything Claude Ship does. The policy file parses as YAML and follows the published reference; no `Claude Approvals` check has evaluated it. Whether Code Review reviews pull requests opened by `github-actions` automatically is not stated in its documentation (drafts and forks are the documented exceptions); if it does not, comment `@claude review`.
+
 Not verified, because it needs GitHub: a live run. In particular, the cross-repository workflow call, the one-build-at-a-time lock on the caller job, the action running on a read-only token, and the deny rules inside the action. Step 4 is the test.
 
 Known behaviour: scheduled runs come only from the default branch, and GitHub pauses schedules on public repos after 60 days without activity. One build runs at a time per repo. A retry waits for the next sweep. With a subscription token, runs draw on the same plan limits as your own sessions.
 
 ## Updating
+
+A project connected before 2026-11-28 needs `statuses: write` on the two review jobs of its `.github/workflows/factory.yml` (re-run `Add-FactoryRepo.ps1 -Force`, or add the line by hand); the review workflow now requests it and GitHub refuses a call that grants less.
 
 Edit this repository, then run `./Deploy-Factory.ps1` again. It pushes `main` and fast-forwards the `v1` branch, and every connected project uses the new version on its next run. `v1` is a branch, not a tag, so a release is an ordinary push; protect it in the repo's branch settings if anyone else gets write access. Third-party pieces are pinned in `build.yml` by commit or checksum; read the upstream diff before moving a pin.
 
@@ -154,4 +210,5 @@ Edit this repository, then run `./Deploy-Factory.ps1` again. It pushes `main` an
 | Design and fresh-context review at your desk; drift report | [google/elephant-goldfish-model](https://github.com/google/elephant-goldfish-model) |
 | Read-only agent job with a separate publishing job | pattern from [github/gh-aw](https://github.com/github/gh-aw) |
 | Always / Ask first / Never block in `CLAUDE.md` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) |
+| Second reviewer, fixes on request and policy-bound approval | [Claude Ship](https://code.claude.com/docs/en/claude-ship): Code Review, PR Steward, Claude Approvals |
 | Shared brain, facts file, append-only dated entries, weekly playbook rewrite, cost per job | Greg Isenberg's "most AI-pilled company" list (items 1–9, 30, 38–41), adapted to a public repo |
