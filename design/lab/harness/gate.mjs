@@ -2,7 +2,7 @@
  * The gate: decides whether a candidate set of tokens is kept. It scores the
  * base and the candidate with the same harness and applies thresholds.json.
  *
- *   node design/lab/harness/gate.mjs --base <tokens dir> --candidate <tokens dir> [--render] [--json]
+ *   node design/lab/harness/gate.mjs --base <tokens dir> --candidate <tokens dir> [--render [--require-tiles]] [--json]
  *   node design/lab/harness/gate.mjs --report <verdict.json>      a stored verdict as Markdown
  *
  * Keep, when all of these hold:
@@ -115,9 +115,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const cards = { base: score(dir("base")), candidate: score(dir("candidate")) };
     if (args.includes("--render")) {
       const { render } = await import("./render.mjs");
-      Object.assign(cards.candidate, await render({ tokens: dir("candidate") }));
+      const requireTiles = args.includes("--require-tiles");
+      Object.assign(cards.candidate, await render({ tokens: dir("candidate"), requireTiles }));
       try {
-        Object.assign(cards.base, await render({ tokens: dir("base") }));
+        Object.assign(cards.base, await render({ tokens: dir("base"), requireTiles }));
       } catch (error) {
         // A base from before a token the recipes need cannot be drawn. The candidate's
         // rendered metrics are then held to their gates and compared with nothing.

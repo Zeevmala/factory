@@ -7,15 +7,26 @@
  *   node design/lab/harness/render.mjs --out <dir>             also save one PNG per scene, theme and emphasis
  *   node design/lab/harness/render.mjs --set train|holdout     only the scenes of one set (default: all)
  *   node design/lab/harness/render.mjs --check                 exit 1 if a rendered metric misses its gate
+ *   node design/lab/harness/render.mjs --require-tiles         fail when the tile fixture has not been fetched
  *
  * The scorecard computes what the tokens should produce. This measures what a
  * renderer does produce: blending, anti-aliasing, casings, label halos, and the
- * recipes in lib/maplibre.mjs, which draw every data layer here. Each scene is
- * built from pixel positions, so every probe knows exactly where to look.
+ * recipes in lib/maplibre.mjs, which draw every data layer here.
  *
- * Needs `npm ci` in this folder (MapLibre GL JS, the style-spec validator) and
- * Playwright with Chromium on the machine. No tile server, no glyph server, no
- * network: a request that leaves the machine fails the run.
+ * Two kinds of scene. Probe scenes are synthetic, built from pixel positions, so
+ * every probe knows exactly where to look. City scenes draw real tiles (Florence,
+ * see fixtures.json) through `withSlots`, so clutter, label collisions and marks
+ * on a dense street grid are measured on a map a reader would recognise. City
+ * scenes need the fixture fetched first (`node design/lab/harness/fixtures.mjs`);
+ * without it they are skipped, or the run fails under `--require-tiles`.
+ *
+ * Labels are drawn in the bundled IBM Plex through the style's `font-faces`,
+ * the same on every machine.
+ *
+ * Needs `npm ci` in this folder (MapLibre GL JS, the style-spec validator, the
+ * PMTiles reader) and Playwright with Chromium on the machine. Tiles come from
+ * this process; there is no glyph server and no network: a request that leaves
+ * the machine fails the run.
  *
  * This file is the evaluator. The loop may run it and may not change it.
  */
@@ -28,7 +39,8 @@ import { fileURLToPath } from "node:url";
 import zlib from "node:zlib";
 import { flavorOf, toMapLibreValues } from "../../lib/adapters.mjs";
 import { contrast, deltaEUcs, over, srgbToHex } from "../../lib/color.mjs";
-import { SLOTS, recipes } from "../../lib/maplibre.mjs";
+import { SLOTS, fontFaces, recipes, withSlots } from "../../lib/maplibre.mjs";
+import { fixturePath, fixtures } from "./fixtures.mjs";
 import { DESIGN_ROOT, THEMES, loadTheme } from "../../lib/tokens.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -198,6 +210,103 @@ const SCENES = {
 };
 
 /**
+ * A basemap for real tiles in the Protomaps 3.x schema, drawn from the same 14
+ * flavor colours, label recipes and slots an app would use.
+ * @param {Record<string, string>} flavor
+ * @param {ReturnType<typeof recipes>} cw
+ * @param {boolean} labels
+ * @returns {object[]}
+ */
+function cityBasemap(flavor, cw, labels) {
+  const kind = ["get", "pmap:kind"];
+  const among = (/** @type {string[]} */ kinds) => ["in", kind, ["literal", kinds]];
+  const GREEN = ["park", "garden", "grass", "forest", "wood", "meadow", "scrub", "pitch", "cemetery", "recreation_ground", "golf_course", "nature_reserve", "farmland", "allotments", "playground", "dog_park"];
+  const BUILT = ["school", "university", "college", "hospital", "industrial", "commercial", "retail", "military", "pedestrian", "railway", "aerodrome", "pier"];
+  const ROADS = [["road-minor", ["minor_road", "other"], 3], ["road-major", ["medium_road", "major_road"], 5.5], ["road-motorway", ["highway"], 8]];
+  const width = (/** @type {number} */ px) => cw.widthByZoom(px);
+  const round = { "line-cap": "round", "line-join": "round" };
+  const label = (/** @type {string} */ id, /** @type {any} */ recipe, /** @type {string} */ source, /** @type {any} */ filter, /** @type {number} */ minzoom) => {
+    const style = cw.label(recipe);
+    return { id, type: "symbol", source: "osm", "source-layer": source, minzoom, filter, layout: { ...style.layout, "text-field": ["get", "name"] }, paint: style.paint };
+  };
+  const layers = [
+    { id: "land", type: "background", paint: { "background-color": flavor.land } },
+    { id: "greenspace", type: "fill", source: "osm", "source-layer": "landuse", filter: among(GREEN), paint: { "fill-color": flavor.greenspace } },
+    { id: "natural", type: "fill", source: "osm", "source-layer": "natural", filter: among(GREEN), paint: { "fill-color": flavor.greenspace } },
+    { id: "built", type: "fill", source: "osm", "source-layer": "landuse", filter: among(BUILT), paint: { "fill-color": flavor.built } },
+    { id: "water", type: "fill", source: "osm", "source-layer": "water", paint: { "fill-color": flavor.water } },
+    { id: "waterway", type: "line", source: "osm", "source-layer": "physical_line", filter: among(["river", "stream", "canal"]), paint: { "line-color": flavor.water, "line-width": width(1.5) } },
+    { id: "buildings", type: "fill", source: "osm", "source-layer": "buildings", minzoom: 13, paint: { "fill-color": flavor.built, "fill-outline-color": flavor["road-casing"] } },
+    { id: "paths", type: "line", source: "osm", "source-layer": "roads", minzoom: 14, filter: among(["path"]), paint: { "line-color": flavor["road-casing"], "line-width": 1, "line-dasharray": [2, 2] } },
+    ...ROADS.map(([name, kinds, px]) => ({ id: `roads-${name}-casing`, type: "line", source: "osm", "source-layer": "roads", filter: among(/** @type {string[]} */ (kinds)), layout: round, paint: { "line-color": flavor["road-casing"], "line-width": width(/** @type {number} */ (px) + 2) } })),
+    ...ROADS.map(([name, kinds, px]) => ({ id: `roads-${name}`, type: "line", source: "osm", "source-layer": "roads", filter: among(/** @type {string[]} */ (kinds)), layout: round, paint: { "line-color": flavor[/** @type {string} */ (name)], "line-width": width(/** @type {number} */ (px)) } })),
+    { id: "rail", type: "line", source: "osm", "source-layer": "transit", filter: among(["rail"]), paint: { "line-color": flavor.rail, "line-width": 1.5, "line-dasharray": [4, 3] } },
+    { id: "boundaries", type: "line", source: "osm", "source-layer": "boundaries", paint: { "line-color": flavor.boundary, "line-width": 1, "line-dasharray": [5, 2, 1, 2] } },
+    ...(labels
+      ? [
+          label("label-road", "road", "roads", among(["medium_road", "major_road", "highway", "minor_road"]), 14),
+          label("label-water", "water", "physical_point", ["has", "name"], 12),
+          label("label-poi", "poi", "pois", among(["museum", "attraction", "park", "hospital", "university", "townhall", "library"]), 15),
+          label("label-neighbourhood", "neighbourhood", "places", among(["neighbourhood"]), 13),
+          label("label-place", "city", "places", among(["locality"]), 0),
+        ]
+      : []),
+  ];
+  return withSlots(/** @type {any} */ (layers));
+}
+
+/** A grid of category marks over whatever the city puts under them. */
+const cityMarks = (/** @type {number} */ ring) =>
+  [70, 150, 230, 310, 390].flatMap((y) => [1, 2, 3, 4, 5, 6].map((cat) => ({ kind: "mark", cat, ground: "city", centre: [40 + cat * 80 + 0.5, y + 0.5], casing: [40 + cat * 80 + 0.5 + ring, y + 0.5] })));
+
+/**
+ * Scenes on real tiles. Same shape as SCENES.
+ * @type {Record<string, { set: "train" | "holdout", zoom: number, labels: boolean, build: (cw: ReturnType<typeof recipes>) => { sources?: Record<string, object[]>, layers: [object, string][], probes: any[] } }>}
+ */
+const CITY_SCENES = {
+  // The city alone: how busy is a real ground, and how much of that does the muted flavor remove?
+  city: { set: "train", zoom: 14, labels: true, build: () => ({ layers: [], probes: [] }) },
+
+  // Thirty category marks, a route and a zone on a real street grid.
+  "city-data": {
+    set: "train", zoom: 14, labels: true,
+    build(cw) {
+      const marks = cityMarks(8);
+      const route = cw.route();
+      const zone = cw.area(cw.values.cat[3]);
+      return {
+        sources: {
+          marks: marks.map((m) => ({ cat: m.cat, point: { px: m.centre } })),
+          route: [{ line: { px: [[0, 440.5], [200, 440.5], [330, 270.5], [WIDTH, 270.5]] } }],
+          zone: [{ polygon: rect([430, 300, 620, 460]) }],
+        },
+        layers: [
+          [{ id: "zone-fill", type: "fill", source: "zone", ...zone.fill }, SLOTS.bottom],
+          [{ id: "zone-outline", type: "line", source: "zone", ...zone.outline }, SLOTS.middle],
+          [{ id: "route-casing", type: "line", source: "route", ...route.casing }, SLOTS.middle],
+          [{ id: "route", type: "line", source: "route", ...route.line }, SLOTS.middle],
+          [{ id: "marks", type: "circle", source: "marks", ...cw.point(cw.categories(["get", "cat"], [1, 2, 3, 4, 5, 6]), 14) }, SLOTS.top],
+        ],
+        probes: marks,
+      };
+    },
+  },
+
+  // Held out: closer in, where buildings, paths and points of interest crowd the marks.
+  "city-close": {
+    set: "holdout", zoom: 15.6, labels: true,
+    build(cw) {
+      const marks = cityMarks(9);
+      return {
+        sources: { marks: marks.map((m) => ({ cat: m.cat, point: { px: m.centre } })) },
+        layers: [[{ id: "marks", type: "circle", source: "marks", ...cw.point(cw.categories(["get", "cat"], [1, 2, 3, 4, 5, 6]), 14) }, SLOTS.top]],
+        probes: marks,
+      };
+    },
+  },
+};
+
+/**
  * Every recipe in one style, scenes or no scenes: the relief, each label class,
  * bivariate, confidence and dimming are not all drawn below, and must still be
  * something the renderer's validator accepts.
@@ -247,9 +356,9 @@ const maplibregl = lib.default ?? lib;
 window.drawScene = (scene) => new Promise((resolve, reject) => {
   document.getElementById("map").replaceChildren();
   const map = new maplibregl.Map({
-    container: "map", center: [34.78, 32.08], zoom: scene.zoom, pixelRatio: 1, fadeDuration: 0, interactive: false,
+    container: "map", center: scene.centre ?? [34.78, 32.08], zoom: scene.zoom, pixelRatio: 1, fadeDuration: 0, interactive: false,
     attributionControl: false, canvasContextAttributes: { preserveDrawingBuffer: true, antialias: true },
-    style: { version: 8, sources: {}, layers: [] },
+    style: { version: 8, "font-faces": scene.fontFaces, sources: {}, layers: [] },
   });
   const errors = [];
   map.on("error", (event) => errors.push(String(event.error?.message ?? event.error ?? event)));
@@ -259,6 +368,7 @@ window.drawScene = (scene) => new Promise((resolve, reject) => {
       : f.line ? { type: "LineString", coordinates: f.line.px.map(lngLat) }
       : { type: "Point", coordinates: lngLat(f.point?.px ?? f.at) };
     const collection = (features) => ({ type: "FeatureCollection", features: features.map(({ polygon, line, point, at, ...properties }) => ({ type: "Feature", properties, geometry: geometry({ polygon, line, point, at }) })) });
+    if (scene.tiles) map.addSource("osm", { type: "vector", tiles: [location.origin + "/tiles/{z}/{x}/{y}.mvt"], minzoom: 0, maxzoom: 15 });
     for (const [id, features] of Object.entries(scene.sources)) map.addSource(id, { type: "geojson", data: collection(features) });
     for (const layer of scene.layers) map.addLayer(layer);
     for (const [layer, before] of scene.data) map.addLayer(layer, before);
@@ -283,9 +393,17 @@ window.ready = true;
 
 /**
  * Serve the page, MapLibre's own files and the bundled fonts. Nothing else.
- * @returns {Promise<{ url: string, close: () => void }>}
+ * @returns {Promise<{ url: string, tiles: boolean, close: () => void }>}
  */
-function serve() {
+async function serve() {
+  const archive = fixturePath("firenze");
+  /** @type {import("pmtiles").PMTiles | null} */
+  let tiles = null;
+  if (archive) {
+    const { PMTiles } = await import("pmtiles");
+    const bytes = fs.readFileSync(archive);
+    tiles = new PMTiles({ getKey: () => archive, getBytes: async (offset, length) => ({ data: bytes.buffer.slice(bytes.byteOffset + offset, bytes.byteOffset + offset + length) }) });
+  }
   const roots = { "/maplibre/": path.join(HERE, "node_modules/maplibre-gl/dist"), "/fonts/": path.join(DESIGN_ROOT, "system/project/fonts") };
   const types = { ".mjs": "text/javascript", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2" };
   const server = http.createServer((request, response) => {
@@ -293,6 +411,21 @@ function serve() {
     if (pathname === "/") {
       response.setHeader("content-type", "text/html; charset=utf-8");
       response.end(PAGE);
+      return;
+    }
+    const tile = /^\/tiles\/(\d+)\/(\d+)\/(\d+)\.mvt$/.exec(pathname);
+    if (tile && tiles) {
+      tiles.getZxy(Number(tile[1]), Number(tile[2]), Number(tile[3])).then(
+        (found) => {
+          response.statusCode = found ? 200 : 204;
+          response.setHeader("content-type", "application/x-protobuf");
+          response.end(found ? Buffer.from(found.data) : undefined);
+        },
+        () => {
+          response.statusCode = 500;
+          response.end();
+        },
+      );
       return;
     }
     for (const [prefix, root] of Object.entries(roots)) {
@@ -307,7 +440,7 @@ function serve() {
     response.end();
   });
   return new Promise((resolve) => {
-    server.listen(0, "127.0.0.1", () => resolve({ url: `http://127.0.0.1:${/** @type {import("node:net").AddressInfo} */ (server.address()).port}/`, close: () => server.close() }));
+    server.listen(0, "127.0.0.1", () => resolve({ tiles: Boolean(tiles), url: `http://127.0.0.1:${/** @type {import("node:net").AddressInfo} */ (server.address()).port}/`, close: () => server.close() }));
   });
 }
 
@@ -427,13 +560,23 @@ class Image {
 
 /**
  * Render every scene for every theme and emphasis and measure it.
- * @param {{ tokens?: string, out?: string, set?: "train" | "holdout" }} options
+ * @param {{ tokens?: string, out?: string, set?: "train" | "holdout", requireTiles?: boolean }} options
  * @returns {Promise<Record<string, number>>}
  */
 export async function render(options = {}) {
   const { validateStyleMin } = await import("@maplibre/maplibre-gl-style-spec");
   const { chromium } = await import("playwright").catch(() => require("playwright"));
   const server = await serve();
+  if (!server.tiles) {
+    if (options.requireTiles) {
+      server.close();
+      throw new Error("The tile fixture is missing. Run: node design/lab/harness/fixtures.mjs");
+    }
+    console.error("render: no tile fixture, so the city scenes are skipped. Run: node design/lab/harness/fixtures.mjs");
+  }
+  const scenes = { ...SCENES, ...(server.tiles ? CITY_SCENES : {}) };
+  const faces = fontFaces(`${server.url}fonts/`);
+  const centre = fixtures().firenze.centre;
   // Software WebGL, the same on every machine. Chrome no longer falls back to it on its own.
   const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader", "--ignore-gpu-blocklist"] });
   const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT }, deviceScaleFactor: 1 });
@@ -464,19 +607,25 @@ export async function render(options = {}) {
         const invalid = validateStyleMin(/** @type {any} */ (everyRecipe(cw)));
         if (invalid.length) throw new Error(`${id}: a recipe produces a style the renderer rejects: ${invalid.map((p) => p.message).join("; ")}`);
 
-        for (const [name, scene] of Object.entries(SCENES)) {
+        for (const [name, scene] of Object.entries(scenes)) {
           if (options.set && scene.set !== options.set) continue;
           const built = scene.build(cw);
+          const real = name in CITY_SCENES;
           const compose = (/** @type {boolean} */ labels) => {
+            if (real) return { zoom: scene.zoom, centre, tiles: true, fontFaces: faces, sources: built.sources ?? {}, layers: cityBasemap(flavor, cw, labels), data: built.layers };
             const base = basemap(flavor, cw, labels);
-            return { zoom: scene.zoom, sources: { base: base.features, places: base.places, ...(built.sources ?? {}) }, layers: base.layers, data: built.layers };
+            return { zoom: scene.zoom, fontFaces: faces, sources: { base: base.features, places: base.places, ...(built.sources ?? {}) }, layers: base.layers, data: built.layers };
           };
           const spec = compose(scene.labels);
 
           // The recipes must produce a style the renderer's own validator accepts.
           const style = {
             version: 8,
-            sources: Object.fromEntries(Object.keys(spec.sources).map((source) => [source, { type: "geojson", data: { type: "FeatureCollection", features: [] } }])),
+            "font-faces": faces,
+            sources: {
+              ...(real ? { osm: { type: "vector", tiles: [`${server.url}tiles/{z}/{x}/{y}.mvt`], maxzoom: 15 } } : {}),
+              ...Object.fromEntries(Object.keys(spec.sources).map((source) => [source, { type: "geojson", data: { type: "FeatureCollection", features: [] } }])),
+            },
             layers: [...spec.layers, ...spec.data.map(([layer]) => layer)],
           };
           const problems = validateStyleMin(/** @type {any} */ (style));
@@ -494,8 +643,9 @@ export async function render(options = {}) {
             // the probe walks outward from the mark and takes the strongest pixel of the ring.
             const ring = (/** @type {any} */ p) => Math.max(...[-2, -1, 0, 1, 2].map((d) => contrast(image.at(p.centre), image.at([p.casing[0] + d, p.casing[1]], 0))));
             put(`render.mark-casing-contrast.${name}.${id}`, Math.min(...marks.map(ring)));
-            put(`render.mark-land-contrast.${name}.${id}`, Math.min(...marks.filter((p) => p.ground === "land").map((p) => contrast(image.at(p.centre), image.at(p.outside)))));
-            const onLand = marks.filter((p) => p.ground === "land").map((p) => image.at(p.centre));
+            const land = marks.filter((p) => p.ground === "land");
+            if (land.length) put(`render.mark-land-contrast.${name}.${id}`, Math.min(...land.map((p) => contrast(image.at(p.centre), image.at(p.outside)))));
+            const onLand = (land.length ? land : marks.slice(0, 6)).map((p) => image.at(p.centre));
             let closest = Infinity;
             for (let i = 0; i < onLand.length; i += 1) for (let j = i + 1; j < onLand.length; j += 1) closest = Math.min(closest, deltaEUcs(onLand[i], onLand[j]));
             put(`render.mark-separation.${name}.${id}`, closest);
@@ -526,6 +676,10 @@ export async function render(options = {}) {
       const quiet = metrics[`render.edge-density.basemap.${theme}.muted`];
       const full = metrics[`render.edge-density.basemap.${theme}.default`];
       if (quiet !== undefined && full) put(`render.muted-clutter-share.${theme}`, quiet / full);
+      // The same on a real city, where there is real detail for the muted flavor to quieten.
+      const quietCity = metrics[`render.edge-density.city.${theme}.muted`];
+      const fullCity = metrics[`render.edge-density.city.${theme}.default`];
+      if (quietCity !== undefined && fullCity) put(`render.city-clutter-share.${theme}`, quietCity / fullCity);
     }
   } finally {
     await browser.close();
@@ -541,6 +695,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     tokens: value("tokens") ? path.resolve(value("tokens")) : undefined,
     out: value("out") ? path.resolve(value("out")) : undefined,
     set: /** @type {any} */ (value("set")),
+    requireTiles: args.includes("--require-tiles"),
   });
   console.log(JSON.stringify(metrics, null, 2));
   if (args.includes("--check")) {

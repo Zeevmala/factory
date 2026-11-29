@@ -33,6 +33,29 @@ const LABEL_ZOOMS = { country: [2, 6], region: [4, 8], city: [4, 12], town: [8, 
 /** Font face per weight, as named in the bundled IBM Plex files. */
 const FACE = { 400: "Regular", 500: "Medium", 600: "SemiBold" };
 
+/** Bundled font files per face name. The system bundles no italic: the slanted face falls back to the upright one. */
+const FONT_FILES = { Regular: 400, Italic: 400, Medium: 500, SemiBold: 600 };
+
+/**
+ * The style's `font-faces`: tells the renderer which bundled file draws each
+ * face the label recipes name, Latin and Hebrew. With it a map needs no glyph
+ * server. Set it on the style root: `style["font-faces"] = fontFaces("/design/fonts/")`.
+ * Needs MapLibre GL JS 6.7 or later.
+ * @param {string} base URL of the folder holding the system's font files, ending in a slash
+ * @returns {Record<string, { url: string, "unicode-range": string[] }[]>}
+ */
+export function fontFaces(base) {
+  return Object.fromEntries(
+    Object.entries(FONT_FILES).map(([face, weight]) => [
+      `IBM Plex Sans ${face}`,
+      [
+        { url: `${base}ibm-plex-sans-latin-${weight}-normal.woff2`, "unicode-range": ["U+0000-024F", "U+2000-206F", "U+20A0-20CF"] },
+        { url: `${base}ibm-plex-sans-hebrew-hebrew-${weight}-normal.woff2`, "unicode-range": ["U+0590-05FF", "U+FB1D-FB4F"] },
+      ],
+    ]),
+  );
+}
+
 /**
  * Sentinel layers that mark where data goes in the basemap's stack. Insert them
  * with `withSlots`, then add each data layer before the slot it belongs to.
@@ -325,7 +348,7 @@ export const VALUES = {
       "water": "#b4d7f0",
       "label": "#262d33",
       "labelHalo": "#f2f0ea",
-      "labelWater": "#045e91",
+      "labelWater": "#03507d",
       "poi": "#515a62",
       "casing": "#ffffff",
       "selection": "#b73f7d",
@@ -542,7 +565,7 @@ export const VALUES = {
       "region": {
         "size": 10,
         "sizeMax": 13,
-        "weight": 400,
+        "weight": 500,
         "tracking": 0.1
       },
       "city": {
@@ -566,7 +589,7 @@ export const VALUES = {
       "road": {
         "size": 10,
         "sizeMax": 12,
-        "weight": 400,
+        "weight": 500,
         "tracking": 0.01
       },
       "water": {
@@ -578,7 +601,7 @@ export const VALUES = {
       "poi": {
         "size": 10,
         "sizeMax": 12,
-        "weight": 400,
+        "weight": 500,
         "tracking": 0
       },
       "haloRatio": 0.125,
@@ -591,10 +614,10 @@ export const VALUES = {
     "color": {
       "land": "#f1f2f3",
       "water": "#d5dee6",
-      "label": "#515a62",
+      "label": "#434b52",
       "labelHalo": "#f1f2f3",
       "labelWater": "#445a6b",
-      "poi": "#6b747d",
+      "poi": "#5a636b",
       "casing": "#ffffff",
       "selection": "#b73f7d",
       "route": "#0879b9",
@@ -810,7 +833,7 @@ export const VALUES = {
       "region": {
         "size": 10,
         "sizeMax": 13,
-        "weight": 400,
+        "weight": 500,
         "tracking": 0.1
       },
       "city": {
@@ -834,7 +857,7 @@ export const VALUES = {
       "road": {
         "size": 10,
         "sizeMax": 12,
-        "weight": 400,
+        "weight": 500,
         "tracking": 0.01
       },
       "water": {
@@ -846,7 +869,7 @@ export const VALUES = {
       "poi": {
         "size": 10,
         "sizeMax": 12,
-        "weight": 400,
+        "weight": 500,
         "tracking": 0
       },
       "haloRatio": 0.125,
@@ -1078,7 +1101,7 @@ export const VALUES = {
       "region": {
         "size": 10,
         "sizeMax": 13,
-        "weight": 400,
+        "weight": 500,
         "tracking": 0.1
       },
       "city": {
@@ -1102,7 +1125,7 @@ export const VALUES = {
       "road": {
         "size": 10,
         "sizeMax": 12,
-        "weight": 400,
+        "weight": 500,
         "tracking": 0.01
       },
       "water": {
@@ -1114,7 +1137,7 @@ export const VALUES = {
       "poi": {
         "size": 10,
         "sizeMax": 12,
-        "weight": 400,
+        "weight": 500,
         "tracking": 0
       },
       "haloRatio": 0.125,
@@ -1346,7 +1369,7 @@ export const VALUES = {
       "region": {
         "size": 10,
         "sizeMax": 13,
-        "weight": 400,
+        "weight": 500,
         "tracking": 0.1
       },
       "city": {
@@ -1370,7 +1393,7 @@ export const VALUES = {
       "road": {
         "size": 10,
         "sizeMax": 12,
-        "weight": 400,
+        "weight": 500,
         "tracking": 0.01
       },
       "water": {
@@ -1382,7 +1405,7 @@ export const VALUES = {
       "poi": {
         "size": 10,
         "sizeMax": 12,
-        "weight": 400,
+        "weight": 500,
         "tracking": 0
       },
       "haloRatio": 0.125,

@@ -58,6 +58,8 @@ lab/        the evaluator, the ledger of what was tried, the findings, and the
    map.addLayer({ id: "selected", type: "line", source: "tracts", filter: ["==", ["id"], selectedId], ...cw.selection() }, cw.slot.top);
    ```
 
+   Labels in the bundled fonts, with no glyph server: `style["font-faces"] = fontFaces("/design/fonts/")` (also exported from `maplibre.mjs`; MapLibre GL JS 6.7 or later). A CSS `font-family` alone does not reach the renderer.
+
    Also there: `continuous`, `bivariate`, `confidence`, `area`, `line`, `label`, `hillshade`, `dimUnless`, `widthByZoom`. The expressions use `interpolate-oklab` (MapLibre GL JS 6.19 or later); pass `{ interpolate: "interpolate-lab" }` as the third argument for an older renderer. MapLibre 6 is ESM-only and shapes Hebrew without the right-to-left plugin.
 
 5. Add the colour lint to the project's gate (`.factory/check.sh`):
@@ -90,15 +92,15 @@ Before you settle on a value, ask the gate what it would say: copy `tokens/` asi
 - **Recipes** (`test/recipes.test.mjs`): each recipe produces what the rules say: six categories then other, three to seven classes, the choropleth and zone opacities, label sizes no smaller than 10px with a halo the renderer can draw, slots in the right order.
 - **Consistency** (`test/system.test.mjs`): generated files are current, components use only tokens that exist and no hand-written colours, the Protomaps adapter fills every key its `Flavor` type requires, and the colour maths matches its reference implementations (DaltonLens, colorspacious, apca-w3).
 - **Ledger** (`test/lab.test.mjs`): the lab's records are in order, and the tool that writes them takes numbers from the gate and words at arm's length.
-- **Rendered** (`lab/harness/render.mjs --check`, its own CI job): MapLibre GL JS draws six probe scenes per theme and emphasis in headless Chromium; marks against their casings and the land, neighbouring classes, the route, and labels are measured on the pixels. The renderer and the scorecard's arithmetic agree to within 0.12 CAM02-UCS on a blended fill.
+- **Rendered** (`lab/harness/render.mjs --check`, its own CI job): MapLibre GL JS draws six probe scenes and three scenes of a real city (Florence, from a pinned and checksummed PMTiles extract) per theme and emphasis in headless Chromium, with labels in the bundled IBM Plex; marks against their casings and the land, neighbouring classes, the route, labels and clutter are measured on the pixels. The renderer and the scorecard's arithmetic agree to within 0.12 CAM02-UCS on a blended fill.
 
-These show that a pair is legible and a palette separable, not that a design is good: a new screen still needs a look. WCAG 2 remains the conformance measure; lightness contrast is a second, stricter one.
+These show that a pair is legible and a palette separable, not that a design is good: a new screen still needs a look. Many gates only hold the line at what the tokens reached when they were written, and a few targets are guesses; `lab/harness/thresholds.json` marks each rule `published`, `reach` or `guess`. No colour-blind reader has yet been asked about the palettes: they are measured by simulation. WCAG 2 remains the conformance measure; lightness contrast is a second, stricter one.
 
 ## Not here yet
 
 - An icon set. Icons are drawn inline per the brand book.
 - A basemap vocabulary beyond 14 colours: tunnels, bridges and land-cover classes share their neighbours' colours ([F-0012](lab/findings/F-0012-flavor-vocabulary-is-coarse.md)).
-- Real tiles in the rendered checks. The scenes are synthetic; relief and icons are not drawn there yet.
+- Relief and icons in the rendered checks. The city scenes draw real tiles; terrain is not among them.
 - Hypsometric tints and contours. The hillshade recipe and its tokens exist.
 - A diverging ramp and a bivariate palette for the dark map.
 - An italic face. Water labels ask for one; the bundled IBM Plex files are upright.

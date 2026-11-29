@@ -3,8 +3,9 @@ name: design
 # Checks the design system on every change to it.
 #   check     no dependencies: generated files are current, every pairing, palette, recipe
 #             and scorecard gate holds, and the lab's ledger is in order
-#   rendered  MapLibre draws the lab's probe scenes in headless Chromium and the
-#             pixels are held to the rendered gates
+#   rendered  MapLibre draws the lab's probe scenes and a real city (tiles fetched from a
+#             pinned URL, checksum verified) in headless Chromium, in the bundled fonts,
+#             and the pixels are held to the rendered gates
 
 on:
   pull_request:
@@ -51,8 +52,9 @@ jobs:
           npm ci --prefix design/lab/harness
           npm install --prefix design/lab/harness --no-save "playwright@$PLAYWRIGHT_VERSION"
           npx --prefix design/lab/harness playwright install --with-deps chromium
+          node design/lab/harness/fixtures.mjs
       - name: Draw the scenes and hold them to the rendered gates
-        run: node design/lab/harness/render.mjs --check --out "$RUNNER_TEMP/scenes" > "$RUNNER_TEMP/rendered.json"
+        run: node design/lab/harness/render.mjs --check --require-tiles --out "$RUNNER_TEMP/scenes" > "$RUNNER_TEMP/rendered.json"
       - name: Keep the drawn scenes
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

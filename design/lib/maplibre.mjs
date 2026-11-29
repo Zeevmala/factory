@@ -31,6 +31,29 @@ const LABEL_ZOOMS = { country: [2, 6], region: [4, 8], city: [4, 12], town: [8, 
 /** Font face per weight, as named in the bundled IBM Plex files. */
 const FACE = { 400: "Regular", 500: "Medium", 600: "SemiBold" };
 
+/** Bundled font files per face name. The system bundles no italic: the slanted face falls back to the upright one. */
+const FONT_FILES = { Regular: 400, Italic: 400, Medium: 500, SemiBold: 600 };
+
+/**
+ * The style's `font-faces`: tells the renderer which bundled file draws each
+ * face the label recipes name, Latin and Hebrew. With it a map needs no glyph
+ * server. Set it on the style root: `style["font-faces"] = fontFaces("/design/fonts/")`.
+ * Needs MapLibre GL JS 6.7 or later.
+ * @param {string} base URL of the folder holding the system's font files, ending in a slash
+ * @returns {Record<string, { url: string, "unicode-range": string[] }[]>}
+ */
+export function fontFaces(base) {
+  return Object.fromEntries(
+    Object.entries(FONT_FILES).map(([face, weight]) => [
+      `IBM Plex Sans ${face}`,
+      [
+        { url: `${base}ibm-plex-sans-latin-${weight}-normal.woff2`, "unicode-range": ["U+0000-024F", "U+2000-206F", "U+20A0-20CF"] },
+        { url: `${base}ibm-plex-sans-hebrew-hebrew-${weight}-normal.woff2`, "unicode-range": ["U+0590-05FF", "U+FB1D-FB4F"] },
+      ],
+    ]),
+  );
+}
+
 /**
  * Sentinel layers that mark where data goes in the basemap's stack. Insert them
  * with `withSlots`, then add each data layer before the slot it belongs to.

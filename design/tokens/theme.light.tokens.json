@@ -378,11 +378,11 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.0157,
-            0.3686,
-            0.5686
+            0.0118,
+            0.3137,
+            0.4902
           ],
-          "hex": "#045e91"
+          "hex": "#03507d"
         },
         "$description": "Water labels on water. Italic in Latin script."
       },
@@ -551,11 +551,11 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.3176,
-            0.3529,
-            0.3843
+            0.2627,
+            0.2941,
+            0.3216
           ],
-          "hex": "#515a62"
+          "hex": "#434b52"
         },
         "$description": "Place and road labels on land, built and greenspace."
       },
@@ -587,11 +587,11 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.4196,
-            0.4549,
-            0.4902
+            0.3529,
+            0.3882,
+            0.4196
           ],
-          "hex": "#6b747d"
+          "hex": "#5a636b"
         },
         "$description": "Point-of-interest icons and their labels on land."
       },

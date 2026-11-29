@@ -31,7 +31,8 @@ Never borrow across layers. A basemap colour is not a button colour; a data colo
 - Labels are `--cw-map-label` with a halo in `--cw-map-label-halo`, an eighth of the text size wide (`--cw-maplabel-halo-ratio`). Water labels are `--cw-map-label-water`, italic in Latin script. Hebrew has no italic: Hebrew water labels differ by colour and spacing only.
 - Map labels have their own type scale, `--cw-maplabel-*`: rank is carried by size and weight (city above town above point of interest), kind by case, spacing and slant (countries, regions and neighbourhoods in spaced capitals; water spaced and italic). Nothing is set below 10px: at one device pixel per CSS pixel, most pixels of a small label reach about half the contrast its colour promises.
 - A point's name goes to its upper right first, then right, above, below, left.
-- On MapLibre GL JS 6, Hebrew and Arabic need no right-to-left plugin. Do not load one.
+- On MapLibre GL JS 6, Hebrew and Arabic need no right-to-left plugin. Do not load one. Give the style its fonts with `fontFaces()` from `dist/maplibre.mjs`; a CSS font family does not reach the map.
+- The smallest label classes (roads, points of interest, regions) are weight 500: at weight 400 most of their pixels are anti-aliased edge.
 - Relief is lit from the north-west (`--cw-relief-direction`), in `--cw-map-relief-shadow` and `--cw-map-relief-highlight`, and is quieter under data (`--cw-relief-exaggeration-muted`). Labels hold their contrast on the deepest shadow.
 - Width grows with zoom along one curve (`--cw-stroke-zoom-base`): a line's token width is its width at zoom 14.
 - Show less as you zoom out. Large areas at every zoom; streets, buildings and points of interest only when zoomed in.

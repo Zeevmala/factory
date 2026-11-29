@@ -334,6 +334,8 @@ jobs:
           # Playwright is pinned here and kept out of the harness lockfile: its browser download belongs to the machine.
           npm install --prefix design/lab/harness --no-save "playwright@$PLAYWRIGHT_VERSION"
           npx --prefix design/lab/harness playwright install --with-deps chromium
+          # Real tiles for the city scenes: fetched from a pinned URL and checked against a checksum.
+          node design/lab/harness/fixtures.mjs
 
       - name: Gate
         if: steps.apply.outputs.changed == 'true'
@@ -346,7 +348,7 @@ jobs:
           # 0 keep, 3 discard. Anything else is a crash of the harness on this candidate.
           # The shell runs with -e, so the exit code is caught here and never left to end the step.
           code=0
-          node design/lab/harness/gate.mjs --base "$RUNNER_TEMP/base-tokens" --candidate design/tokens --render --json > "$out/verdict.json" 2> "$RUNNER_TEMP/gate.err" || code=$?
+          node design/lab/harness/gate.mjs --base "$RUNNER_TEMP/base-tokens" --candidate design/tokens --render --require-tiles --json > "$out/verdict.json" 2> "$RUNNER_TEMP/gate.err" || code=$?
           cat "$RUNNER_TEMP/gate.err"
           if [ "$code" != "0" ] && [ "$code" != "3" ]; then
             # The error can quote token names the run chose: keep letters, digits and plain punctuation only.

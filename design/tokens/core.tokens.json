@@ -1976,7 +1976,7 @@
       },
       "weight": {
         "$type": "number",
-        "$value": 400,
+        "$value": 500,
         "$description": "Font weight."
       },
       "tracking": {
@@ -2092,7 +2092,7 @@
       },
       "weight": {
         "$type": "number",
-        "$value": 400,
+        "$value": 500,
         "$description": "Font weight."
       },
       "tracking": {
@@ -2150,7 +2150,7 @@
       },
       "weight": {
         "$type": "number",
-        "$value": 400,
+        "$value": 500,
         "$description": "Font weight."
       },
       "tracking": {

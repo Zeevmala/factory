@@ -10,7 +10,8 @@
 | CAM02-UCS (Luo, Cui and Li 2006) on CIECAM02; reference values and the half-severity simulation matrices | `lib/color.mjs`, `test/fixtures/color-reference.json` | Generated with colorspacious 1.1.2 (MIT) |
 | Lightness contrast by the APCA-W3 method, constants 0.0.98G-4g | `lib/color.mjs` (`lightnessContrast`); reference values from apca-w3 0.1.9 | APCA-W3 licence: use for accessibility of web content. The WCAG 2 ratio remains this system's conformance measure |
 | Size-dependent noticeable difference | `lib/color.mjs` (`noticeableDifference`) | Stone, Szafir and Setlur, "An Engineering Model for Color Difference as a Function of Size", 2014; constants as published in d3-jnd (BSD-3-Clause) |
-| MapLibre GL JS 6.20.0 and its style-spec validator | `lab/harness/` only, as development dependencies; not part of what apps consume | BSD-3-Clause, ISC |
+| Vector tiles of Florence (Protomaps basemap extract, from the PMTiles repository's sample files) | fetched by `lab/harness/fixtures.mjs` at a pinned URL and checksum; not in this repository | ODbL 1.0, © OpenStreetMap contributors |
+| MapLibre GL JS 6.20.0, its style-spec validator and the PMTiles reader | `lab/harness/` only, as development dependencies; not part of what apps consume | BSD-3-Clause, ISC |
 | Flavor key list | `test/fixtures/protomaps-flavor-keys.json` | From protomaps/basemaps (BSD-3-Clause), commit 42ffaaa |
 
 The categorical palettes, the bivariate palette and the hydro ramp are this system's own, found by the searches in `lab/tools/`.

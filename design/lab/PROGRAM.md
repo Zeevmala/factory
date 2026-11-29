@@ -64,10 +64,12 @@ A finding has a `review_by` date. Past it, the next cycle re-measures it or mark
 
 These need a decision or a change to the evaluator. The loop may gather evidence for them and may not act on them.
 
-1. Should the default flavor grow beyond 14 colours (H-0015)? It needs real tiles in the rendered scenes: a pinned PMTiles extract, its licence recorded.
+1. Should the default flavor grow beyond 14 colours (H-0015)? The rendered scenes now draw real tiles, so the loop can measure a change to existing colours on a real city; adding the missing colours means adding tokens, which is yours.
 2. Brettel's simulation for tritan (H-0014): changes `lib/color.mjs` and with it every category measure.
 3. A dark-midpoint diverging ramp for the dark map (H-0016): a new token and a new measure.
 4. A vision model as an advisory judge (H-0017): only after 30 to 50 pairs are labelled by the owner, planted regressions among them.
-5. Rendering at 2x as well as 1x: label contrast at 1x is the pessimistic case (F-0007).
+5. Rendering at 2x as well as 1x: label contrast at 1x is the pessimistic case (F-0014).
+8. A reader study. The palettes are measured by simulation; no colour-blind reader has been asked. Ten people and the category scenes would turn the E2 findings on separation into E3.
+9. Hebrew and Arabic map conventions (S-0040, S-0041 in the registry, not yet read): the system shapes the scripts correctly and knows nothing of their cartographic practice.
 6. Terrain: hypsometric tints and a terrain fixture (H-0018). The hillshade recipe exists and is not yet drawn by the harness.
 7. An icon set (H-0019).

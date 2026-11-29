@@ -185,7 +185,7 @@
   --cw-maplabel-country-tracking: 0.1;
   --cw-maplabel-region-size: 10px;
   --cw-maplabel-region-size-max: 13px;
-  --cw-maplabel-region-weight: 400;
+  --cw-maplabel-region-weight: 500;
   --cw-maplabel-region-tracking: 0.1;
   --cw-maplabel-city-size: 12px;
   --cw-maplabel-city-size-max: 18px;
@@ -201,7 +201,7 @@
   --cw-maplabel-neighbourhood-tracking: 0.06;
   --cw-maplabel-road-size: 10px;
   --cw-maplabel-road-size-max: 12px;
-  --cw-maplabel-road-weight: 400;
+  --cw-maplabel-road-weight: 500;
   --cw-maplabel-road-tracking: 0.01;
   --cw-maplabel-water-size: 11px;
   --cw-maplabel-water-size-max: 15px;
@@ -209,7 +209,7 @@
   --cw-maplabel-water-tracking: 0.12;
   --cw-maplabel-poi-size: 10px;
   --cw-maplabel-poi-size-max: 12px;
-  --cw-maplabel-poi-weight: 400;
+  --cw-maplabel-poi-weight: 500;
   --cw-maplabel-poi-tracking: 0;
   --cw-maplabel-halo-ratio: 0.125;
   --cw-maplabel-max-width: 8;
@@ -254,7 +254,7 @@
   --cw-map-boundary: #b73f7d;
   --cw-map-label: #262d33;
   --cw-map-label-halo: #f2f0ea;
-  --cw-map-label-water: #045e91;
+  --cw-map-label-water: #03507d;
   --cw-map-poi: #515a62;
   --cw-map-relief-shadow: rgba(91, 79, 61, 0.28);
   --cw-map-relief-highlight: rgba(255, 255, 255, 0.35);
@@ -268,10 +268,10 @@
   --cw-map-muted-road-motorway: #e3e6e9;
   --cw-map-muted-rail: #b9bfc5;
   --cw-map-muted-boundary: #687077;
-  --cw-map-muted-label: #515a62;
+  --cw-map-muted-label: #434b52;
   --cw-map-muted-label-halo: #f1f2f3;
   --cw-map-muted-label-water: #445a6b;
-  --cw-map-muted-poi: #6b747d;
+  --cw-map-muted-poi: #5a636b;
   --cw-map-muted-relief-shadow: rgba(79, 86, 93, 0.18);
   --cw-map-muted-relief-highlight: rgba(255, 255, 255, 0.3);
   --cw-data-cat-1: #018cf1;

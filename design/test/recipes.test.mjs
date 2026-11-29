@@ -8,7 +8,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { EMPHASES, LABEL_CLASSES, toMapLibreValues } from "../lib/adapters.mjs";
 import { contrast } from "../lib/color.mjs";
-import { SLOTS, recipes, withSlots } from "../lib/maplibre.mjs";
+import fs from "node:fs";
+import path from "node:path";
+import { SLOTS, fontFaces, recipes, withSlots } from "../lib/maplibre.mjs";
+import { DESIGN_ROOT } from "../lib/tokens.mjs";
 import { THEMES, loadTheme } from "../lib/tokens.mjs";
 import { VALUES, cartowolf } from "../dist/maplibre.mjs";
 
@@ -119,3 +122,20 @@ test("the generated module carries every theme and emphasis, and refuses an unkn
   // On the dark map a sequential ramp starts dark, at the ground.
   assert.equal(cartowolf("dark", "muted").values.ramps["seq-hydro"]["7"][0], cartowolf("light", "muted").values.ramps["seq-hydro"]["7"][6]);
 });
+
+test("font faces: every face a label recipe names has a bundled Latin and Hebrew file", () => {
+  const faces = fontFaces("/fonts/");
+  const cw = cartowolf("light", "default");
+  for (const kind of LABEL_CLASSES) {
+    const [face] = /** @type {string[]} */ (cw.label(/** @type {any} */ (kind)).layout["text-font"]);
+    assert.ok(faces[face], `${kind} asks for "${face}", which fontFaces() does not provide`);
+  }
+  for (const [face, files] of Object.entries(faces)) {
+    assert.equal(files.length, 2, face);
+    for (const file of files) {
+      assert.ok(fs.existsSync(path.join(DESIGN_ROOT, "system/project/fonts", file.url.slice("/fonts/".length))), `${face}: ${file.url} is not bundled`);
+      assert.ok(file["unicode-range"].length > 0);
+    }
+  }
+});
+
