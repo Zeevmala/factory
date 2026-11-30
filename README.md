@@ -14,6 +14,7 @@ prompts/             build.md, review.md, drift.md,     what each run is told
 brain/               facts, voice, principles,          shared context every run reads
                      decisions, playbooks, digests
 profiles/            node/, python/                     starting gate files per stack
+status/              sweep.py                           six-hourly status of every public repo
 caller/              files copied into each project
 Deploy-Factory.ps1   publish or update this repository
 Add-FactoryRepo.ps1  connect one project
@@ -53,6 +54,15 @@ curate PR: digests/<week>.md + playbooks  ◀── Friday curate run reads ever
 - **Cost per job.** Every run and review comment carries its cost (API-equivalent USD) and turn count, plus a machine-readable `<!-- factory-cost -->` line. The digest totals them per project and per merged ticket.
 - **Curate.** Fridays 06:37 UTC, or by hand from the Actions tab. The agent runs with a read-only token and may edit only `brain/playbooks/` and `brain/digests/`; a separate job applies the patch only if every path is a plain Markdown file under those two folders. Facts, voice, principles, stack and decisions change only when you edit them. It reads public projects only; a private one shows up as unreadable in the digest.
 - **Private context stays out.** This repo is public. Customer data, private numbers and your personal notes go in a private repository that runs do not read.
+
+## Status of every project
+
+`status.yml` runs every six hours (and by hand from the Actions tab). It reads each public repository you own through the GitHub API and pushes two files to the `status` branch of this repository: `status.json` for dashboards and [`STATUS.md`](../../blob/status/STATUS.md) to read on GitHub. Per repository: latest commit, commits in 7 and 30 days, open issues and pull requests, factory labels, open milestones, and the latest finished run of each workflow on the default branch.
+
+- **Health.** `failing`: a workflow's latest run on the default branch failed. `attention`: something carries `ready-for-human`, `review-block`, `needs-info` or `design-drift`. `stale`: no push for more than 45 days. `unknown`: the sweep could not read enough to say `ok`.
+- **Public only.** The `status` branch is public, so private repositories are left out on purpose.
+- **No agent, no project code.** The job calls the API and nothing else. Only the publish job holds a write token, and it writes one branch.
+- **Not here: sessions and tokens.** Claude Code session logs and context usage live on your machine, not on GitHub. Use the status line and a local session viewer for those.
 
 ## Rollout
 
