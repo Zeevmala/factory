@@ -1,6 +1,6 @@
 # Review instructions
 
-Read by Claude Code Review (Claude Ship) from the default branch. The factory's own reviewer does not read this file; it has `prompts/review.md` in the factory repository. The two review independently and their verdicts are compared every week, so do not soften a finding because another reviewer exists.
+Read by Claude Code Review (Claude Ship) from the default branch. The factory's own reviewer does not read this file; it has `prompts/review.md` in the factory repository. The two review independently, so do not soften a finding because another reviewer exists.
 
 @.factory/review-checklist.md
 @docs/brain/DECISIONS.md

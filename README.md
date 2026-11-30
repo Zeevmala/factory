@@ -91,9 +91,8 @@ It is off until you set the repository variable `LAB_ENABLED` to `true`. Then it
 | `ship/.claude/approvals.yml` | The approvals policy, in observe mode. One human seat on every change; Claude approves only when Code Review has no Important finding open; Claude never approves `.github/`, `.factory/`, `.claude/`, `REVIEW.md`, `CLAUDE.md`, approved designs or recorded decisions. |
 | `factory/review` commit status | The factory reviewer's verdict on the reviewed commit. Approvals cannot read labels or CI, so the two meet in the branch rule as two required checks. |
 | Protected paths | A build run can no longer change `REVIEW.md`, `.claude/approvals.yml` or `.claude/classifiers/`: denied to the agent, reverted by the gate, and held by the publish job, the same as `.github/` and `.factory/`. |
-| Weekly comparison | The curate run gathers both reviewers' results per pull request (`ship.md`) and reports where they disagreed and who was right. Review playbook rules can now come from what Code Review caught and the factory reviewer passed. |
 
-The factory reviewer stays. It reads the ticket, the design and the shared brain, which Code Review does not see; Code Review runs several agents over the diff and verifies its findings. They are independent, and that is the point.
+The factory reviewer stays. It reads the ticket, the design and the shared brain, which Code Review does not see; Code Review runs several agents over the diff and verifies its findings. They are independent, and that is the point. Compare their findings yourself for the first weeks; nothing in the factory does it for you yet.
 
 **How each kind of pull request moves**
 
@@ -214,7 +213,7 @@ The lab's cycle: the measure and publish steps of `lab.yml` ran, as written in t
 
 Not verified: the lab's two agent jobs (they need the action and a credential), and Playwright's browser install on a GitHub runner. The city scenes are one city; no terrain has been drawn. The palettes are measured by simulation: no colour-blind reader has been asked.
 
-The Claude Ship pieces: the wider protected-path revert against a scratch repository (a run that edited `REVIEW.md`, the root policy, a nested policy and a classifier had all four undone and its other changes kept; a clean branch was left alone); the check-run filter the curate run uses against sample API output; `Add-FactoryRepo.ps1` under PowerShell 7.4 with and without `-ClaudeShip`.
+The Claude Ship pieces: the wider protected-path revert against a scratch repository (a run that edited `REVIEW.md`, the root policy, a nested policy and a classifier had all four undone and its other changes kept; a clean branch was left alone); `Add-FactoryRepo.ps1` under PowerShell 7.4 with and without `-ClaudeShip`.
 
 Not verified, because it needs a Claude Team or Enterprise organisation: anything Claude Ship does. The policy file parses as YAML and follows the published reference; no `Claude Approvals` check has evaluated it. Whether Code Review reviews pull requests opened by `github-actions` automatically is not stated in its documentation (drafts and forks are the documented exceptions); if it does not, comment `@claude review`.
 
