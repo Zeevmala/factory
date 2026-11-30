@@ -5,6 +5,7 @@
  *
  *   node design/lab/tools/palette-search.mjs light [--seed 7] [--rounds 12] [--chroma-min 0.1] [--light-min 0.38] [--notice-min 1.1]
  *   node design/lab/tools/palette-search.mjs dark --anchor '["#...", ...]'   keep each hue near the light theme's
+ *   node design/lab/tools/palette-search.mjs light --anchor '[...]' --hold   the anchors are the design: keep hue and chroma, find the lightnesses
  *
  * The neutral "other" colour is searched with the six, and the selection and route
  * colours are held as reserved: a category must not be mistaken for any of them.
@@ -28,6 +29,8 @@ const option = (/** @type {string} */ name, /** @type {string} */ fallback) => {
 const ROUNDS = Number(option("rounds", "12"));
 /** A palette must clear this multiple of the noticeable difference at the smallest mark to be considered. */
 const NOTICE_MIN = Number(option("notice-min", "1.1"));
+/** With --hold, the anchors are the design: each colour keeps its hue (within 8 degrees) and its chroma (within 0.025); the search only finds the lightnesses that keep them apart. */
+const HOLD = args.includes("--hold");
 const ANCHOR = option("anchor", "") ? /** @type {string[]} */ (JSON.parse(option("anchor", ""))) : null;
 
 /** Mulberry32: a small seeded generator, so a search can be repeated. */
@@ -118,8 +121,9 @@ function anneal(random) {
     const lch = {
       L: LIMITS.lightness[0] + random() * (LIMITS.lightness[1] - LIMITS.lightness[0]),
       C: LIMITS.chroma[0] + random() * (LIMITS.chroma[1] - LIMITS.chroma[0]),
-      h: ANCHOR ? hexToOklch(ANCHOR[state.length]).h + (random() - 0.5) * 40 : (state.length * 60 + random() * 50) % 360,
+      h: ANCHOR ? hexToOklch(ANCHOR[state.length]).h + (random() - 0.5) * (HOLD ? 8 : 40) : (state.length * 60 + random() * 50) % 360,
     };
+    if (HOLD) lch.C = hexToOklch(ANCHOR[state.length]).C;
     const hex = usable(lch);
     if (hex) {
       state.push(lch);
@@ -146,7 +150,8 @@ function anneal(random) {
       C: neutral ? state[i].C : state[i].C + (random() - 0.5) * 0.06 * heat,
       h: neutral ? state[i].h : (state[i].h + (random() - 0.5) * 60 * heat + 360) % 360,
     };
-    if (!neutral && ANCHOR && Math.abs(((moved.h - hexToOklch(ANCHOR[i]).h + 540) % 360) - 180) > 28) continue;
+    if (!neutral && ANCHOR && Math.abs(((moved.h - hexToOklch(ANCHOR[i]).h + 540) % 360) - 180) > (HOLD ? 8 : 28)) continue;
+    if (!neutral && HOLD && Math.abs(moved.C - hexToOklch(ANCHOR[i]).C) > 0.025) continue;
     const hex = usable(moved, neutral);
     if (!hex) continue;
     const trial = hexes.slice();
