@@ -6,6 +6,7 @@
  *   node design/lab/tools/palette-search.mjs light [--seed 7] [--rounds 12] [--chroma-min 0.1] [--light-min 0.38] [--notice-min 1.1]
  *   node design/lab/tools/palette-search.mjs dark --anchor '["#...", ...]'   keep each hue near the light theme's
  *   node design/lab/tools/palette-search.mjs light --anchor '[...]' --hold   the anchors are the design: keep hue and chroma, find the lightnesses
+ *   ... --fix 0,3                                                            take anchors 0 and 3 exactly as given
  *
  * The neutral "other" colour is searched with the six, and the selection and route
  * colours are held as reserved: a category must not be mistaken for any of them.
@@ -31,6 +32,8 @@ const ROUNDS = Number(option("rounds", "12"));
 const NOTICE_MIN = Number(option("notice-min", "1.1"));
 /** With --hold, the anchors are the design: each colour keeps its hue (within 8 degrees) and its chroma (within 0.025); the search only finds the lightnesses that keep them apart. */
 const HOLD = args.includes("--hold");
+/** --fix 0,2: these anchors are taken exactly as given and never moved. */
+const FIXED = new Set(option("fix", "").split(",").filter(Boolean).map(Number));
 const ANCHOR = option("anchor", "") ? /** @type {string[]} */ (JSON.parse(option("anchor", ""))) : null;
 
 /** Mulberry32: a small seeded generator, so a search can be repeated. */
@@ -124,6 +127,7 @@ function anneal(random) {
       h: ANCHOR ? hexToOklch(ANCHOR[state.length]).h + (random() - 0.5) * (HOLD ? 8 : 40) : (state.length * 60 + random() * 50) % 360,
     };
     if (HOLD) lch.C = hexToOklch(ANCHOR[state.length]).C;
+    if (ANCHOR && FIXED.has(state.length)) Object.assign(lch, hexToOklch(ANCHOR[state.length]));
     const hex = usable(lch);
     if (hex) {
       state.push(lch);
@@ -144,6 +148,7 @@ function anneal(random) {
   for (let step = 0; step < STEPS; step += 1) {
     const heat = 1 - step / STEPS;
     const i = Math.floor(random() * 7);
+    if (FIXED.has(i)) continue;
     const neutral = i === 6;
     const moved = {
       L: state[i].L + (random() - 0.5) * 0.16 * heat,
