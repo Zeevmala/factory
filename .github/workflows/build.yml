@@ -235,6 +235,12 @@ jobs:
             rm -rf .factory-run/brain
             if [ -d "$RUNNER_TEMP/factory-src/brain" ]; then cp -r "$RUNNER_TEMP/factory-src/brain" .factory-run/brain; fi
           fi
+          # Compiled views of the brain, rebuilt every run and never committed: an index of this
+          # project's lessons, and the decisions in force once "(replaces ...)" clauses are applied.
+          # The logs stay the authority, so a failure here costs the run a shortcut, not the build.
+          node "$RUNNER_TEMP/factory-src/scripts/brain-views.mjs" --out .factory-run \
+            --shared .factory-run/brain/DECISIONS.md --project docs/brain/DECISIONS.md --lessons docs/brain/lessons \
+            || echo "::warning::Could not build the brain views; the run reads the decision logs and lesson files directly."
 
           {
             echo "# Ticket #$ISSUE"

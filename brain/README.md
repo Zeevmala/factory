@@ -19,6 +19,17 @@ This repository is public, so only public-safe material goes here. Customer data
 
 Each project also keeps its own `docs/brain/`: `DECISIONS.md` for that project and `lessons/`, one dated file per lesson, written by build runs inside their pull requests.
 
+## Compiled views
+
+The logs are append-only, so they are easy to write and slow to read. At the start of every build and review run, `scripts/brain-views.mjs` compiles two views into `.factory-run/`:
+
+| View | Built from | What it gives the run |
+| --- | --- | --- |
+| `lessons-index.md` | the project's `docs/brain/lessons/` | One line per lesson: date, ticket, tags, the rule (the file's first heading), the path. |
+| `decisions-current.md` | `DECISIONS.md` here and the project's | The decisions in force. An entry a later one replaced is moved out; one replaced in part stays and points at its amendment; a replacement the log does not pin to one entry is listed for a human. |
+
+Neither is committed. They are derived from the files above, which stay the authority, and no model writes them.
+
 ## Rules
 
 1. Read before any task. Runs read `README.md`, `FACTS.md`, `PRINCIPLES.md`, `STACK.md` and the playbook for their role; `VOICE.md` when they write prose.

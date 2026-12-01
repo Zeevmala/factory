@@ -4,6 +4,8 @@ Decisions that apply to every project, and why. Append; never edit an entry. To 
 
 Format: `YYYY-MM-DD — decision. Why. (replaces YYYY-MM-DD, if it does)`
 
+Runs read a compiled view of this log, built by `scripts/brain-views.mjs` in the factory repository, in which a replaced entry no longer binds. For the view to resolve a replacement: when the replaced date has more than one entry, follow the date with that entry's opening words, `(replaces 2026-11-16 No GCP)`; when only part of the entry changes, say so, `(replaces the hosting part of 2026-11-16 No GCP)`, and the old entry stays in force with a pointer to the new one.
+
 - 2026-11-12 — One central factory repository; each project holds only a thin caller workflow and its own gate. A fix here reaches every project at once.
 - 2026-11-12 — The factory repository is public. Public and private projects can both call it, so it never holds secrets.
 - 2026-11-12 — The building agent's token is read-only; a separate clean runner scans and publishes. A run that is tricked into misbehaving still cannot push.
@@ -18,3 +20,4 @@ Format: `YYYY-MM-DD — decision. Why. (replaces YYYY-MM-DD, if it does)`
 - 2026-11-16 — Stack defaults live in `brain/STACK.md` and bind new services and new dependency choices only. A global "modern stack only" rule would make reviewers reject correct code in projects built on something else.
 - 2026-11-16 — No GCP. Stack defaults stay provider-neutral and no hosting platform is chosen yet; a run that needs one asks.
 - 2026-11-16 — GitHub is the platform, static-first: Pages for frontends and static geodata, Actions for batch jobs, ghcr.io for images. Backend add-ons (database, API host, object storage) are chosen per design, one per need, and recorded there. Keeps cost and moving parts near zero until a project needs a server. (replaces the "no hosting platform chosen yet" part of the 2026-11-16 No GCP entry)
+- 2026-12-01 — Runs get two compiled views of the brain, rebuilt at the start of every build and review run and never committed: an index of the project's lessons and the decisions in force. Lesson file names carry no topic and append-only logs leave every reader to resolve replacements; a committed index would bring back the merge conflicts that one file per lesson avoids. The logs and lesson files stay the authority.
