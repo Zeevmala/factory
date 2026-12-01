@@ -10,7 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { DEFICIENCIES, contrast, deltaE, hexToOklab, oklchToHex, hexToOklch, simulate } from "../lib/color.mjs";
-import { EMPHASES, PROTOMAPS_FLAVOR_KEYS, toMapboxStandard, toProtomapsFlavor } from "../lib/adapters.mjs";
+import { FLAVORS, PROTOMAPS_FLAVOR_KEYS, toMapboxStandard, toProtomapsFlavor } from "../lib/adapters.mjs";
 import { DESIGN_ROOT, THEMES, loadTheme } from "../lib/tokens.mjs";
 import { check, literalsIn } from "../scripts/check-colors.mjs";
 
@@ -85,15 +85,26 @@ test("the colour lint flags literals and leaves tokens, ids and issue numbers al
 test("Protomaps adapter fills every required Flavor key, and no others", () => {
   const required = fixture("protomaps-flavor-keys.json").keys;
   assert.deepEqual([...PROTOMAPS_FLAVOR_KEYS].sort(), [...required].sort());
-  for (const theme of THEMES) {
-    for (const emphasis of EMPHASES) {
-      const flavor = toProtomapsFlavor(loadTheme(theme), emphasis);
-      for (const key of required) assert.match(flavor[key], /^#[0-9a-f]{6}$/, `${theme}/${emphasis}: ${key}`);
-    }
+  for (const { id, theme, emphasis } of FLAVORS) {
+    const flavor = toProtomapsFlavor(loadTheme(theme), emphasis);
+    for (const key of required) assert.match(flavor[key], /^#[0-9a-f]{6}$/, `${id}: ${key}`);
   }
+  assert.deepEqual(Object.keys(JSON.parse(read("dist/protomaps-flavors.json"))), FLAVORS.map((f) => f.id));
+});
+
+test("ramp export lists every data ramp low to high", () => {
+  const ramps = JSON.parse(read("dist/ramps.json"));
+  assert.deepEqual(Object.keys(ramps).sort(), ["div-earth", "div-geyser", "seq-emrld", "seq-hydro", "seq-nightsky"]);
+  assert.equal(ramps["seq-nightsky"].length, 9);
+  assert.equal(ramps["seq-hydro"].length, 7);
+  const tokens = JSON.parse(read("dist/tokens.json")).dark;
+  ramps["seq-nightsky"].forEach((/** @type {string} */ stop, /** @type {number} */ i) => assert.equal(stop, tokens[`cw-data-seq-nightsky-${i + 1}`]));
 });
 
 test("Mapbox Standard adapter follows the theme and the emphasis", () => {
+  const night = toMapboxStandard(loadTheme("dark"), "dark", "night");
+  assert.equal(night.theme, "faded");
+  assert.equal(night.showPointOfInterestLabels, false);
   const dark = toMapboxStandard(loadTheme("dark"), "dark", "muted");
   assert.equal(dark.lightPreset, "night");
   assert.equal(dark.theme, "faded");

@@ -315,6 +315,22 @@
   border-radius: var(--cw-radius-sm);
 }
 
+.cw-legend__ramp--continuous {
+  display: block;
+  background: linear-gradient(to right in oklab, var(--cw-ramp));
+}
+
+[dir="rtl"] .cw-legend__ramp--continuous {
+  background: linear-gradient(to left in oklab, var(--cw-ramp));
+}
+
+.cw-legend__ramp--nightsky {
+  --cw-ramp: var(--cw-data-seq-nightsky-1), var(--cw-data-seq-nightsky-2), var(--cw-data-seq-nightsky-3),
+    var(--cw-data-seq-nightsky-4), var(--cw-data-seq-nightsky-5), var(--cw-data-seq-nightsky-6),
+    var(--cw-data-seq-nightsky-7), var(--cw-data-seq-nightsky-8), var(--cw-data-seq-nightsky-9);
+  box-shadow: inset 0 0 0 var(--cw-stroke-hairline) var(--cw-border-strong);
+}
+
 .cw-legend__scale {
   display: flex;
   justify-content: space-between;

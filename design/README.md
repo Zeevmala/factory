@@ -33,6 +33,7 @@ system/     generated tokens + hand-written brand book, components and fonts,
    // Protomaps + MapLibre
    import { layers } from "@protomaps/basemaps";
    import flavors from "./design/protomaps-flavors.json";
+   // flavors["dark-night"] with dist/ramps.json["seq-nightsky"] for a raster of sky brightness or night lights
    const style = { version: 8, sources: { protomaps: { type: "vector", url: "pmtiles://..." } }, layers: layers("protomaps", flavors["light-default"], { lang: "he" }) };
    ```
 
@@ -66,6 +67,7 @@ The contrast checks are WCAG 2 ratios. They show that a pair is legible, not tha
 ## Not here yet
 
 - An icon set. Icons are drawn inline per the brand book.
-- Continuous ramps for rasters. The ramps are seven-class.
+- Continuous ramps beyond `nightsky`. The other ramps are seven-class; `dist/ramps.json` lists their stops, but only `nightsky` is checked for interpolated use.
+- A night flavor for the light theme, and the night flavor in the component previews' mini map.
 - A Tailwind preset. Reference the custom properties from the app's Tailwind config.
 - Screenshots in the factory's pull requests, which is how a reviewer would see a map.

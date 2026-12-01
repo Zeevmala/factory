@@ -119,3 +119,50 @@ for (const theme of THEMES) {
     });
   }
 }
+
+{
+  const tokens = loadTheme("dark");
+  const hex = (/** @type {string} */ key) => hexOf(tokens, key);
+  const map = (/** @type {string} */ key) => hex(`map.night.${key}`);
+  const overlayOn = (/** @type {string} */ ground) => over(hex("color.overlay"), alphaOf(tokens, "color.overlay"), ground);
+  const stops = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => hex(`data.seq.nightsky.${n}`));
+
+  test("dark/night: map chrome floating on the basemap and on every nightsky stop", () => {
+    /** @type {[string, string, string, number][]} */
+    const pairs = [];
+    const grounds = [...GROUNDS.map((ground) => /** @type {[string, string]} */ ([ground, map(ground)])), ...stops.map((stop, i) => /** @type {[string, string]} */ ([`nightsky-${i + 1}`, stop]))];
+    for (const [name, ground] of grounds) {
+      const surface = overlayOn(ground);
+      pairs.push([`text on overlay over ${name}`, hex("color.text.default"), surface, TEXT]);
+      pairs.push([`text-muted on overlay over ${name}`, hex("color.text.muted"), surface, TEXT]);
+      pairs.push([`accent-text on overlay over ${name}`, hex("color.accent.text"), surface, TEXT]);
+      pairs.push([`focus on overlay over ${name}`, hex("color.focus"), surface, MARK]);
+    }
+    assert.deepEqual(failures(pairs), []);
+  });
+
+  test("dark/night: basemap labels and lines", () => {
+    /** @type {[string, string, string, number][]} */
+    const pairs = [];
+    for (const ground of ["land", "built", "greenspace", "road-minor", "road-major"]) {
+      pairs.push([`label on ${ground}`, map("label"), map(ground), TEXT]);
+    }
+    pairs.push(["label on its halo", map("label"), map("label-halo"), TEXT]);
+    pairs.push(["label-water on water", map("label-water"), map("water"), TEXT]);
+    pairs.push(["poi on land", map("poi"), map("land"), MARK]);
+    pairs.push(["boundary on land", map("boundary"), map("land"), MARK]);
+    assert.deepEqual(failures(pairs), []);
+  });
+
+  test("dark/night: markers and selection hold on the basemap; on the raster the casing carries them", () => {
+    /** @type {[string, string, string, number][]} */
+    const pairs = [];
+    for (const ground of ["land", "water", "greenspace"]) {
+      pairs.push([`selection on ${ground}`, hex("data.selection"), map(ground), MARK]);
+      pairs.push([`route on ${ground}`, hex("data.route"), map(ground), MARK]);
+    }
+    for (const n of CATEGORIES) pairs.push([`cat-${n} on land`, hex(`data.cat.${n}`), map("land"), MARK]);
+    pairs.push(["selection against the casing", hex("data.selection"), hex("data.casing"), MARK]);
+    assert.deepEqual(failures(pairs), []);
+  });
+}

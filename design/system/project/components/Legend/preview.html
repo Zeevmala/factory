@@ -23,6 +23,11 @@
     </div>
     <div class="cw-legend__scale"><span>−1.5</span><span>0</span><span>+1.5</span></div>
   </div>
+  <div class="cw-legend" style="position: absolute; inset-block-end: 12px; inset-inline-start: 12px; min-inline-size: 220px">
+    <p class="cw-legend__title">Zenith sky brightness, mag/arcsec²</p>
+    <div class="cw-legend__ramp cw-legend__ramp--continuous cw-legend__ramp--nightsky"></div>
+    <div class="cw-legend__scale"><span>22</span><span>20</span><span>18</span></div>
+  </div>
 </div>
 <script>
   var svg = Cartowolf.miniMap(document.getElementById("map"), { emphasis: "muted", labels: false });

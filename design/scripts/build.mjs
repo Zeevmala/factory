@@ -7,6 +7,7 @@
  *   dist/tokens.json            resolved values per theme, for scripts and tests
  *   dist/mapbox-standard.json   basemap config per theme and emphasis
  *   dist/protomaps-flavors.json Flavor objects per theme and emphasis
+ *   dist/ramps.json             stops of every data ramp, for continuous rasters
  *   system/project/tokens.json  the same tokens in the shape the design-system page reads
  *
  * Usage:
@@ -18,7 +19,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { hexToSrgb } from "../lib/color.mjs";
-import { EMPHASES, toMapboxStandard, toProtomapsFlavor } from "../lib/adapters.mjs";
+import { FLAVORS, rampsOf, toMapboxStandard, toProtomapsFlavor } from "../lib/adapters.mjs";
 import { DESIGN_ROOT, PREFIX, THEMES, cssEntries, cssName, cssValue, loadTheme, resolve } from "../lib/tokens.mjs";
 
 const BANNER = "Cartowolf — generated from design/tokens by design/scripts/build.mjs. Do not edit.";
@@ -150,9 +151,11 @@ function build() {
   );
 
   const perFlavor = (/** @type {(theme: import("../lib/tokens.mjs").ThemeId, emphasis: import("../lib/adapters.mjs").Emphasis) => unknown} */ make) =>
-    Object.fromEntries(THEMES.flatMap((theme) => EMPHASES.map((emphasis) => [`${theme}-${emphasis}`, make(theme, emphasis)])));
+    Object.fromEntries(FLAVORS.map(({ id, theme, emphasis }) => [id, make(theme, emphasis)]));
   out.set("dist/mapbox-standard.json", `${JSON.stringify(perFlavor((theme, emphasis) => toMapboxStandard(themes[theme], theme, emphasis)), null, 2)}\n`);
   out.set("dist/protomaps-flavors.json", `${JSON.stringify(perFlavor((theme, emphasis) => toProtomapsFlavor(themes[theme], emphasis)), null, 2)}\n`);
+
+  out.set("dist/ramps.json", `${JSON.stringify(rampsOf(themes[first]), null, 2)}\n`);
 
   out.set("system/project/tokens.json", `${JSON.stringify(systemTokens(themes, entries), null, 2)}\n`);
   return out;

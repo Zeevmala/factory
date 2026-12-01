@@ -4,13 +4,26 @@
  *
  * @typedef {import("./tokens.mjs").TokenMap} TokenMap
  * @typedef {import("./tokens.mjs").ThemeId} ThemeId
- * @typedef {"default" | "muted"} Emphasis
+ * @typedef {"default" | "muted" | "night"} Emphasis
+ * @typedef {{ id: string, theme: ThemeId, emphasis: Emphasis }} FlavorId
  */
 
 import { hexOf } from "./tokens.mjs";
 
-/** @type {Emphasis[]} */
+/** The emphases every theme defines. @type {Emphasis[]} */
 export const EMPHASES = ["default", "muted"];
+
+/** The night flavor is one set of colours, generated for the dark interface only. @type {Emphasis} */
+export const NIGHT = "night";
+
+/**
+ * Every flavor the adapters generate: each theme in each emphasis, then the night flavor.
+ * @type {FlavorId[]}
+ */
+export const FLAVORS = [
+  ...(/** @type {ThemeId[]} */ (["light", "dark"])).flatMap((theme) => EMPHASES.map((emphasis) => ({ id: `${theme}-${emphasis}`, theme, emphasis }))),
+  { id: "dark-night", theme: "dark", emphasis: NIGHT },
+];
 
 /** The flavor keys every theme and emphasis defines. */
 export const FLAVOR_KEYS = [
@@ -32,7 +45,7 @@ export function flavorOf(tokens, emphasis) {
  * Configuration for the Mapbox Standard style: pass as `config: { basemap }` when
  * creating the map, or apply each key with `map.setConfigProperty("basemap", key, value)`.
  * Land-use tints are flattened to the built colour so the palette stays at the
- * flavor's few tones. POI labels are off in the muted emphasis, where data leads.
+ * flavor's few tones. POI labels are on in the default emphasis only; elsewhere data leads.
  * @param {TokenMap} tokens
  * @param {ThemeId} theme
  * @param {Emphasis} emphasis
@@ -42,7 +55,7 @@ export function toMapboxStandard(tokens, theme, emphasis) {
   const flavor = flavorOf(tokens, emphasis);
   return {
     lightPreset: theme === "dark" ? "night" : "day",
-    theme: emphasis === "muted" ? "faded" : "default",
+    theme: emphasis === "default" ? "default" : "faded",
     colorLand: flavor.land,
     colorWater: flavor.water,
     colorGreenspace: flavor.greenspace,
@@ -113,4 +126,21 @@ export const PROTOMAPS_FLAVOR_KEYS = Object.keys(PROTOMAPS_KEYS);
 export function toProtomapsFlavor(tokens, emphasis) {
   const flavor = flavorOf(tokens, emphasis);
   return Object.fromEntries(Object.entries(PROTOMAPS_KEYS).map(([key, source]) => [key, flavor[source]]));
+}
+
+/**
+ * Stops of every data ramp, low to high, for continuous colouring of rasters:
+ * `{ "seq-nightsky": ["#…", …], "div-earth": […] }`. Interpolate between stops.
+ * @param {TokenMap} tokens
+ * @returns {Record<string, string[]>}
+ */
+export function rampsOf(tokens) {
+  /** @type {Record<string, [number, string][]>} */
+  const ramps = {};
+  for (const token of tokens.values()) {
+    const [root, kind, name, step] = token.path;
+    if (root !== "data" || (kind !== "seq" && kind !== "div") || token.path.length !== 4) continue;
+    (ramps[`${kind}-${name}`] ??= []).push([Number(step), hexOf(tokens, token.path.join("."))]);
+  }
+  return Object.fromEntries(Object.entries(ramps).map(([id, stops]) => [id, stops.sort((a, b) => a[0] - b[0]).map(([, hex]) => hex)]));
 }

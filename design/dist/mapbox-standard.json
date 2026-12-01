@@ -70,5 +70,23 @@
     "colorPlaceLabelSelect": "#ffbed9",
     "showPointOfInterestLabels": false,
     "showTransitLabels": false
+  },
+  "dark-night": {
+    "lightPreset": "night",
+    "theme": "faded",
+    "colorLand": "#0f1215",
+    "colorWater": "#020a14",
+    "colorGreenspace": "#101714",
+    "colorCommercial": "#16191c",
+    "colorEducation": "#16191c",
+    "colorMedical": "#16191c",
+    "colorIndustrial": "#16191c",
+    "colorRoads": "#282c30",
+    "colorTrunks": "#363b41",
+    "colorMotorways": "#454b52",
+    "colorPlaceLabelHighlight": "#ffbed9",
+    "colorPlaceLabelSelect": "#ffbed9",
+    "showPointOfInterestLabels": false,
+    "showTransitLabels": false
   }
 }

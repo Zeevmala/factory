@@ -25,6 +25,7 @@ Never borrow across layers. A basemap colour is not a button colour; a data colo
 - Two emphases. **Default** when the map is the content. **Muted** whenever data, routes or many markers are drawn on it.
 - Generate the map style from the tokens: `dist/mapbox-standard.json` for Mapbox Standard, `dist/protomaps-flavors.json` for Protomaps with MapLibre. Do not hand-pick layer colours.
 - The flavor follows the theme. Dark interface, dark map.
+- A third flavor, **night** (`dark-night`), is for a dark interface with a continuous raster over the whole map. See the Basemap component.
 - Labels are `--cw-map-label` with a 1.5px halo in `--cw-map-label-halo`. Water labels are `--cw-map-label-water`, italic in Latin script. Hebrew has no italic: Hebrew water labels differ by colour only.
 - Show less as you zoom out. Large areas at every zoom; streets, buildings and points of interest only when zoomed in.
 - Keep the map provider's logo and attribution visible at all times.
@@ -33,6 +34,7 @@ Never borrow across layers. A basemap colour is not a button colour; a data colo
 
 - **Categories:** `--cw-data-cat-1` to `-6`, used in order. Six is the limit; everything else is `--cw-data-cat-other`. Every pair of the six stays distinct under protan, deutan and tritan simulation.
 - **Amounts:** a sequential ramp, `--cw-data-seq-hydro-1` to `-7` (single hue) or `--cw-data-seq-emrld-1` to `-7` (wider range). Light is low.
+- **Continuous rasters at night:** `--cw-data-seq-nightsky-1` to `-9`, interpolated, on the night basemap only. Dark is low. Stops for map code are in `dist/ramps.json`.
 - **Change around a midpoint:** a diverging ramp, `--cw-data-div-earth-1` to `-7` or `--cw-data-div-geyser-1` to `-7`. The middle step is the midpoint; name its value in the legend.
 - Seven classes at most. Classed colours read better than a continuous gradient; use one only for rasters.
 - **Casing:** every marker and data line has an outline in `--cw-data-casing`, `--cw-stroke-casing` wide. It is what separates data from whatever basemap colour lies beneath.
