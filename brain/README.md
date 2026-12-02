@@ -26,7 +26,7 @@ The logs are append-only, so they are easy to write and slow to read. At the sta
 | View | Built from | What it gives the run |
 | --- | --- | --- |
 | `lessons-index.md` | the project's `docs/brain/lessons/` | One line per lesson: date, ticket, tags, the rule (the file's first heading), the path. |
-| `decisions-current.md` | `DECISIONS.md` here and the project's | The decisions in force. An entry a later one replaced is moved out; one replaced in part stays and points at its amendment; a replacement the log does not pin to one entry is listed for a human. |
+| `decisions-current.md` | `DECISIONS.md` here and the project's | The decisions in force. An entry a later one replaced is moved out; one replaced in part stays and points at its amendment; a replacement the log does not pin to one entry is listed for a human. A project entry may replace a shared one for that project, and the reviewer blocks it unless the ticket asked for the override. |
 
 Neither is committed. They are derived from the files above, which stay the authority, and no model writes them.
 
