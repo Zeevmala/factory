@@ -35,6 +35,8 @@ Name the cause, with a link to the comment or PR that shows it. "The run failed"
 Things that cost runs or the owner's time and produced nothing. Include any ticket type or project whose cost per merged ticket is out of line.
 ## Proposed changes the owner must make
 Changes to FACTS, VOICE, PRINCIPLES, STACK, DECISIONS, a project's gate or checklist, or the factory itself. Each with the evidence.
+## Rules under observation
+One row per observed rule named in `prompts/review.md` or marked `(observe)` in a project checklist: times it fired this week (count the entries under "Observed" in review comments), how many of those the owner acted on (fixed before merge, or agreed in a comment) and how many the owner merged past. Then one word: promote, keep observing, or drop, with the evidence. Promotion is the owner's edit, so repeat it under "Proposed changes the owner must make".
 ## Playbook changes in this PR
 One line per added, changed or removed rule, with the reason.
 ## Anomalies
