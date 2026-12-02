@@ -354,17 +354,17 @@ export const VALUES = {
       "selection": "#b73f7d",
       "route": "#0879b9",
       "routeCasing": "#ffffff",
-      "other": "#838689",
+      "other": "#5e6164",
       "reliefShadow": "rgba(91, 79, 61, 0.28)",
       "reliefHighlight": "rgba(255, 255, 255, 0.35)"
     },
     "cat": [
-      "#018cf1",
-      "#a50800",
-      "#b17d00",
-      "#6035b5",
-      "#007559",
-      "#760358"
+      "#305e9d",
+      "#c07573",
+      "#6a4f11",
+      "#728700",
+      "#123d2b",
+      "#0097ae"
     ],
     "ramps": {
       "div-geyser": {
@@ -622,17 +622,17 @@ export const VALUES = {
       "selection": "#b73f7d",
       "route": "#0879b9",
       "routeCasing": "#ffffff",
-      "other": "#838689",
+      "other": "#5e6164",
       "reliefShadow": "rgba(79, 86, 93, 0.18)",
       "reliefHighlight": "rgba(255, 255, 255, 0.3)"
     },
     "cat": [
-      "#018cf1",
-      "#a50800",
-      "#b17d00",
-      "#6035b5",
-      "#007559",
-      "#760358"
+      "#305e9d",
+      "#c07573",
+      "#6a4f11",
+      "#728700",
+      "#123d2b",
+      "#0097ae"
     ],
     "ramps": {
       "div-geyser": {

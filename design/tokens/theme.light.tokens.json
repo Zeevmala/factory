@@ -630,84 +630,84 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.0039,
-            0.549,
-            0.9451
+            0.1882,
+            0.3686,
+            0.6157
           ],
-          "hex": "#018cf1"
+          "hex": "#305e9d"
         },
-        "$description": "Azure."
+        "$description": "Steel blue."
       },
       "2": {
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.6471,
-            0.0314,
-            0
+            0.7529,
+            0.4588,
+            0.451
           ],
-          "hex": "#a50800"
+          "hex": "#c07573"
         },
-        "$description": "Madder red."
+        "$description": "Salmon."
       },
       "3": {
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.6941,
-            0.4902,
-            0
+            0.4157,
+            0.3098,
+            0.0667
           ],
-          "hex": "#b17d00"
+          "hex": "#6a4f11"
         },
-        "$description": "Ochre."
+        "$description": "Bronze."
       },
       "4": {
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.3765,
-            0.2078,
-            0.7098
+            0.4471,
+            0.5294,
+            0
           ],
-          "hex": "#6035b5"
+          "hex": "#728700"
         },
-        "$description": "Violet."
+        "$description": "Olive."
       },
       "5": {
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0,
-            0.4588,
-            0.349
+            0.0706,
+            0.2392,
+            0.1686
           ],
-          "hex": "#007559"
+          "hex": "#123d2b"
         },
-        "$description": "Viridian."
+        "$description": "Bottle green."
       },
       "6": {
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.4627,
-            0.0118,
-            0.3451
+            0,
+            0.5922,
+            0.6824
           ],
-          "hex": "#760358"
+          "hex": "#0097ae"
         },
-        "$description": "Plum."
+        "$description": "Cyan."
       },
       "$description": "Categorical palette for this theme's basemap. Use in order: each prefix is the most distinct set of its size, and six is the limit. Every pair stays apart in CAM02-UCS for normal vision and for protan, deutan and tritan readers at full and at half severity; none is mistaken for other, selection or route; each holds 3:1 against land in both emphases.",
       "other": {
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.5137,
-            0.5255,
-            0.5373
+            0.3686,
+            0.3804,
+            0.3922
           ],
-          "hex": "#838689"
+          "hex": "#5e6164"
         },
         "$description": "Other, unknown or no data. Never one of the six."
       }
