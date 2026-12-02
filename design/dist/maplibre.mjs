@@ -354,17 +354,17 @@ export const VALUES = {
       "selection": "#b73f7d",
       "route": "#0879b9",
       "routeCasing": "#ffffff",
-      "other": "#5e6164",
+      "other": "#56595c",
       "reliefShadow": "rgba(91, 79, 61, 0.28)",
       "reliefHighlight": "rgba(255, 255, 255, 0.35)"
     },
     "cat": [
-      "#305e9d",
-      "#c07573",
-      "#6a4f11",
-      "#728700",
-      "#123d2b",
-      "#0097ae"
+      "#334b81",
+      "#801a36",
+      "#7f5500",
+      "#908d00",
+      "#617c61",
+      "#0095bd"
     ],
     "ramps": {
       "div-geyser": {
@@ -622,17 +622,17 @@ export const VALUES = {
       "selection": "#b73f7d",
       "route": "#0879b9",
       "routeCasing": "#ffffff",
-      "other": "#5e6164",
+      "other": "#56595c",
       "reliefShadow": "rgba(79, 86, 93, 0.18)",
       "reliefHighlight": "rgba(255, 255, 255, 0.3)"
     },
     "cat": [
-      "#305e9d",
-      "#c07573",
-      "#6a4f11",
-      "#728700",
-      "#123d2b",
-      "#0097ae"
+      "#334b81",
+      "#801a36",
+      "#7f5500",
+      "#908d00",
+      "#617c61",
+      "#0095bd"
     ],
     "ramps": {
       "div-geyser": {
@@ -895,12 +895,12 @@ export const VALUES = {
       "reliefHighlight": "rgba(185, 199, 214, 0.1)"
     },
     "cat": [
-      "#79ddff",
-      "#f07500",
-      "#e8df5b",
-      "#aa84ff",
-      "#00ae76",
-      "#ffa0b7"
+      "#ac89ff",
+      "#ee7553",
+      "#ffb810",
+      "#c4f4ae",
+      "#00aa9f",
+      "#77daff"
     ],
     "ramps": {
       "div-geyser": {
@@ -1163,12 +1163,12 @@ export const VALUES = {
       "reliefHighlight": "rgba(174, 182, 190, 0.07)"
     },
     "cat": [
-      "#79ddff",
-      "#f07500",
-      "#e8df5b",
-      "#aa84ff",
-      "#00ae76",
-      "#ffa0b7"
+      "#ac89ff",
+      "#ee7553",
+      "#ffb810",
+      "#c4f4ae",
+      "#00aa9f",
+      "#77daff"
     ],
     "ramps": {
       "div-geyser": {

@@ -32,6 +32,8 @@ const ROUNDS = Number(option("rounds", "12"));
 const NOTICE_MIN = Number(option("notice-min", "1.1"));
 /** With --hold, the anchors are the design: each colour keeps its hue (within 8 degrees) and its chroma (within 0.025); the search only finds the lightnesses that keep them apart. */
 const HOLD = args.includes("--hold");
+/** --hold-hue 0,5: only these anchors keep their hue within 8 degrees; the rest may drift as usual. */
+const HOLD_HUE = new Set(option("hold-hue", "").split(",").filter(Boolean).map(Number));
 /** --fix 0,2: these anchors are taken exactly as given and never moved. */
 const FIXED = new Set(option("fix", "").split(",").filter(Boolean).map(Number));
 const ANCHOR = option("anchor", "") ? /** @type {string[]} */ (JSON.parse(option("anchor", ""))) : null;
@@ -124,7 +126,7 @@ function anneal(random) {
     const lch = {
       L: LIMITS.lightness[0] + random() * (LIMITS.lightness[1] - LIMITS.lightness[0]),
       C: LIMITS.chroma[0] + random() * (LIMITS.chroma[1] - LIMITS.chroma[0]),
-      h: ANCHOR ? hexToOklch(ANCHOR[state.length]).h + (random() - 0.5) * (HOLD ? 8 : 40) : (state.length * 60 + random() * 50) % 360,
+      h: ANCHOR ? hexToOklch(ANCHOR[state.length]).h + (random() - 0.5) * (HOLD || HOLD_HUE.has(state.length) ? 8 : 40) : (state.length * 60 + random() * 50) % 360,
     };
     if (HOLD) lch.C = hexToOklch(ANCHOR[state.length]).C;
     if (ANCHOR && FIXED.has(state.length)) Object.assign(lch, hexToOklch(ANCHOR[state.length]));
@@ -155,7 +157,7 @@ function anneal(random) {
       C: neutral ? state[i].C : state[i].C + (random() - 0.5) * 0.06 * heat,
       h: neutral ? state[i].h : (state[i].h + (random() - 0.5) * 60 * heat + 360) % 360,
     };
-    if (!neutral && ANCHOR && Math.abs(((moved.h - hexToOklch(ANCHOR[i]).h + 540) % 360) - 180) > (HOLD ? 8 : 28)) continue;
+    if (!neutral && ANCHOR && Math.abs(((moved.h - hexToOklch(ANCHOR[i]).h + 540) % 360) - 180) > (HOLD || HOLD_HUE.has(i) ? 8 : 28)) continue;
     if (!neutral && HOLD && Math.abs(moved.C - hexToOklch(ANCHOR[i]).C) > 0.025) continue;
     const hex = usable(moved, neutral);
     if (!hex) continue;

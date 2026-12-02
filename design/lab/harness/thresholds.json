@@ -56,9 +56,9 @@
     },
     "cat.drawn-area-min-ucs": {
       "better": "higher",
-      "gate": 3.7,
+      "gate": 5,
       "target": 8,
-      "why": "Categories as light area fills. They lean on their outline; this is how much the fill alone tells. Lowered from 5 to 3.7 on 2026-12-02 by the owner, who chose a light palette with more character over one with more separation (F-0017).",
+      "why": "Categories as light area fills. They lean on their outline; this is how much the fill alone tells. Lowered to 3.7 on 2026-12-02 for the owner's first atlas-jewel palette and restored to 5 the same week, when a lighter version of that palette cleared it (F-0018).",
       "basis": "reach"
     },
     "basemap.fill-band.light.muted": {

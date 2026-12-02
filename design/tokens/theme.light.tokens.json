@@ -630,35 +630,35 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.1882,
-            0.3686,
-            0.6157
+            0.2,
+            0.2941,
+            0.5059
           ],
-          "hex": "#305e9d"
+          "hex": "#334b81"
         },
-        "$description": "Steel blue."
+        "$description": "Navy."
       },
       "2": {
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.7529,
-            0.4588,
-            0.451
+            0.502,
+            0.102,
+            0.2118
           ],
-          "hex": "#c07573"
+          "hex": "#801a36"
         },
-        "$description": "Salmon."
+        "$description": "Oxblood."
       },
       "3": {
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.4157,
-            0.3098,
-            0.0667
+            0.498,
+            0.3333,
+            0
           ],
-          "hex": "#6a4f11"
+          "hex": "#7f5500"
         },
         "$description": "Bronze."
       },
@@ -666,11 +666,11 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.4471,
-            0.5294,
+            0.5647,
+            0.5529,
             0
           ],
-          "hex": "#728700"
+          "hex": "#908d00"
         },
         "$description": "Olive."
       },
@@ -678,23 +678,23 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.0706,
-            0.2392,
-            0.1686
+            0.3804,
+            0.4863,
+            0.3804
           ],
-          "hex": "#123d2b"
+          "hex": "#617c61"
         },
-        "$description": "Bottle green."
+        "$description": "Sage green."
       },
       "6": {
         "$value": {
           "colorSpace": "srgb",
           "components": [
             0,
-            0.5922,
-            0.6824
+            0.5843,
+            0.7412
           ],
-          "hex": "#0097ae"
+          "hex": "#0095bd"
         },
         "$description": "Cyan."
       },
@@ -703,11 +703,11 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.3686,
-            0.3804,
-            0.3922
+            0.3373,
+            0.349,
+            0.3608
           ],
-          "hex": "#5e6164"
+          "hex": "#56595c"
         },
         "$description": "Other, unknown or no data. Never one of the six."
       }
