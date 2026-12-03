@@ -10,5 +10,5 @@
   "assetGroups": {},
   "blobs": {},
   "docs": { "sections": [] },
-  "lastChange": { "by": "Ze'ev", "at": "2026-11-24T18:27:57Z", "via": "Claude", "note": "First version: tokens, basemap flavors, data palettes, eight components." }
+  "lastChange": { "by": "Ze'ev", "at": "2026-11-28T20:00:00Z", "via": "Claude", "note": "Second version: palettes and ramps re-derived from measurement, MapLibre recipes, map label typography, relief, bivariate and confidence, and the lab that keeps testing them." }
 }

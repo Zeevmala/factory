@@ -2,6 +2,8 @@ Cartowolf is the design system for map applications: an interface layer, a basem
 
 Every rule below names the token to use. If a rule and a token disagree, the token is right and the rule is a bug: report it.
 
+The rules about colour difference, legibility and ramps are measured, not asserted: `design/lab/harness/thresholds.json` holds the floor for each, and `design/lab/findings/` the evidence. A rule here that the lab's findings contradict is a bug too.
+
 ## The three layers
 
 1. **Basemap** recedes. Its colours are the `--cw-map-*` tokens, in a default and a muted emphasis.
@@ -24,19 +26,33 @@ Never borrow across layers. A basemap colour is not a button colour; a data colo
 
 - Two emphases. **Default** when the map is the content. **Muted** whenever data, routes or many markers are drawn on it.
 - Generate the map style from the tokens: `dist/mapbox-standard.json` for Mapbox Standard, `dist/protomaps-flavors.json` for Protomaps with MapLibre. Do not hand-pick layer colours.
+- Draw data, labels and relief with the recipes in `dist/maplibre.mjs` (`cartowolf(theme, emphasis)`), not with hand-written paint properties. They carry the opacities, widths, casings and label styles below.
 - The flavor follows the theme. Dark interface, dark map.
-- Labels are `--cw-map-label` with a 1.5px halo in `--cw-map-label-halo`. Water labels are `--cw-map-label-water`, italic in Latin script. Hebrew has no italic: Hebrew water labels differ by colour only.
+- Labels are `--cw-map-label` with a halo in `--cw-map-label-halo`, an eighth of the text size wide (`--cw-maplabel-halo-ratio`). Water labels are `--cw-map-label-water`, italic in Latin script. Hebrew has no italic: Hebrew water labels differ by colour and spacing only.
+- Map labels have their own type scale, `--cw-maplabel-*`: rank is carried by size and weight (city above town above point of interest), kind by case, spacing and slant (countries, regions and neighbourhoods in spaced capitals; water spaced and italic). Nothing is set below 10px: at one device pixel per CSS pixel, most pixels of a small label reach about half the contrast its colour promises.
+- A point's name goes to its upper right first, then right, above, below, left.
+- On MapLibre GL JS 6, Hebrew and Arabic need no right-to-left plugin. Do not load one. Give the style its fonts with `fontFaces()` from `dist/maplibre.mjs`; a CSS font family does not reach the map.
+- The smallest label classes (roads, points of interest, regions) are weight 500: at weight 400 most of their pixels are anti-aliased edge.
+- Relief is lit from the north-west (`--cw-relief-direction`), in `--cw-map-relief-shadow` and `--cw-map-relief-highlight`, and is quieter under data (`--cw-relief-exaggeration-muted`). Labels hold their contrast on the deepest shadow.
+- Width grows with zoom along one curve (`--cw-stroke-zoom-base`): a line's token width is its width at zoom 14.
 - Show less as you zoom out. Large areas at every zoom; streets, buildings and points of interest only when zoomed in.
 - Keep the map provider's logo and attribution visible at all times.
 
 ## Data on the map
 
-- **Categories:** `--cw-data-cat-1` to `-6`, used in order. Six is the limit; everything else is `--cw-data-cat-other`. Every pair of the six stays distinct under protan, deutan and tritan simulation.
-- **Amounts:** a sequential ramp, `--cw-data-seq-hydro-1` to `-7` (single hue) or `--cw-data-seq-emrld-1` to `-7` (wider range). Light is low.
+- **Put data in its slot.** Area data goes under the roads, lines and renderer-drawn points under the labels, the selection above everything: `withSlots()` adds the three markers to a basemap and each recipe's layer is added before one (`cw.slot.bottom`, `.middle`, `.top`).
+- **Categories:** `--cw-data-cat-1` to `-6`, used in order: the first two are the most distinct pair, the first three the most distinct three, and so on. Six is the limit; everything else is `--cw-data-cat-other`, a grey that recedes. Every pair stays apart for normal vision and for protan, deutan and tritan readers, at full and at half severity, and none is mistaken for the selection, the route or other.
+- **No category by colour below 8px** (`--cw-size-mark-min`). Small marks lose hue first: use one colour and a shape or a label.
+- **Amounts:** a sequential ramp, `--cw-data-seq-hydro-1` to `-7` (single hue) or `--cw-data-seq-emrld-1` to `-7` (wider range). Step 1 is low and sits nearest the ground: light on the light map, dark on the dark one. The tokens do this; do not reverse a ramp by hand.
 - **Change around a midpoint:** a diverging ramp, `--cw-data-div-earth-1` to `-7` or `--cw-data-div-geyser-1` to `-7`. The middle step is the midpoint; name its value in the legend.
-- Seven classes at most. Classed colours read better than a continuous gradient; use one only for rasters.
+- **Two variables at once:** the 3 x 3 palette `--cw-data-biv-11` to `-33`, first digit the first variable (blue), second digit the second (orange). Three classes each, never more, and on the light map only.
+- Seven classes at most; three to seven through `cw.classes()`. Classed colours read better than a continuous gradient; use `cw.continuous()` only for rasters and dense points.
+- **Map a rate or a density, never a raw count per area.** Compare areas only in an equal-area projection; Web Mercator doubles area at 45° and quadruples it at 60°.
+- **Classed polygons** are filled at `--cw-opacity-fill-choropleth` with a hairline in the land colour between neighbours. At a lighter opacity the classes blend into each other.
+- **Uncertain estimates** fade toward the basemap: `--cw-opacity-confidence-low` and `-medium` (`cw.confidence()`). Say in the legend what the measure of confidence is.
+- **Hover and filter:** everything that does not match dims to `--cw-opacity-dimmed` (`cw.dimUnless()`). Do not recolour what matches.
 - **Casing:** every marker and data line has an outline in `--cw-data-casing`, `--cw-stroke-casing` wide. It is what separates data from whatever basemap colour lies beneath.
-- **Areas:** fill at `--cw-opacity-fill-area` with an opaque outline in the same colour, so the basemap reads through.
+- **Zones** (a catchment, an isochrone, a footprint): fill at `--cw-opacity-fill-area` with an opaque outline in the same colour, so the basemap reads through. The outline carries the category; the fill alone does not.
 - **Routes:** `--cw-data-route`, `--cw-stroke-route` wide, over `--cw-data-route-casing`, `--cw-stroke-route-casing` wide.
 - **Selection:** an outline in `--cw-data-selection`, drawn above labels. One selection at a time.
 - Colour is never the only cue. People carry an initial, categories a legend, states a word.

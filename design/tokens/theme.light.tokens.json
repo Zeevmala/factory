@@ -378,11 +378,11 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.0157,
-            0.3686,
-            0.5686
+            0.0118,
+            0.3137,
+            0.4902
           ],
-          "hex": "#045e91"
+          "hex": "#03507d"
         },
         "$description": "Water labels on water. Italic in Latin script."
       },
@@ -397,6 +397,32 @@
           "hex": "#515a62"
         },
         "$description": "Point-of-interest icons and their labels on land."
+      },
+      "relief-shadow": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3569,
+            0.3098,
+            0.2392
+          ],
+          "hex": "#5b4f3d",
+          "alpha": 0.28
+        },
+        "$description": "Hillshade shadow. Its alpha is the darkest it gets."
+      },
+      "relief-highlight": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "hex": "#ffffff",
+          "alpha": 0.35
+        },
+        "$description": "Hillshade highlight on slopes facing the light."
       }
     },
     "muted": {
@@ -525,11 +551,11 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.3176,
-            0.3529,
-            0.3843
+            0.2627,
+            0.2941,
+            0.3216
           ],
-          "hex": "#515a62"
+          "hex": "#434b52"
         },
         "$description": "Place and road labels on land, built and greenspace."
       },
@@ -561,13 +587,39 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.4196,
-            0.4549,
-            0.4902
+            0.3529,
+            0.3882,
+            0.4196
           ],
-          "hex": "#6b747d"
+          "hex": "#5a636b"
         },
         "$description": "Point-of-interest icons and their labels on land."
+      },
+      "relief-shadow": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3098,
+            0.3373,
+            0.3647
+          ],
+          "hex": "#4f565d",
+          "alpha": 0.18
+        },
+        "$description": "Hillshade shadow. Its alpha is the darkest it gets."
+      },
+      "relief-highlight": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "hex": "#ffffff",
+          "alpha": 0.3
+        },
+        "$description": "Hillshade highlight on slopes facing the light."
       }
     }
   },
@@ -578,11 +630,11 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0,
-            0.2627,
-            0.4863
+            0.2,
+            0.2941,
+            0.5059
           ],
-          "hex": "#00437c"
+          "hex": "#334b81"
         },
         "$description": "Navy."
       },
@@ -590,72 +642,72 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.8431,
-            0.4118,
-            0
+            0.502,
+            0.102,
+            0.2118
           ],
-          "hex": "#d76900"
+          "hex": "#801a36"
         },
-        "$description": "Orange."
+        "$description": "Oxblood."
       },
       "3": {
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0,
-            0.5608,
-            0.4667
+            0.498,
+            0.3333,
+            0
           ],
-          "hex": "#008f77"
+          "hex": "#7f5500"
         },
-        "$description": "Sea green."
+        "$description": "Bronze."
       },
       "4": {
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.4745,
-            0,
-            0.3059
+            0.5647,
+            0.5529,
+            0
           ],
-          "hex": "#79004e"
+          "hex": "#908d00"
         },
-        "$description": "Plum."
+        "$description": "Olive."
       },
       "5": {
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.6863,
-            0.302,
-            0.1216
+            0.3804,
+            0.4863,
+            0.3804
           ],
-          "hex": "#af4d1f"
+          "hex": "#617c61"
         },
-        "$description": "Rust."
+        "$description": "Sage green."
       },
       "6": {
         "$value": {
           "colorSpace": "srgb",
           "components": [
             0,
-            0.4,
-            0.5451
+            0.5843,
+            0.7412
           ],
-          "hex": "#00668b"
+          "hex": "#0095bd"
         },
-        "$description": "Cerulean."
+        "$description": "Cyan."
       },
-      "$description": "Categorical palette for this theme's basemap. Use in order; six is the limit. Every pair stays apart under protan, deutan and tritan simulation, and each holds 3:1 against land in both emphases.",
+      "$description": "Categorical palette for this theme's basemap. Use in order: each prefix is the most distinct set of its size, and six is the limit. Every pair stays apart in CAM02-UCS for normal vision and for protan, deutan and tritan readers at full and at half severity; none is mistaken for other, selection or route; each holds 3:1 against land in both emphases.",
       "other": {
         "$value": {
           "colorSpace": "srgb",
           "components": [
             0.3373,
-            0.3451,
-            0.3529
+            0.349,
+            0.3608
           ],
-          "hex": "#56585a"
+          "hex": "#56595c"
         },
         "$description": "Other, unknown or no data. Never one of the six."
       }
@@ -707,6 +759,57 @@
         "hex": "#ffffff"
       },
       "$description": "Casing under the route line."
+    },
+    "seq": {
+      "$description": "Sequential ramps for amounts. Step 1 is low and sits nearest the ground colour: light on the light map, dark on the dark one, so that 'little' recedes and 'much' stands out in both.",
+      "hydro": {
+        "1": {
+          "$value": "{ramp.hydro.1}"
+        },
+        "2": {
+          "$value": "{ramp.hydro.2}"
+        },
+        "3": {
+          "$value": "{ramp.hydro.3}"
+        },
+        "4": {
+          "$value": "{ramp.hydro.4}"
+        },
+        "5": {
+          "$value": "{ramp.hydro.5}"
+        },
+        "6": {
+          "$value": "{ramp.hydro.6}"
+        },
+        "7": {
+          "$value": "{ramp.hydro.7}"
+        },
+        "$description": "Sequential, single hue. Counts and densities. Steps are evenly spaced in CAM02-UCS."
+      },
+      "emrld": {
+        "1": {
+          "$value": "{ramp.emrld.1}"
+        },
+        "2": {
+          "$value": "{ramp.emrld.2}"
+        },
+        "3": {
+          "$value": "{ramp.emrld.3}"
+        },
+        "4": {
+          "$value": "{ramp.emrld.4}"
+        },
+        "5": {
+          "$value": "{ramp.emrld.5}"
+        },
+        "6": {
+          "$value": "{ramp.emrld.6}"
+        },
+        "7": {
+          "$value": "{ramp.emrld.7}"
+        },
+        "$description": "Sequential, yellow-green to deep teal (after CARTOColors Emrld, CC BY 4.0; inner steps re-spaced evenly). Wider range than hydro."
+      }
     }
   }
 }
