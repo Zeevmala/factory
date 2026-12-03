@@ -4,6 +4,8 @@ Measured on `main` at 815e176 with the system's own tools. This is a starting po
 
 ## Where it stands
 
+_Measured on 2026-11-24 with the first version of the system, whose categorical check was an OKLab gap of 0.08. The system now measures categories in CAM02-UCS and its palettes have changed (`design/lab/findings/F-0001`); re-measure before writing tickets._
+
 - `check-colors` finds 60 hand-written colours under `apps/web/src`: 54 in `live-midpoint.css`, 5 in `participant-config.ts`, 1 in `LiveMap.tsx`.
 - The app defines 19 `--live-*` custom properties, colours only.
 - The five participant colours hold at least 5:1 on the app background. Under colour-vision simulation three pairs fall below the system's gap of 0.08: green and pink (0.052, deutan), blue and purple (0.046, deutan), orange and pink (0.060, tritan). The app already puts an initial on every marker, so colour is not the only cue; the pairs are still harder to match to the list than they need to be.

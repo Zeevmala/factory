@@ -1,4 +1,4 @@
-<!-- @dsCard group="Map" height=292 subtitle="Categories and ramps" -->
+<!-- @dsCard group="Map" height=420 subtitle="Categories, ramps, two variables" -->
 <style>
   body { margin: 0; padding: 16px; background: var(--cw-surface-0); color: var(--cw-text); font-family: var(--cw-font-sans, var(--font-sans)); }
   .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
@@ -22,6 +22,30 @@
       <span style="background: var(--cw-data-div-earth-1)"></span><span style="background: var(--cw-data-div-earth-2)"></span><span style="background: var(--cw-data-div-earth-3)"></span><span style="background: var(--cw-data-div-earth-4)"></span><span style="background: var(--cw-data-div-earth-5)"></span><span style="background: var(--cw-data-div-earth-6)"></span><span style="background: var(--cw-data-div-earth-7)"></span>
     </div>
     <div class="cw-legend__scale"><span>−1.5</span><span>0</span><span>+1.5</span></div>
+  </div>
+</div>
+<div class="row" style="margin-block-start: 16px">
+  <div class="cw-legend" style="min-inline-size: 200px">
+    <p class="cw-legend__title">Sea surface temperature, °C</p>
+    <div class="cw-legend__ramp cw-legend__ramp--continuous" style="--cw-ramp: var(--cw-data-seq-hydro-1), var(--cw-data-seq-hydro-2), var(--cw-data-seq-hydro-3), var(--cw-data-seq-hydro-4), var(--cw-data-seq-hydro-5), var(--cw-data-seq-hydro-6), var(--cw-data-seq-hydro-7)"></div>
+    <div class="cw-legend__scale"><span>16</span><span>23</span><span>30</span></div>
+  </div>
+  <div class="cw-legend">
+    <p class="cw-legend__title">Heat and tree cover</p>
+    <div class="cw-legend__bivariate">
+      <span class="cw-legend__bivariate-axis cw-legend__bivariate-axis--block">More heat →</span>
+      <div class="cw-legend__bivariate-grid">
+        <span style="background: var(--cw-data-biv-31)"></span><span style="background: var(--cw-data-biv-32)"></span><span style="background: var(--cw-data-biv-33)"></span>
+        <span style="background: var(--cw-data-biv-21)"></span><span style="background: var(--cw-data-biv-22)"></span><span style="background: var(--cw-data-biv-23)"></span>
+        <span style="background: var(--cw-data-biv-11)"></span><span style="background: var(--cw-data-biv-12)"></span><span style="background: var(--cw-data-biv-13)"></span>
+      </div>
+      <span class="cw-legend__bivariate-axis cw-legend__bivariate-axis--inline">More trees →</span>
+    </div>
+  </div>
+  <div class="cw-legend" style="min-inline-size: 180px">
+    <p class="cw-legend__title">Sample size</p>
+    <div class="cw-legend__confidence"><span></span><span></span><span></span></div>
+    <div class="cw-legend__scale"><span>&lt; 30</span><span>30–100</span><span>&gt; 100</span></div>
   </div>
 </div>
 <script>

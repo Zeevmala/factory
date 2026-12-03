@@ -46,6 +46,15 @@ env:
   INFO_LABEL: needs-info
   MAX_ATTEMPTS: ${{ vars.FACTORY_MAX_ATTEMPTS || '3' }}
   MAX_FILE_MB: ${{ vars.FACTORY_MAX_FILE_MB || '5' }}
+  # Paths a run may never change: CI, the gate, and the files Claude Ship reads to decide
+  # how a pull request is reviewed and approved. Git pathspecs, one per line.
+  PROTECTED_PATHS: |
+    .github
+    .factory
+    :(glob)**/.claude/approvals.yml
+    :(glob)**/.claude/approvals.yaml
+    :(glob)**/.claude/classifiers/**
+    :(glob)**/REVIEW.md
   # Third-party pins. Skills are copied into the runner for the run, never committed.
   TDD_REPO: https://github.com/mattpocock/skills.git
   TDD_SHA: 4ae2317ddb22b046e26455e4f9c9b3aaaf62212d
@@ -235,6 +244,12 @@ jobs:
             rm -rf .factory-run/brain
             if [ -d "$RUNNER_TEMP/factory-src/brain" ]; then cp -r "$RUNNER_TEMP/factory-src/brain" .factory-run/brain; fi
           fi
+          # The design system's brand book travels with the brain: the rules for maps and interfaces,
+          # for projects that use Cartowolf. Content, so it is read from the same ref as the brain.
+          mkdir -p .factory-run/design
+          git -C "$RUNNER_TEMP/factory-src" show FETCH_HEAD:design/system/project/README.md > .factory-run/design/BRANDBOOK.md 2>/dev/null \
+            || cp "$RUNNER_TEMP/factory-src/design/system/project/README.md" .factory-run/design/BRANDBOOK.md 2>/dev/null \
+            || rm -f .factory-run/design/BRANDBOOK.md
           # Compiled views of the brain, rebuilt every run and never committed: an index of this
           # project's lessons, and the decisions in force once "(replaces ...)" clauses are applied.
           # The logs stay the authority, so a failure here costs the run a shortcut, not the build.
@@ -341,6 +356,14 @@ jobs:
                 "deny": [
                   "Edit(./.github/**)",
                   "Edit(./.factory/**)",
+                  "Edit(./REVIEW.md)",
+                  "Edit(**/REVIEW.md)",
+                  "Edit(./.claude/approvals.yml)",
+                  "Edit(./.claude/approvals.yaml)",
+                  "Edit(**/.claude/approvals.yml)",
+                  "Edit(**/.claude/approvals.yaml)",
+                  "Edit(./.claude/classifiers/**)",
+                  "Edit(**/.claude/classifiers/**)",
                   "Read(.env)",
                   "Read(.env.local)",
                   "Read(.env.production)",
@@ -381,12 +404,16 @@ jobs:
           fi
           untracked=$(git ls-files --others --exclude-standard | wc -l | tr -d ' ')
 
-          # The run may not change the factory config or CI. Undo it if it did.
+          # The run may not change the factory config, CI, or the review and approval policy. Undo it if it did.
           protected=false
-          if [ -n "$(git diff --name-only "origin/$DEFAULT_BRANCH...HEAD" -- .github .factory)" ]; then
+          mapfile -t protected_paths < <(printf '%s\n' "$PROTECTED_PATHS" | sed '/^[[:space:]]*$/d')
+          # NUL-separated: git quotes names with spaces or non-ASCII characters otherwise, and the restore would miss them.
+          mapfile -d '' -t touched < <(git diff --name-only -z "origin/$DEFAULT_BRANCH...HEAD" -- "${protected_paths[@]}")
+          if [ "${#touched[@]}" -gt 0 ]; then
             protected=true
-            git restore --source="origin/$DEFAULT_BRANCH" --staged --worktree -- .github .factory
-            git commit -q -m "factory: revert changes to protected paths (.github, .factory)" || true
+            # Literal paths: a file the run added is absent from the source and is removed.
+            git --literal-pathspecs restore --source="origin/$DEFAULT_BRANCH" --staged --worktree -- "${touched[@]}"
+            git commit -q -m "factory: revert changes to protected paths" || true
           fi
 
           ahead=$(git rev-list --count "origin/$DEFAULT_BRANCH..HEAD")
@@ -485,7 +512,7 @@ jobs:
             cost_text=""
             if [ -n "$cost_cents" ]; then cost_text=" Cost: \$$(printf '%d.%02d' $((cost_cents / 100)) $((cost_cents % 100))) API-equivalent, ${turns:-?} turns."; fi
             echo "**Factory run $ATTEMPT/$MAX_ATTEMPTS** ([log]($RUN_URL)): gate \`${gate:-no result}\`.$cost_text"
-            if [ "$protected" = "true" ]; then echo; echo "The run edited \`.github/\` or \`.factory/\`; those edits were reverted."; fi
+            if [ "$protected" = "true" ]; then echo; echo "The run edited protected paths (\`.github/\`, \`.factory/\`, \`REVIEW.md\` or the approvals policy); those edits were reverted."; fi
             if [ -n "$untracked" ] && [ "$untracked" != "0" ]; then echo; echo "$untracked untracked file(s) were left uncommitted and dropped."; fi
           } > "$note"
 
@@ -503,8 +530,9 @@ jobs:
             tip=$(git rev-parse refs/factory/incoming)
             ahead=$(git rev-list --count "origin/$DEFAULT_BRANCH..$tip")
 
-            if [ -n "$(git diff --name-only "origin/$DEFAULT_BRANCH...$tip" -- .github .factory)" ]; then
-              hold="changes under .github/ or .factory/"
+            mapfile -t protected_paths < <(printf '%s\n' "$PROTECTED_PATHS" | sed '/^[[:space:]]*$/d')
+            if [ -n "$(git diff --name-only "origin/$DEFAULT_BRANCH...$tip" -- "${protected_paths[@]}")" ]; then
+              hold="changes to protected paths (.github/, .factory/, REVIEW.md or the approvals policy)"
             fi
             big=$(git diff --name-only --diff-filter=AM "origin/$DEFAULT_BRANCH...$tip" | while IFS= read -r f; do
               size=$(git cat-file -s "$tip:$f" 2>/dev/null || echo 0)

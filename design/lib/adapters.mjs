@@ -7,7 +7,8 @@
  * @typedef {"default" | "muted"} Emphasis
  */
 
-import { hexOf } from "./tokens.mjs";
+import { sampleRamp } from "./color.mjs";
+import { cssValue, hexOf, resolve } from "./tokens.mjs";
 
 /** @type {Emphasis[]} */
 export const EMPHASES = ["default", "muted"];
@@ -113,4 +114,88 @@ export const PROTOMAPS_FLAVOR_KEYS = Object.keys(PROTOMAPS_KEYS);
 export function toProtomapsFlavor(tokens, emphasis) {
   const flavor = flavorOf(tokens, emphasis);
   return Object.fromEntries(Object.entries(PROTOMAPS_KEYS).map(([key, source]) => [key, flavor[source]]));
+}
+
+/** Label classes the map typography tokens define. */
+export const LABEL_CLASSES = ["country", "region", "city", "town", "neighbourhood", "road", "water", "poi"];
+
+/**
+ * Everything the MapLibre recipes (`lib/maplibre.mjs`) need for one theme and
+ * emphasis, as plain values: colours as CSS strings, sizes in pixels, each ramp
+ * at every class count from three to seven.
+ * @param {TokenMap} tokens
+ * @param {ThemeId} theme
+ * @param {Emphasis} emphasis
+ * @returns {import("./maplibre.mjs").Values}
+ */
+export function toMapLibreValues(tokens, theme, emphasis) {
+  const number = (/** @type {string} */ key) => {
+    const value = resolve(tokens, key).value;
+    return typeof value === "number" ? value : /** @type {{ value: number }} */ (value).value;
+  };
+  const css = (/** @type {string} */ key) => cssValue(resolve(tokens, key));
+  const flavor = flavorOf(tokens, emphasis);
+
+  /** @type {Record<string, Record<string, string[]>>} */
+  const ramps = {};
+  for (const key of tokens.keys()) {
+    const match = /^data\.(seq|div)\.([a-z0-9-]+)\.1$/.exec(key);
+    if (!match) continue;
+    const [, kind, name] = match;
+    const steps = [];
+    for (let n = 1; tokens.has(`data.${kind}.${name}.${n}`); n += 1) steps.push(hexOf(tokens, `data.${kind}.${name}.${n}`));
+    ramps[`${kind}-${name}`] = Object.fromEntries([3, 4, 5, 6, 7].map((count) => [count, count === steps.length ? steps : sampleRamp(steps, count)]));
+  }
+
+  const label = Object.fromEntries(
+    LABEL_CLASSES.map((kind) => [
+      kind,
+      {
+        size: number(`maplabel.${kind}.size`),
+        sizeMax: number(`maplabel.${kind}.size-max`),
+        weight: number(`maplabel.${kind}.weight`),
+        tracking: number(`maplabel.${kind}.tracking`),
+      },
+    ]),
+  );
+
+  return {
+    theme,
+    emphasis,
+    color: {
+      land: flavor.land,
+      water: flavor.water,
+      label: flavor.label,
+      labelHalo: flavor["label-halo"],
+      labelWater: flavor["label-water"],
+      poi: flavor.poi,
+      casing: hexOf(tokens, "data.casing"),
+      selection: hexOf(tokens, "data.selection"),
+      route: hexOf(tokens, "data.route"),
+      routeCasing: hexOf(tokens, "data.route-casing"),
+      other: hexOf(tokens, "data.cat.other"),
+      reliefShadow: css(`map.${emphasis}.relief-shadow`),
+      reliefHighlight: css(`map.${emphasis}.relief-highlight`),
+    },
+    cat: [1, 2, 3, 4, 5, 6].map((n) => hexOf(tokens, `data.cat.${n}`)),
+    ramps,
+    biv: [1, 2, 3].map((a) => [1, 2, 3].map((b) => hexOf(tokens, `data.biv.${a}${b}`))),
+    opacity: {
+      area: number("opacity.fill-area"),
+      choropleth: number("opacity.fill-choropleth"),
+      dimmed: number("opacity.dimmed"),
+      confidenceLow: number("opacity.confidence-low"),
+      confidenceMedium: number("opacity.confidence-medium"),
+    },
+    stroke: {
+      hairline: number("stroke.hairline"),
+      casing: number("stroke.casing"),
+      route: number("stroke.route"),
+      routeCasing: number("stroke.route-casing"),
+      zoomBase: number("stroke.zoom-base"),
+    },
+    size: { markMin: number("size.mark-min"), marker: number("size.marker") },
+    relief: { direction: number("relief.direction"), exaggeration: number(emphasis === "muted" ? "relief.exaggeration-muted" : "relief.exaggeration") },
+    label: { ...label, haloRatio: number("maplabel.halo-ratio"), maxWidth: number("maplabel.max-width") },
+  };
 }

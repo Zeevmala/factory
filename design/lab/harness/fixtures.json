@@ -1,0 +1,15 @@
+{
+  "$comment": "Data the rendered checks draw. Referenced by URL and checksum, never committed: `node design/lab/harness/fixtures.mjs` fetches and verifies it into .fixtures/.",
+  "firenze": {
+    "file": "firenze.pmtiles",
+    "url": "https://raw.githubusercontent.com/protomaps/PMTiles/aec8fa1341222fdddb3318e9ffa8e18e19b312f7/spec/v3/protomaps(vector)ODbL_firenze.pmtiles",
+    "sha256": "7190f3d807a62f4f012b574007c96b809f6842f45a6b0c508639331fc68fd30a",
+    "bytes": 6601156,
+    "what": "Vector tiles of Florence, zoom 0 to 15, Protomaps basemap schema 3.7.1 (layers earth, landuse, natural, water, roads, transit, buildings, boundaries, places, pois; kinds in `pmap:kind`).",
+    "licence": "ODbL 1.0. \u00a9 OpenStreetMap contributors.",
+    "centre": [
+      11.2558,
+      43.7696
+    ]
+  }
+}

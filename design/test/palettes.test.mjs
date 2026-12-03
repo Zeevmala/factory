@@ -1,43 +1,21 @@
 /**
- * Checks on the palettes as sets: categories stay apart for colour-blind readers,
- * ramps run in one direction, and the muted basemap really is quieter.
+ * Checks on the palettes as sets that the scorecard does not already make:
+ * status colours, the muted basemap, the direction of each ramp and the
+ * structure of the bivariate palette. How far apart categories and ramp steps
+ * are is the scorecard's job: see scorecard.test.mjs and lab/harness/thresholds.json.
  */
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { deltaE, hexToOklch, worstCaseDeltaE } from "../lib/color.mjs";
+import { deltaE, hexToOklch, worstCaseDeltaE, worstCaseUcs } from "../lib/color.mjs";
 import { FLAVOR_KEYS } from "../lib/adapters.mjs";
 import { THEMES, hexOf, loadTheme } from "../lib/tokens.mjs";
 
-/** Smallest OKLab distance at which two categories still read as different marks. */
-const CATEGORY_GAP = 0.08;
-/** Smallest OKLab distance between neighbouring ramp steps. */
-const STEP_GAP = 0.035;
 const STEPS = [1, 2, 3, 4, 5, 6, 7];
 
 for (const theme of THEMES) {
   const tokens = loadTheme(theme);
   const hex = (/** @type {string} */ key) => hexOf(tokens, key);
-
-  test(`${theme}: categorical colours stay apart under protan, deutan and tritan simulation`, () => {
-    const names = [1, 2, 3, 4, 5, 6].map((n) => `data.cat.${n}`);
-    const close = [];
-    for (let i = 0; i < names.length; i += 1) {
-      for (let j = i + 1; j < names.length; j += 1) {
-        const worst = worstCaseDeltaE(hex(names[i]), hex(names[j]));
-        if (worst.value < CATEGORY_GAP) close.push(`${names[i]} vs ${names[j]}: ${worst.value.toFixed(3)} under ${worst.vision}`);
-      }
-    }
-    assert.deepEqual(close, []);
-  });
-
-  test(`${theme}: the "other" category is not mistaken for one of the six`, () => {
-    const close = [1, 2, 3, 4, 5, 6]
-      .map((n) => ({ n, worst: worstCaseDeltaE(hex(`data.cat.${n}`), hex("data.cat.other")) }))
-      .filter(({ worst }) => worst.value < 0.06)
-      .map(({ n, worst }) => `cat-${n} vs other: ${worst.value.toFixed(3)} under ${worst.vision}`);
-    assert.deepEqual(close, []);
-  });
 
   test(`${theme}: success and danger differ without relying on red versus green`, () => {
     const worst = worstCaseDeltaE(hex("color.success.default"), hex("color.danger.default"));
@@ -59,20 +37,24 @@ for (const theme of THEMES) {
   });
 }
 
+for (const theme of THEMES) {
+  const tokens = loadTheme(theme);
+  const hex = (/** @type {string} */ key) => hexOf(tokens, key);
+  const land = hexToOklch(hex("map.muted.land")).L;
+
+  for (const ramp of ["hydro", "emrld"]) {
+    test(`${theme}: sequential ${ramp} leaves the ground step by step`, () => {
+      const lightness = STEPS.map((n) => hexToOklch(hex(`data.seq.${ramp}.${n}`)).L);
+      for (let i = 1; i < lightness.length; i += 1) {
+        assert.ok(Math.abs(lightness[i] - land) > Math.abs(lightness[i - 1] - land), `step ${i + 1} is not further from land than step ${i}`);
+        assert.ok(theme === "light" ? lightness[i] < lightness[i - 1] : lightness[i] > lightness[i - 1], `step ${i + 1} runs the wrong way for the ${theme} map`);
+      }
+    });
+  }
+}
+
 const tokens = loadTheme("light");
 const hex = (/** @type {string} */ key) => hexOf(tokens, key);
-
-for (const ramp of ["hydro", "emrld"]) {
-  test(`sequential ${ramp}: lightness falls step by step and neighbours stay distinct`, () => {
-    const colours = STEPS.map((n) => hex(`data.seq.${ramp}.${n}`));
-    const lightness = colours.map((c) => hexToOklch(c).L);
-    for (let i = 1; i < colours.length; i += 1) {
-      assert.ok(lightness[i] < lightness[i - 1], `step ${i + 1} is not darker than step ${i}`);
-      const worst = worstCaseDeltaE(colours[i], colours[i - 1]);
-      assert.ok(worst.value >= STEP_GAP, `steps ${i} and ${i + 1}: ${worst.value.toFixed(3)} under ${worst.vision}`);
-    }
-  });
-}
 
 for (const ramp of ["geyser", "earth"]) {
   test(`diverging ${ramp}: light middle, dark ends, ends distinct for colour-blind readers`, () => {
@@ -83,7 +65,19 @@ for (const ramp of ["geyser", "earth"]) {
       assert.ok(lightness[3 - i] < lightness[4 - i], `left arm does not darken at step ${4 - i}`);
       assert.ok(lightness[3 + i] < lightness[2 + i], `right arm does not darken at step ${4 + i}`);
     }
-    const ends = worstCaseDeltaE(colours[0], colours[6]);
-    assert.ok(ends.value >= 0.1, `ends: ${ends.value.toFixed(3)} under ${ends.vision}`);
+    const ends = worstCaseUcs(colours[0], colours[6]);
+    assert.ok(ends.value >= 20, `ends: ${ends.value.toFixed(1)} under ${ends.vision}`);
   });
 }
+
+test("bivariate: each variable darkens its own axis, and the two high corners differ for colour-blind readers", () => {
+  const cell = (/** @type {number} */ a, /** @type {number} */ b) => hex(`data.biv.${a}${b}`);
+  const L = (/** @type {number} */ a, /** @type {number} */ b) => hexToOklch(cell(a, b)).L;
+  for (const fixed of [1, 2, 3]) {
+    assert.ok(L(1, fixed) > L(2, fixed) && L(2, fixed) > L(3, fixed), `first variable does not darken column ${fixed}`);
+    assert.ok(L(fixed, 1) > L(fixed, 2) && L(fixed, 2) > L(fixed, 3), `second variable does not darken row ${fixed}`);
+  }
+  // High in one variable only: the two corners a reader must never confuse.
+  const corners = worstCaseUcs(cell(3, 1), cell(1, 3));
+  assert.ok(corners.value >= 20, `high-low against low-high: ${corners.value.toFixed(1)} under ${corners.vision}`);
+});

@@ -3,6 +3,10 @@ name: review
 # Reusable. Fresh-context review of one PR: the reviewer gets the diff, the linked
 # ticket, the repo's checklist and designs. It can write one report file and nothing
 # else; its token cannot push, and it cannot approve or merge.
+#
+# The verdict is also set as the commit status `factory/review` on the reviewed commit,
+# so a branch rule can require it. Claude Approvals (Claude Ship) cannot read labels or
+# CI results; the two meet in the branch rule, each as its own required check.
 
 on:
   workflow_call:
@@ -35,6 +39,7 @@ jobs:
       contents: read
       issues: write
       pull-requests: write
+      statuses: write
     concurrency:
       group: factory-review-${{ github.repository }}-${{ inputs.pr_number }}
       cancel-in-progress: true
@@ -88,6 +93,12 @@ jobs:
             rm -rf .factory-run/brain
             if [ -d "$RUNNER_TEMP/factory-src/brain" ]; then cp -r "$RUNNER_TEMP/factory-src/brain" .factory-run/brain; fi
           fi
+          # The design system's brand book travels with the brain: the rules for maps and interfaces,
+          # for projects that use Cartowolf. Content, so it is read from the same ref as the brain.
+          mkdir -p .factory-run/design
+          git -C "$RUNNER_TEMP/factory-src" show FETCH_HEAD:design/system/project/README.md > .factory-run/design/BRANDBOOK.md 2>/dev/null \
+            || cp "$RUNNER_TEMP/factory-src/design/system/project/README.md" .factory-run/design/BRANDBOOK.md 2>/dev/null \
+            || rm -f .factory-run/design/BRANDBOOK.md
           # Compiled views of the brain, rebuilt every run and never committed: an index of this
           # project's lessons, and the decisions in force once "(replaces ...)" clauses are applied.
           # The logs stay the authority, so a failure here costs the run a shortcut, not the build.
@@ -196,6 +207,17 @@ jobs:
             BLOCK) gh pr edit "$PR" --repo "$REPO" --remove-label review-pass 2>/dev/null || true
                    gh pr edit "$PR" --repo "$REPO" --add-label review-block ;;
           esac
+
+          # The same verdict as a commit status, for branch rules. A new push has a new
+          # commit and therefore no status until it is reviewed.
+          case "$verdict" in
+            PASS)  state=success; text="No blocking findings" ;;
+            BLOCK) state=failure; text="Blocking findings" ;;
+            *)     state=error;   text="No usable verdict; treat as unreviewed" ;;
+          esac
+          gh api --method POST "repos/$REPO/statuses/$SHA" \
+            -f state="$state" -f context=factory/review -f description="$text" -f target_url="$RUN_URL" >/dev/null \
+            || echo "::warning::Could not set the factory/review status on $SHA."
 
           # Optional rework loop (off by default): send a blocked factory PR back to the queue.
           # The build workflow's attempt cap bounds the loop; the next sweep picks it up.

@@ -17,6 +17,8 @@ This repository is public, so only public-safe material goes here. Customer data
 | `digests/` | One file per week: what shipped, what failed, cost per ticket, what to stop. | The weekly curate run proposes; you merge |
 | `projects.txt` | Repositories connected to the factory. The curate run reads their week. | `Add-FactoryRepo.ps1` |
 
+Runs also get the design system's brand book (`design/system/project/README.md`) as `.factory-run/design/BRANDBOOK.md`. What makes a map good, and the evidence for it, is a second brain with its own loop: `design/lab/`.
+
 Each project also keeps its own `docs/brain/`: `DECISIONS.md` for that project and `lessons/`, one dated file per lesson, written by build runs inside their pull requests.
 
 ## Compiled views
