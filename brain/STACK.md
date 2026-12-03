@@ -38,3 +38,7 @@ Default technology choices. They settle a choice the design leaves open; they ar
 ## Frontend and static projects
 
 - 2026-11-16: No default imposed. Follow the project's existing stack and its `CLAUDE.md`.
+
+## Testing
+
+- 2026-12-02: Property-based tests use Hypothesis in Python and fast-check in TypeScript or JavaScript, as development dependencies. Adding one for the spatial invariants in `PRINCIPLES.md` needs no further approval; a run names it in the commit message. Runs are seeded or derandomised in the gate (`derandomize=True` in a Hypothesis profile, a fixed `seed` in fast-check), because a gate that fails one run in fifty teaches nothing.

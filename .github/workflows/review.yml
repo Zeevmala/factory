@@ -99,6 +99,12 @@ jobs:
           git -C "$RUNNER_TEMP/factory-src" show FETCH_HEAD:design/system/project/README.md > .factory-run/design/BRANDBOOK.md 2>/dev/null \
             || cp "$RUNNER_TEMP/factory-src/design/system/project/README.md" .factory-run/design/BRANDBOOK.md 2>/dev/null \
             || rm -f .factory-run/design/BRANDBOOK.md
+          # Compiled views of the brain, rebuilt every run and never committed: an index of this
+          # project's lessons, and the decisions in force once "(replaces ...)" clauses are applied.
+          # The logs stay the authority, so a failure here costs the run a shortcut, not the build.
+          node "$RUNNER_TEMP/factory-src/scripts/brain-views.mjs" --out .factory-run \
+            --shared .factory-run/brain/DECISIONS.md --project docs/brain/DECISIONS.md --lessons docs/brain/lessons \
+            || echo "::warning::Could not build the brain views; the run reads the decision logs and lesson files directly."
           git show "origin/$BASE:.factory/review-checklist.md" > .factory-run/checklist.md 2>/dev/null \
             || echo "No project checklist." > .factory-run/checklist.md
 

@@ -20,6 +20,7 @@ How you decide. A run that faces a choice the ticket and the design do not settl
 - 2026-11-15: Measure distances and areas in a projected or geodesic method that fits the extent. Never in raw degrees.
 - 2026-11-15: Handle the antimeridian, empty geometries, invalid geometries and mixed geometry types explicitly, with a test for each that the code can meet.
 - 2026-11-15: Prefer cloud-native formats (COG, GeoParquet, PMTiles, Zarr) for anything that is read more often than it is written.
+- 2026-12-02: Test spatial invariants with generated inputs, not only hand-picked examples. New or changed code that computes on geometries, rasters or coordinates gets a property-based test for each invariant it is meant to hold: a reprojection round trip returns its input within a stated tolerance, an area is never negative, a buffer contains its source, a midpoint lies between its inputs. A run writes the cases it thought of; generated cases find the ones it did not. State the input domain (extent, CRS, valid or invalid geometries) in the generator, and fix the seed so the gate stays deterministic.
 
 ## Machine learning and EO
 

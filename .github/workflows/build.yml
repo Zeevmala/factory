@@ -250,6 +250,15 @@ jobs:
           git -C "$RUNNER_TEMP/factory-src" show FETCH_HEAD:design/system/project/README.md > .factory-run/design/BRANDBOOK.md 2>/dev/null \
             || cp "$RUNNER_TEMP/factory-src/design/system/project/README.md" .factory-run/design/BRANDBOOK.md 2>/dev/null \
             || rm -f .factory-run/design/BRANDBOOK.md
+          # Compiled views of the brain, rebuilt every run and never committed: an index of this
+          # project's lessons, and the decisions in force once "(replaces ...)" clauses are applied.
+          # The logs stay the authority, so a failure here costs the run a shortcut, not the build.
+          # The publish job repeats the warning in the pull request, where it is read.
+          views=ok
+          node "$RUNNER_TEMP/factory-src/scripts/brain-views.mjs" --out .factory-run \
+            --shared .factory-run/brain/DECISIONS.md --project docs/brain/DECISIONS.md --lessons docs/brain/lessons \
+            || { views=failed; echo "::warning::Could not build the brain views; the run reads the decision logs and lesson files directly."; }
+          echo "views=$views" >> "$GITHUB_OUTPUT"
 
           {
             echo "# Ticket #$ISSUE"
@@ -376,6 +385,7 @@ jobs:
         env:
           START_SHA: ${{ steps.prep.outputs.start_sha }}
           EXEC_FILE: ${{ steps.claude.outputs.execution_file }}
+          VIEWS: ${{ steps.prep.outputs.views }}
         run: |
           set -uo pipefail
 
@@ -422,6 +432,7 @@ jobs:
             echo "untracked=$untracked"
             echo "cost_cents=$cost_cents"
             echo "turns=$turns"
+            echo "views=${VIEWS:-}"
           } > "$out/result.txt"
           tail -n 60 "$RUNNER_TEMP/gate.log" 2>/dev/null | head -c 12000 > "$out/gate-tail.log" || true
           if [ -s .factory-run/SUMMARY.md ]; then head -c 6000 .factory-run/SUMMARY.md > "$out/SUMMARY.md"; fi
@@ -485,7 +496,7 @@ jobs:
 
           val() { grep -E "^$1=[a-z0-9]{1,12}\$" "$run/result.txt" 2>/dev/null | head -n 1 | cut -d= -f2 || true; }
           gate=$(val gate); protected=$(val protected); untracked=$(val untracked)
-          cost_cents=$(val cost_cents); turns=$(val turns)
+          cost_cents=$(val cost_cents); turns=$(val turns); views=$(val views)
           [[ "$cost_cents" =~ ^[0-9]+$ ]] || cost_cents=""
           [[ "$turns" =~ ^[0-9]+$ ]] || turns=""
 
@@ -595,6 +606,10 @@ jobs:
               while IFS= read -r f; do printf -- "- \`%s\`\n" "$f"; done <<< "$brain_changed"
             else
               echo "Append-only check: clean. New lessons: $brain_added."
+            fi
+            if [ "$views" = "failed" ]; then
+              echo
+              echo "**Warning:** the lessons index and the decisions-in-force view could not be built for this run. It read the decision logs and lesson files directly, so check by hand that the change respects any decision a later entry replaced."
             fi
           } > "$body"
 

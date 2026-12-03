@@ -4,6 +4,8 @@ Decisions that apply to every project, and why. Append; never edit an entry. To 
 
 Format: `YYYY-MM-DD — decision. Why. (replaces YYYY-MM-DD, if it does)`
 
+Runs read a compiled view of this log, built by `scripts/brain-views.mjs` in the factory repository, in which a replaced entry no longer binds. For the view to resolve a replacement: when the replaced date has more than one entry, follow the date with that entry's opening words, `(replaces 2026-11-16 No GCP)`; when only part of the entry changes, say so, `(replaces the hosting part of 2026-11-16 No GCP)`, and the old entry stays in force with a pointer to the new one.
+
 - 2026-11-12 — One central factory repository; each project holds only a thin caller workflow and its own gate. A fix here reaches every project at once.
 - 2026-11-12 — The factory repository is public. Public and private projects can both call it, so it never holds secrets.
 - 2026-11-12 — The building agent's token is read-only; a separate clean runner scans and publishes. A run that is tricked into misbehaving still cannot push.
@@ -25,3 +27,5 @@ Format: `YYYY-MM-DD — decision. Why. (replaces YYYY-MM-DD, if it does)`
 - 2026-11-28 — The lab's loop follows the factory's split and adds one: the run that reads the web cannot write, the run that changes tokens cannot read the web, the job that judges has no agent in it, and a person merges. A loop that can reach its evaluator learns to pass.
 - 2026-11-28 — The lab remembers in git: sources with their licence and what may be taken from them, hypotheses, every experiment kept or discarded, and findings with an evidence grade and a review date. A discarded experiment is recorded as carefully as a kept one.
 - 2026-11-28 — Build and review runs receive the design system's brand book with the brain. It binds only where a project loads Cartowolf; a run does not introduce the design system unless a design says to.
+- 2026-12-01 — Runs get two compiled views of the brain, rebuilt at the start of every build and review run and never committed: an index of the project's lessons and the decisions in force. Lesson file names carry no topic and append-only logs leave every reader to resolve replacements; a committed index would bring back the merge conflicts that one file per lesson avoids. The logs and lesson files stay the authority.
+- 2026-12-02 — A new review rule is observed before it is enforced: the reviewer reports its hits without blocking, the weekly digest counts them against what you did, and you promote it by hand. A rule nobody has seen fire can block good work as easily as bad. Starts with the two decision-log rules and the property-test checklist item.
