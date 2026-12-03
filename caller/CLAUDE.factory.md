@@ -27,7 +27,7 @@ In a session with a person, ask. In an unattended run, write the question to `.f
 - Anything the ticket and the design disagree about.
 
 ### Never
-- Edit `.github/` or `.factory/` from an unattended run.
+- Edit `.github/`, `.factory/`, `REVIEW.md`, `.claude/approvals.yml` or `.claude/classifiers/` from an unattended run.
 - Weaken or delete a test, lint rule or type check to get to green.
 - Commit credentials, `.env` files, model weights or data files.
 - Push to the default branch or merge a pull request.

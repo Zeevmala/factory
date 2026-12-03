@@ -1,0 +1,39 @@
+# Claude Approvals policy (part of Claude Ship). Claude reads this file from the
+# default branch only, so a pull request that edits it is judged by the rules it
+# is trying to change.
+#
+# It starts in observe mode: the "Claude Approvals" check says what these rules
+# would decide and blocks nothing. Read a few weeks of results, then delete the
+# `mode` line and merge to enforce. Observe mode is billed: reading
+# `claude/code_review` starts a Code Review.
+#
+# What the rules hold, for a factory project with one maintainer:
+#   - A person is on every change. On a factory pull request the opener is a bot,
+#     so that person is you, approving in GitHub before you merge.
+#   - Claude adds an approval only when Code Review has no Important finding open,
+#     and never on the paths that decide how work is built, checked and reviewed.
+#   - Nothing here merges. Merging stays with you and the branch rule.
+#
+# Seats name `humans`, never `everyone` or `bots`: github-actions opens the
+# factory's pull requests and must not be able to fill one.
+version: 1
+mode: observe
+
+rules:
+  - purpose: "One person on every change. Claude approves only when Code Review has no Important finding open."
+    paths: ["**"]
+    verdict: { claude: comments, seats: [{ count: 1, from: humans }] }
+    override:
+      - { if: "claude/code_review = pass", verdict: { claude: approves, seats: [{ count: 1, from: humans }] } }
+
+  - purpose: "Guard rails: CI, the gate, agent instructions, review and approval policy, approved designs and recorded decisions. A person decides; Claude comments and does not approve."
+    paths:
+      - ".github/**"
+      - ".factory/**"
+      - "**/.claude/**"
+      - "**/REVIEW.md"
+      - "**/CLAUDE.md"
+      - "docs/designs/**"
+      - "docs/brain/DECISIONS.md"
+    nested: inherit
+    verdict: { claude: comments, seats: [{ count: 1, from: humans }] }

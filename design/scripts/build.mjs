@@ -7,7 +7,10 @@
  *   dist/tokens.json            resolved values per theme, for scripts and tests
  *   dist/mapbox-standard.json   basemap config per theme and emphasis
  *   dist/protomaps-flavors.json Flavor objects per theme and emphasis
+ *   dist/maplibre.mjs           recipes for data, labels and relief layers, with the values built in
  *   system/project/tokens.json  the same tokens in the shape the design-system page reads
+ *   lab/baseline.scorecard.json every number the lab judges these tokens by
+ *   lab/INDEX.md                the lab's index: its frontier follows the scorecard
  *
  * Usage:
  *   node design/scripts/build.mjs                   write the outputs
@@ -18,8 +21,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { hexToSrgb } from "../lib/color.mjs";
-import { EMPHASES, toMapboxStandard, toProtomapsFlavor } from "../lib/adapters.mjs";
+import { EMPHASES, toMapLibreValues, toMapboxStandard, toProtomapsFlavor } from "../lib/adapters.mjs";
 import { DESIGN_ROOT, PREFIX, THEMES, cssEntries, cssName, cssValue, loadTheme, resolve } from "../lib/tokens.mjs";
+import { score } from "../lab/harness/scorecard.mjs";
+import { index as labIndex } from "../lab/tools/ledger.mjs";
 
 const BANNER = "Cartowolf — generated from design/tokens by design/scripts/build.mjs. Do not edit.";
 
@@ -154,7 +159,23 @@ function build() {
   out.set("dist/mapbox-standard.json", `${JSON.stringify(perFlavor((theme, emphasis) => toMapboxStandard(themes[theme], theme, emphasis)), null, 2)}\n`);
   out.set("dist/protomaps-flavors.json", `${JSON.stringify(perFlavor((theme, emphasis) => toProtomapsFlavor(themes[theme], emphasis)), null, 2)}\n`);
 
+  // The recipes module ships as one file: its source, then the values it draws from.
+  const recipesSource = fs.readFileSync(path.join(DESIGN_ROOT, "lib/maplibre.mjs"), "utf8");
+  const values = perFlavor((theme, emphasis) => toMapLibreValues(themes[theme], theme, emphasis));
+  out.set(
+    "dist/maplibre.mjs",
+    `/* ${BANNER} */\n\n${recipesSource}\n/** Resolved token values per theme and emphasis. */\nexport const VALUES = ${JSON.stringify(values, null, 2)};\n\n` +
+      `/**\n * Recipes for one theme and emphasis.\n * @param {"light" | "dark"} theme\n * @param {"default" | "muted"} emphasis muted whenever data is drawn on the map\n` +
+      ` * @param {Parameters<typeof recipes>[1]} [options]\n */\nexport function cartowolf(theme, emphasis, options) {\n` +
+      `  const values = VALUES[\`\${theme}-\${emphasis}\`];\n  if (!values) throw new Error(\`No Cartowolf flavor "\${theme}-\${emphasis}"\`);\n  return recipes(values, options);\n}\n`,
+  );
+
   out.set("system/project/tokens.json", `${JSON.stringify(systemTokens(themes, entries), null, 2)}\n`);
+  // The scorecard of these tokens, committed: a token change shows its effect on every metric in the diff.
+  const scorecard = score();
+  out.set("lab/baseline.scorecard.json", `${JSON.stringify(scorecard, null, 2)}\n`);
+  // The lab's index lists what is short of its target, so it follows the scorecard.
+  out.set("lab/INDEX.md", labIndex(path.join(DESIGN_ROOT, "lab"), scorecard));
   return out;
 }
 

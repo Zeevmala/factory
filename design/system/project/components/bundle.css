@@ -315,6 +315,79 @@
   border-radius: var(--cw-radius-sm);
 }
 
+/* A continuous ramp: set --cw-ramp to the ramp's colours, low first, e.g.
+   style="--cw-ramp: var(--cw-data-seq-hydro-1), ..., var(--cw-data-seq-hydro-7)". Rasters and dense points only. */
+.cw-legend__ramp--continuous {
+  background: linear-gradient(to right in oklab, var(--cw-ramp));
+}
+
+[dir="rtl"] .cw-legend__ramp--continuous {
+  background: linear-gradient(to left in oklab, var(--cw-ramp));
+}
+
+/* Value-by-alpha: the same class at low, medium and full confidence, over the map. */
+.cw-legend__confidence {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--cw-stroke-hairline);
+  block-size: 10px;
+  overflow: hidden;
+  border-radius: var(--cw-radius-sm);
+  background: var(--cw-map-land);
+}
+
+.cw-legend__confidence > span {
+  background: var(--cw-swatch, var(--cw-data-seq-hydro-5));
+  opacity: var(--cw-opacity-fill-choropleth);
+}
+
+.cw-legend__confidence > span:nth-child(1) {
+  opacity: var(--cw-opacity-confidence-low);
+}
+
+.cw-legend__confidence > span:nth-child(2) {
+  opacity: var(--cw-opacity-confidence-medium);
+}
+
+/* Bivariate: a 3 x 3 key. The first variable rises up the block axis, the second along the inline axis. */
+.cw-legend__bivariate {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: var(--cw-space-2);
+  row-gap: var(--cw-space-1);
+  align-items: center;
+}
+
+.cw-legend__bivariate-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 20px);
+  grid-auto-rows: 20px;
+  grid-column: 2;
+  overflow: hidden;
+  border-radius: var(--cw-radius-sm);
+}
+
+.cw-legend__bivariate-axis {
+  color: var(--cw-text-muted);
+  font-family: var(--cw-font-condensed, var(--font-condensed));
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.cw-legend__bivariate-axis--block {
+  grid-column: 1;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  text-align: start;
+}
+
+.cw-legend__bivariate-axis--inline {
+  grid-column: 2;
+  grid-row: 2;
+}
+
 .cw-legend__scale {
   display: flex;
   justify-content: space-between;
