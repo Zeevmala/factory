@@ -1,0 +1,91 @@
+name: status
+
+# Runs in the factory repository itself, twice a day. Reads every public repository
+# the owner has and publishes status.json and STATUS.md to the `status` branch. No agent
+# runs and no project code is checked out or executed: the jobs only call the GitHub API.
+#
+# The `status` branch is public, like this repository, so the sweep lists public
+# repositories only (the users/<owner>/repos endpoint). Private ones are left out on
+# purpose: their names, issue titles and CI state would be published.
+
+on:
+  schedule:
+    # Twice a day is as fresh as one person reads it; run it by hand for anything sooner.
+    - cron: "17 5,17 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths: ["status/**", ".github/workflows/status.yml"]
+
+permissions: {}
+
+concurrency:
+  group: factory-status
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Unit tests
+        working-directory: status
+        run: python3 -m unittest -v test_sweep
+      - name: Dry run (pull requests only; publishes nothing)
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          python3 status/sweep.py --owner "$OWNER" --out "$RUNNER_TEMP/status"
+          cat "$RUNNER_TEMP/status/STATUS.md" >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # pushes the `status` branch only
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Sweep
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          python3 status/sweep.py --owner "$OWNER" --out "$RUNNER_TEMP/status"
+          cat "$RUNNER_TEMP/status/STATUS.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish to the status branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          remote="https://github.com/$REPO.git"
+          out="$RUNNER_TEMP/status-branch"
+
+          if git -c http.extraheader="$auth" ls-remote --exit-code --heads "$remote" status >/dev/null 2>&1; then
+            git -c http.extraheader="$auth" clone -q --depth 1 --branch status "$remote" "$out"
+          else
+            git init -q -b status "$out"
+            git -C "$out" remote add origin "$remote"
+          fi
+
+          cp "$RUNNER_TEMP/status/status.json" "$RUNNER_TEMP/status/STATUS.md" "$out/"
+          git -C "$out" add status.json STATUS.md
+          git -C "$out" -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "status: $(date -u +%Y-%m-%dT%H:%MZ)"
+          git -C "$out" -c http.extraheader="$auth" push -q origin status

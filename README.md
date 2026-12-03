@@ -16,6 +16,7 @@ prompts/             build.md, review.md, drift.md,     what each run is told
 brain/               facts, voice, principles,          shared context every run reads
                      decisions, playbooks, digests
 profiles/            node/, python/                     starting gate files per stack
+status/              sweep.py                           twice-daily status of every public repo
 caller/              files copied into each project
 ship/                REVIEW.md, .claude/approvals.yml           Claude Ship files, copied with -ClaudeShip
 design/              Cartowolf design system and its lab        see design/README.md, design/lab/README.md
@@ -124,6 +125,15 @@ At your desk, `/ship` in Claude Code (2.1.330 or later, local sessions only) com
 - **Approval is not merge.** No policy here lets a pull request merge with no person: the seat is always `humans`, and a factory pull request has no human author. If you turn on auto-merge, your own pull requests merge on Claude's approval alone; that is the trade a solo maintainer makes, so make it knowingly.
 - **The policy cannot see CI.** Keep the project's own checks required in the branch rule.
 - **Beta.** PR Steward and Approvals are in beta. The policy follows the reference as read on 2026-11-28; `@claude approvals rerun` after any change to it.
+
+## Status of every project
+
+`status.yml` runs twice a day, at 05:17 and 17:17 UTC (and by hand from the Actions tab). It reads each public repository you own through the GitHub API and pushes two files to the `status` branch of this repository: `status.json` for dashboards and [`STATUS.md`](../../blob/status/STATUS.md) to read on GitHub. Per repository: latest commit, commits in 7 and 30 days, open issues and pull requests, factory labels, open milestones, and the latest finished run of each workflow on the default branch.
+
+- **Health.** `failing`: a workflow's latest run on the default branch failed. `attention`: something carries `ready-for-human`, `review-block`, `needs-info` or `design-drift`. `stale`: no push for more than 45 days. `unknown`: the sweep could not read enough to say `ok`.
+- **Public only.** The `status` branch is public, so private repositories are left out on purpose.
+- **No agent, no project code.** The job calls the API and nothing else. Only the publish job holds a write token, and it writes one branch.
+- **Not here: sessions and tokens.** Claude Code session logs and context usage live on your machine, not on GitHub. Use the status line and a local session viewer for those.
 
 ## Rollout
 
