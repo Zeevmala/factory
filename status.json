@@ -1,0 +1,315 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-04T14:00:28Z",
+  "owner": "Zeevmala",
+  "source": "GitHub REST API, read by status/sweep.py",
+  "rules": {
+    "stale_after_days": 45,
+    "needs_owner_labels": [
+      "ready-for-human",
+      "review-block",
+      "needs-info",
+      "design-drift"
+    ],
+    "failed_conclusions": [
+      "failure",
+      "startup_failure",
+      "timed_out"
+    ]
+  },
+  "totals": {
+    "repositories": 7,
+    "by_health": {
+      "failing": 2,
+      "attention": 0,
+      "stale": 0,
+      "ok": 5,
+      "unknown": 0
+    },
+    "open_prs": 2,
+    "open_issues": 0,
+    "needs_owner": 0,
+    "commits_7d": 37
+  },
+  "repositories": [
+    {
+      "name": "factory",
+      "full_name": "Zeevmala/factory",
+      "url": "https://github.com/Zeevmala/factory",
+      "visibility": "public",
+      "default_branch": "main",
+      "pushed_at": "2026-12-03T21:50:43Z",
+      "days_since_push": 0,
+      "last_commit": {
+        "sha": "1664f7f",
+        "date": "2026-12-03T21:44:21Z",
+        "message": "Merge pull request #6 from Zeevmala/claude/festive-allen-dy5h7n",
+        "url": "https://github.com/Zeevmala/factory/commit/1664f7f7aaba6e313bd34f869a6486582bb1ecd2"
+      },
+      "commits_7d": 21,
+      "commits_30d": 31,
+      "commits_30d_capped": false,
+      "open_issues": 0,
+      "open_prs": 0,
+      "factory_connected": false,
+      "factory_labels": {},
+      "needs_owner": [],
+      "workflows": [
+        {
+          "name": "brain",
+          "conclusion": "success",
+          "finished_at": "2026-12-03T21:44:37Z",
+          "url": "https://github.com/Zeevmala/factory/actions/runs/47209853124"
+        },
+        {
+          "name": "curate",
+          "conclusion": "failure",
+          "finished_at": "2026-11-27T16:56:56Z",
+          "url": "https://github.com/Zeevmala/factory/actions/runs/46037821395"
+        },
+        {
+          "name": "design",
+          "conclusion": "success",
+          "finished_at": "2026-12-03T19:00:27Z",
+          "url": "https://github.com/Zeevmala/factory/actions/runs/47179987056"
+        }
+      ],
+      "ci": "failing",
+      "milestones": [],
+      "health": "failing",
+      "reasons": [
+        "workflow 'curate' last ended in failure"
+      ],
+      "errors": []
+    },
+    {
+      "name": "meet-me-halfway",
+      "full_name": "Zeevmala/meet-me-halfway",
+      "url": "https://github.com/Zeevmala/meet-me-halfway",
+      "visibility": "public",
+      "default_branch": "main",
+      "pushed_at": "2026-12-02T23:26:09Z",
+      "days_since_push": 1,
+      "last_commit": {
+        "sha": "19db6d9",
+        "date": "2026-12-02T10:01:00Z",
+        "message": "chore(deps): Bump the npm group in /apps/web with 10 updates (#121)",
+        "url": "https://github.com/Zeevmala/meet-me-halfway/commit/19db6d9a3e3d30bff8cadc98536c4d78cc62fc4a"
+      },
+      "commits_7d": 1,
+      "commits_30d": 8,
+      "commits_30d_capped": false,
+      "open_issues": 0,
+      "open_prs": 1,
+      "factory_connected": false,
+      "factory_labels": {},
+      "needs_owner": [],
+      "workflows": [
+        {
+          "name": "npm_and_yarn in /apps/web - Update #1735816362",
+          "conclusion": "success",
+          "finished_at": "2026-11-28T06:33:45Z",
+          "url": "https://github.com/Zeevmala/meet-me-halfway/actions/runs/46117029747"
+        },
+        {
+          "name": "Web CI",
+          "conclusion": "failure",
+          "finished_at": "2026-12-02T10:02:05Z",
+          "url": "https://github.com/Zeevmala/meet-me-halfway/actions/runs/46856852655"
+        }
+      ],
+      "ci": "failing",
+      "milestones": [],
+      "health": "failing",
+      "reasons": [
+        "workflow 'Web CI' last ended in failure"
+      ],
+      "errors": []
+    },
+    {
+      "name": "darkmap",
+      "full_name": "Zeevmala/darkmap",
+      "url": "https://github.com/Zeevmala/darkmap",
+      "visibility": "public",
+      "default_branch": "main",
+      "pushed_at": "2026-12-03T21:44:09Z",
+      "days_since_push": 0,
+      "last_commit": {
+        "sha": "4e72d45",
+        "date": "2026-12-03T21:44:08Z",
+        "message": "Add faint terrain shading under the sky layer",
+        "url": "https://github.com/Zeevmala/darkmap/commit/4e72d458dd6a3ca83f1027526c8d37e83ae07cae"
+      },
+      "commits_7d": 9,
+      "commits_30d": 9,
+      "commits_30d_capped": false,
+      "open_issues": 0,
+      "open_prs": 0,
+      "factory_connected": false,
+      "factory_labels": {},
+      "needs_owner": [],
+      "workflows": [
+        {
+          "name": "ci",
+          "conclusion": "success",
+          "finished_at": "2026-12-03T21:44:44Z",
+          "url": "https://github.com/Zeevmala/darkmap/actions/runs/47209814455"
+        }
+      ],
+      "ci": "passing",
+      "milestones": [],
+      "health": "ok",
+      "reasons": [],
+      "errors": []
+    },
+    {
+      "name": "solelot",
+      "full_name": "Zeevmala/solelot",
+      "url": "https://github.com/Zeevmala/solelot",
+      "visibility": "public",
+      "default_branch": "master",
+      "pushed_at": "2026-12-02T23:47:35Z",
+      "days_since_push": 1,
+      "last_commit": {
+        "sha": "f2222dd",
+        "date": "2026-12-02T21:27:41Z",
+        "message": "Merge pull request #27 from Zeevmala/claude/inspiring-gauss-ru4wl7",
+        "url": "https://github.com/Zeevmala/solelot/commit/f2222dd34db5f6dcea83db8094ddbe07eade3be9"
+      },
+      "commits_7d": 2,
+      "commits_30d": 93,
+      "commits_30d_capped": false,
+      "open_issues": 0,
+      "open_prs": 0,
+      "factory_connected": false,
+      "factory_labels": {},
+      "needs_owner": [],
+      "workflows": [
+        {
+          "name": "pages build and deployment",
+          "conclusion": "success",
+          "finished_at": "2026-12-02T21:28:11Z",
+          "url": "https://github.com/Zeevmala/solelot/actions/runs/46974565972"
+        }
+      ],
+      "ci": "passing",
+      "milestones": [],
+      "health": "ok",
+      "reasons": [],
+      "errors": []
+    },
+    {
+      "name": "surfs-up",
+      "full_name": "Zeevmala/surfs-up",
+      "url": "https://github.com/Zeevmala/surfs-up",
+      "visibility": "public",
+      "default_branch": "main",
+      "pushed_at": "2026-12-03T20:07:28Z",
+      "days_since_push": 0,
+      "last_commit": {
+        "sha": "73cfceb",
+        "date": "2026-12-03T20:07:13Z",
+        "message": "Merge pull request #1 from Zeevmala/claude/cartographic-review",
+        "url": "https://github.com/Zeevmala/surfs-up/commit/73cfcebbddcf2692aa98739c3328179bc8e8a92d"
+      },
+      "commits_7d": 4,
+      "commits_30d": 4,
+      "commits_30d_capped": false,
+      "open_issues": 0,
+      "open_prs": 0,
+      "factory_connected": true,
+      "factory_labels": {},
+      "needs_owner": [],
+      "workflows": [
+        {
+          "name": "Factory",
+          "conclusion": "success",
+          "finished_at": "2026-12-04T13:52:30Z",
+          "url": "https://github.com/Zeevmala/surfs-up/actions/runs/47348039668"
+        },
+        {
+          "name": "Pages",
+          "conclusion": "success",
+          "finished_at": "2026-12-03T20:08:03Z",
+          "url": "https://github.com/Zeevmala/surfs-up/actions/runs/47192478459"
+        }
+      ],
+      "ci": "passing",
+      "milestones": [],
+      "health": "ok",
+      "reasons": [],
+      "errors": []
+    },
+    {
+      "name": "world-population-globe",
+      "full_name": "Zeevmala/world-population-globe",
+      "url": "https://github.com/Zeevmala/world-population-globe",
+      "visibility": "public",
+      "default_branch": "main",
+      "pushed_at": "2026-12-04T10:57:03Z",
+      "days_since_push": 0,
+      "last_commit": {
+        "sha": "fc1f0dc",
+        "date": "2026-11-25T19:12:12Z",
+        "message": "Merge pull request #3 from Zeevmala/claude/factory-24-7-operations-7zpdmu",
+        "url": "https://github.com/Zeevmala/world-population-globe/commit/fc1f0dc315620c783d79168757b65fdb82ae80cd"
+      },
+      "commits_7d": 0,
+      "commits_30d": 36,
+      "commits_30d_capped": false,
+      "open_issues": 0,
+      "open_prs": 1,
+      "factory_connected": false,
+      "factory_labels": {},
+      "needs_owner": [],
+      "workflows": [
+        {
+          "name": "CI",
+          "conclusion": "success",
+          "finished_at": "2026-11-25T19:17:26Z",
+          "url": "https://github.com/Zeevmala/world-population-globe/actions/runs/45682845393"
+        },
+        {
+          "name": "Deploy to GitHub Pages",
+          "conclusion": "success",
+          "finished_at": "2026-11-25T19:18:19Z",
+          "url": "https://github.com/Zeevmala/world-population-globe/actions/runs/45682845396"
+        }
+      ],
+      "ci": "passing",
+      "milestones": [],
+      "health": "ok",
+      "reasons": [],
+      "errors": []
+    },
+    {
+      "name": "Zeevmala",
+      "full_name": "Zeevmala/Zeevmala",
+      "url": "https://github.com/Zeevmala/Zeevmala",
+      "visibility": "public",
+      "default_branch": "claude/context-minimizer-5xt7zc",
+      "pushed_at": "2026-11-24T17:14:04Z",
+      "days_since_push": 9,
+      "last_commit": {
+        "sha": "2aac76c",
+        "date": "2026-11-24T17:14:02Z",
+        "message": "Revert the kNN edit: it was a net regression and the finding had evaporated",
+        "url": "https://github.com/Zeevmala/Zeevmala/commit/2aac76c662ecb5d82215840e7fac197041b78cd4"
+      },
+      "commits_7d": 0,
+      "commits_30d": 2,
+      "commits_30d_capped": false,
+      "open_issues": 0,
+      "open_prs": 0,
+      "factory_connected": false,
+      "factory_labels": {},
+      "needs_owner": [],
+      "workflows": [],
+      "ci": "none",
+      "milestones": [],
+      "health": "ok",
+      "reasons": [],
+      "errors": []
+    }
+  ]
+}
