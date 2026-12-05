@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-05T14:22:24Z",
+  "generated_at": "2026-12-05T23:15:41Z",
   "owner": "Zeevmala",
   "source": "GitHub REST API, read by status/sweep.py",
   "rules": {
@@ -26,10 +26,10 @@
       "ok": 6,
       "unknown": 0
     },
-    "open_prs": 3,
+    "open_prs": 4,
     "open_issues": 0,
     "needs_owner": 0,
-    "commits_7d": 37
+    "commits_7d": 31
   },
   "repositories": [
     {
@@ -83,7 +83,7 @@
       "visibility": "public",
       "default_branch": "main",
       "pushed_at": "2026-12-03T21:44:09Z",
-      "days_since_push": 1,
+      "days_since_push": 2,
       "last_commit": {
         "sha": "4e72d45",
         "date": "2026-12-03T21:44:08Z",
@@ -118,7 +118,7 @@
       "url": "https://github.com/Zeevmala/factory",
       "visibility": "public",
       "default_branch": "main",
-      "pushed_at": "2026-12-04T23:56:19Z",
+      "pushed_at": "2026-12-05T14:22:42Z",
       "days_since_push": 0,
       "last_commit": {
         "sha": "1664f7f",
@@ -126,11 +126,11 @@
         "message": "Merge pull request #6 from Zeevmala/claude/festive-allen-dy5h7n",
         "url": "https://github.com/Zeevmala/factory/commit/1664f7f7aaba6e313bd34f869a6486582bb1ecd2"
       },
-      "commits_7d": 21,
+      "commits_7d": 16,
       "commits_30d": 31,
       "commits_30d_capped": false,
       "open_issues": 0,
-      "open_prs": 0,
+      "open_prs": 1,
       "factory_connected": false,
       "factory_labels": {},
       "needs_owner": [],
@@ -156,8 +156,8 @@
         {
           "name": "status",
           "conclusion": "success",
-          "finished_at": "2026-12-04T23:56:23Z",
-          "url": "https://github.com/Zeevmala/factory/actions/runs/47450566704"
+          "finished_at": "2026-12-05T14:22:45Z",
+          "url": "https://github.com/Zeevmala/factory/actions/runs/47530136313"
         }
       ],
       "ci": "passing",
@@ -180,7 +180,7 @@
         "message": "Merge pull request #27 from Zeevmala/claude/inspiring-gauss-ru4wl7",
         "url": "https://github.com/Zeevmala/solelot/commit/f2222dd34db5f6dcea83db8094ddbe07eade3be9"
       },
-      "commits_7d": 2,
+      "commits_7d": 1,
       "commits_30d": 93,
       "commits_30d_capped": false,
       "open_issues": 0,
@@ -208,8 +208,8 @@
       "url": "https://github.com/Zeevmala/surfs-up",
       "visibility": "public",
       "default_branch": "main",
-      "pushed_at": "2026-12-03T20:07:28Z",
-      "days_since_push": 1,
+      "pushed_at": "2026-12-05T18:30:45Z",
+      "days_since_push": 0,
       "last_commit": {
         "sha": "73cfceb",
         "date": "2026-12-03T20:07:13Z",
@@ -228,8 +228,8 @@
         {
           "name": "Factory",
           "conclusion": "success",
-          "finished_at": "2026-12-05T07:38:52Z",
-          "url": "https://github.com/Zeevmala/surfs-up/actions/runs/47495081345"
+          "finished_at": "2026-12-05T17:10:11Z",
+          "url": "https://github.com/Zeevmala/surfs-up/actions/runs/47546222665"
         },
         {
           "name": "Pages",
@@ -250,8 +250,8 @@
       "url": "https://github.com/Zeevmala/world-population-globe",
       "visibility": "public",
       "default_branch": "main",
-      "pushed_at": "2026-12-04T10:57:03Z",
-      "days_since_push": 1,
+      "pushed_at": "2026-12-05T18:46:05Z",
+      "days_since_push": 0,
       "last_commit": {
         "sha": "fc1f0dc",
         "date": "2026-11-25T19:12:12Z",
@@ -293,7 +293,7 @@
       "visibility": "public",
       "default_branch": "claude/context-minimizer-5xt7zc",
       "pushed_at": "2026-11-24T17:14:04Z",
-      "days_since_push": 10,
+      "days_since_push": 11,
       "last_commit": {
         "sha": "2aac76c",
         "date": "2026-11-24T17:14:02Z",
