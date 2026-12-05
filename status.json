@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-04T23:56:02Z",
+  "generated_at": "2026-12-05T14:22:24Z",
   "owner": "Zeevmala",
   "source": "GitHub REST API, read by status/sweep.py",
   "rules": {
@@ -26,7 +26,7 @@
       "ok": 6,
       "unknown": 0
     },
-    "open_prs": 2,
+    "open_prs": 3,
     "open_issues": 0,
     "needs_owner": 0,
     "commits_7d": 37
@@ -38,8 +38,8 @@
       "url": "https://github.com/Zeevmala/meet-me-halfway",
       "visibility": "public",
       "default_branch": "main",
-      "pushed_at": "2026-12-02T23:26:09Z",
-      "days_since_push": 2,
+      "pushed_at": "2026-12-05T06:33:11Z",
+      "days_since_push": 0,
       "last_commit": {
         "sha": "19db6d9",
         "date": "2026-12-02T10:01:00Z",
@@ -50,16 +50,16 @@
       "commits_30d": 8,
       "commits_30d_capped": false,
       "open_issues": 0,
-      "open_prs": 1,
+      "open_prs": 2,
       "factory_connected": false,
       "factory_labels": {},
       "needs_owner": [],
       "workflows": [
         {
-          "name": "npm_and_yarn in /apps/web - Update #1735816362",
+          "name": "npm_and_yarn in /apps/web - Update #1758160520",
           "conclusion": "success",
-          "finished_at": "2026-11-28T06:33:45Z",
-          "url": "https://github.com/Zeevmala/meet-me-halfway/actions/runs/46117029747"
+          "finished_at": "2026-12-05T06:33:17Z",
+          "url": "https://github.com/Zeevmala/meet-me-halfway/actions/runs/47489335673"
         },
         {
           "name": "Web CI",
@@ -118,7 +118,7 @@
       "url": "https://github.com/Zeevmala/factory",
       "visibility": "public",
       "default_branch": "main",
-      "pushed_at": "2026-12-04T14:00:49Z",
+      "pushed_at": "2026-12-04T23:56:19Z",
       "days_since_push": 0,
       "last_commit": {
         "sha": "1664f7f",
@@ -156,8 +156,8 @@
         {
           "name": "status",
           "conclusion": "success",
-          "finished_at": "2026-12-04T14:00:53Z",
-          "url": "https://github.com/Zeevmala/factory/actions/runs/47349347150"
+          "finished_at": "2026-12-04T23:56:23Z",
+          "url": "https://github.com/Zeevmala/factory/actions/runs/47450566704"
         }
       ],
       "ci": "passing",
@@ -228,8 +228,8 @@
         {
           "name": "Factory",
           "conclusion": "success",
-          "finished_at": "2026-12-04T23:13:56Z",
-          "url": "https://github.com/Zeevmala/surfs-up/actions/runs/47445007099"
+          "finished_at": "2026-12-05T07:38:52Z",
+          "url": "https://github.com/Zeevmala/surfs-up/actions/runs/47495081345"
         },
         {
           "name": "Pages",
@@ -251,7 +251,7 @@
       "visibility": "public",
       "default_branch": "main",
       "pushed_at": "2026-12-04T10:57:03Z",
-      "days_since_push": 0,
+      "days_since_push": 1,
       "last_commit": {
         "sha": "fc1f0dc",
         "date": "2026-11-25T19:12:12Z",

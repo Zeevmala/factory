@@ -1,10 +1,10 @@
 # Project status
 
-Generated 2026-12-04T23:56:02Z by `status/sweep.py`. 7 repositories, 2 open pull requests, 0 waiting for you.
+Generated 2026-12-05T14:22:24Z by `status/sweep.py`. 7 repositories, 3 open pull requests, 0 waiting for you.
 
 | Repository | Health | CI | PRs | Issues | Waiting | Commits 7d / 30d | Last push |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [meet-me-halfway](https://github.com/Zeevmala/meet-me-halfway) | failing | failing | 1 | 0 | 0 | 1 / 8 | 2026-12-02 |
+| [meet-me-halfway](https://github.com/Zeevmala/meet-me-halfway) | failing | failing | 2 | 0 | 0 | 1 / 8 | 2026-12-05 |
 | [darkmap](https://github.com/Zeevmala/darkmap) | ok | passing | 0 | 0 | 0 | 9 / 9 | 2026-12-03 |
 | [factory](https://github.com/Zeevmala/factory) | ok | passing | 0 | 0 | 0 | 21 / 31 | 2026-12-04 |
 | [solelot](https://github.com/Zeevmala/solelot) | ok | passing | 0 | 0 | 0 | 2 / 93 | 2026-12-02 |
