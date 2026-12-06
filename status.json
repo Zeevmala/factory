@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-05T23:15:41Z",
+  "generated_at": "2026-12-06T14:25:25Z",
   "owner": "Zeevmala",
   "source": "GitHub REST API, read by status/sweep.py",
   "rules": {
@@ -39,7 +39,7 @@
       "visibility": "public",
       "default_branch": "main",
       "pushed_at": "2026-12-05T06:33:11Z",
-      "days_since_push": 0,
+      "days_since_push": 1,
       "last_commit": {
         "sha": "19db6d9",
         "date": "2026-12-02T10:01:00Z",
@@ -47,7 +47,7 @@
         "url": "https://github.com/Zeevmala/meet-me-halfway/commit/19db6d9a3e3d30bff8cadc98536c4d78cc62fc4a"
       },
       "commits_7d": 1,
-      "commits_30d": 8,
+      "commits_30d": 7,
       "commits_30d_capped": false,
       "open_issues": 0,
       "open_prs": 2,
@@ -118,7 +118,7 @@
       "url": "https://github.com/Zeevmala/factory",
       "visibility": "public",
       "default_branch": "main",
-      "pushed_at": "2026-12-05T14:22:42Z",
+      "pushed_at": "2026-12-05T23:15:57Z",
       "days_since_push": 0,
       "last_commit": {
         "sha": "1664f7f",
@@ -156,8 +156,8 @@
         {
           "name": "status",
           "conclusion": "success",
-          "finished_at": "2026-12-05T14:22:45Z",
-          "url": "https://github.com/Zeevmala/factory/actions/runs/47530136313"
+          "finished_at": "2026-12-05T23:16:00Z",
+          "url": "https://github.com/Zeevmala/factory/actions/runs/47581436715"
         }
       ],
       "ci": "passing",
@@ -173,7 +173,7 @@
       "visibility": "public",
       "default_branch": "master",
       "pushed_at": "2026-12-02T23:47:35Z",
-      "days_since_push": 2,
+      "days_since_push": 3,
       "last_commit": {
         "sha": "f2222dd",
         "date": "2026-12-02T21:27:41Z",
@@ -228,8 +228,8 @@
         {
           "name": "Factory",
           "conclusion": "success",
-          "finished_at": "2026-12-05T17:10:11Z",
-          "url": "https://github.com/Zeevmala/surfs-up/actions/runs/47546222665"
+          "finished_at": "2026-12-06T13:40:11Z",
+          "url": "https://github.com/Zeevmala/surfs-up/actions/runs/47656278729"
         },
         {
           "name": "Pages",
@@ -270,14 +270,14 @@
         {
           "name": "CI",
           "conclusion": "success",
-          "finished_at": "2026-11-25T19:17:26Z",
-          "url": "https://github.com/Zeevmala/world-population-globe/actions/runs/45682845393"
+          "finished_at": "2026-12-06T13:06:50Z",
+          "url": "https://github.com/Zeevmala/world-population-globe/actions/runs/27577266093"
         },
         {
           "name": "Deploy to GitHub Pages",
           "conclusion": "success",
-          "finished_at": "2026-11-25T19:18:19Z",
-          "url": "https://github.com/Zeevmala/world-population-globe/actions/runs/45682845396"
+          "finished_at": "2026-12-06T13:06:53Z",
+          "url": "https://github.com/Zeevmala/world-population-globe/actions/runs/27577266228"
         }
       ],
       "ci": "passing",
