@@ -26,12 +26,6 @@
 .PARAMETER OpenPr
     Commit the factory files on branch factory/install, push it and open a pull request.
 
-.PARAMETER ClaudeShip
-    Also add the Claude Ship files: REVIEW.md (instructions for Claude Code
-    Review) and .claude/approvals.yml (the Claude Approvals policy, in observe
-    mode). Claude Ship is a managed service on Claude Team and Enterprise plans;
-    the files do nothing until it is switched on for the repository.
-
 .PARAMETER SkipGitHub
     Only copy files. Labels, the Actions setting and the secret are left alone.
 
@@ -52,7 +46,6 @@ param(
 
     [switch]$Global,
     [switch]$OpenPr,
-    [switch]$ClaudeShip,
     [switch]$SkipGitHub,
     [switch]$Force
 )
@@ -266,9 +259,6 @@ if ($PSCmdlet.ShouldProcess($repo, 'copy factory files')) {
     $skipped += Copy-TemplateTree -Source (Join-Path $kit 'caller') -Destination $repo `
         -Exclude @('CLAUDE.factory.md') -Overwrite:$Force
     $skipped += Copy-TemplateTree -Source (Join-Path $kit "profiles/$Profile") -Destination $repo -Overwrite:$Force
-    if ($ClaudeShip) {
-        $skipped += Copy-TemplateTree -Source (Join-Path $kit 'ship') -Destination $repo -Overwrite:$Force
-    }
     if ($appDir -ne '.') {
         foreach ($gateFile in 'check.sh', 'setup.sh') {
             $path = Join-Path $repo ".factory/$gateFile"
@@ -331,14 +321,10 @@ if ($useGitHub) {
 
             if ($OpenPr) {
                 $paths = @('.github/workflows/factory.yml', '.factory', 'docs/designs', 'docs/brain', 'CLAUDE.md', '.gitattributes', '.gitignore')
-                if ($ClaudeShip) { $paths += @('REVIEW.md', '.claude/approvals.yml') }
                 Invoke-Native git (@('add', '--') + $paths) | Out-Null
                 Invoke-Native git @('commit', '-q', '-m', 'Connect this repo to the factory') | Out-Null
                 Invoke-Native git @('push', '-q', '-u', 'origin', $branch, '--force-with-lease') | Out-Null
                 $body = "Adds the thin factory caller, this repo's gate files, the design scaffolding and the project brain (``docs/brain/``).`n`nBefore merging: make ``.factory/check.sh`` run this project's real checks and pass locally."
-                if ($ClaudeShip) {
-                    $body += "`n`nAlso adds ``REVIEW.md`` and ``.claude/approvals.yml`` for Claude Ship. The policy is in observe mode: it reports and blocks nothing."
-                }
                 $url = Invoke-Native gh @('pr', 'create', '--head', $branch, '--title', 'Connect this repo to the factory', '--body', $body)
                 Write-Host "  + pull request: $($url | Select-Object -Last 1)"
             }
@@ -357,11 +343,6 @@ if ($useGitHub) { Write-Host '  - Run ./Deploy-Factory.ps1 so the weekly curate 
 if (-not $hasSecret) {
     Write-Host '  - Add a credential: run `claude setup-token`, then `gh secret set CLAUDE_CODE_OAUTH_TOKEN` in this repo'
     Write-Host '    (or set $env:CLAUDE_CODE_OAUTH_TOKEN and re-run this script).'
-}
-if ($ClaudeShip) {
-    Write-Host '  - Claude Ship (Team or Enterprise plan): install the Claude GitHub App on this repository, then in'
-    Write-Host '    Organization settings > Claude Ship switch on Code Review, and PR Steward in Manual mode if you want it.'
-    Write-Host '    The approvals policy starts in observe mode. See "Claude Ship" in the factory README before enforcing it.'
 }
 if ($OpenPr) { Write-Host '  - Review and merge the pull request. Scheduled runs start only from the default branch.' }
 else { Write-Host '  - Review the changes, commit, and push to the default branch. Scheduled runs start only from there.' }

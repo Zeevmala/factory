@@ -46,15 +46,10 @@ env:
   INFO_LABEL: needs-info
   MAX_ATTEMPTS: ${{ vars.FACTORY_MAX_ATTEMPTS || '3' }}
   MAX_FILE_MB: ${{ vars.FACTORY_MAX_FILE_MB || '5' }}
-  # Paths a run may never change: CI, the gate, and the files Claude Ship reads to decide
-  # how a pull request is reviewed and approved. Git pathspecs, one per line.
+  # Paths a run may never change: CI and the gate. Git pathspecs, one per line.
   PROTECTED_PATHS: |
     .github
     .factory
-    :(glob)**/.claude/approvals.yml
-    :(glob)**/.claude/approvals.yaml
-    :(glob)**/.claude/classifiers/**
-    :(glob)**/REVIEW.md
   # Third-party pins. Skills are copied into the runner for the run, never committed.
   TDD_REPO: https://github.com/mattpocock/skills.git
   TDD_SHA: 4ae2317ddb22b046e26455e4f9c9b3aaaf62212d
@@ -356,14 +351,6 @@ jobs:
                 "deny": [
                   "Edit(./.github/**)",
                   "Edit(./.factory/**)",
-                  "Edit(./REVIEW.md)",
-                  "Edit(**/REVIEW.md)",
-                  "Edit(./.claude/approvals.yml)",
-                  "Edit(./.claude/approvals.yaml)",
-                  "Edit(**/.claude/approvals.yml)",
-                  "Edit(**/.claude/approvals.yaml)",
-                  "Edit(./.claude/classifiers/**)",
-                  "Edit(**/.claude/classifiers/**)",
                   "Read(.env)",
                   "Read(.env.local)",
                   "Read(.env.production)",
@@ -404,7 +391,7 @@ jobs:
           fi
           untracked=$(git ls-files --others --exclude-standard | wc -l | tr -d ' ')
 
-          # The run may not change the factory config, CI, or the review and approval policy. Undo it if it did.
+          # The run may not change the factory config or CI. Undo it if it did.
           protected=false
           mapfile -t protected_paths < <(printf '%s\n' "$PROTECTED_PATHS" | sed '/^[[:space:]]*$/d')
           # NUL-separated: git quotes names with spaces or non-ASCII characters otherwise, and the restore would miss them.
@@ -512,7 +499,7 @@ jobs:
             cost_text=""
             if [ -n "$cost_cents" ]; then cost_text=" Cost: \$$(printf '%d.%02d' $((cost_cents / 100)) $((cost_cents % 100))) API-equivalent, ${turns:-?} turns."; fi
             echo "**Factory run $ATTEMPT/$MAX_ATTEMPTS** ([log]($RUN_URL)): gate \`${gate:-no result}\`.$cost_text"
-            if [ "$protected" = "true" ]; then echo; echo "The run edited protected paths (\`.github/\`, \`.factory/\`, \`REVIEW.md\` or the approvals policy); those edits were reverted."; fi
+            if [ "$protected" = "true" ]; then echo; echo "The run edited \`.github/\` or \`.factory/\`; those edits were reverted."; fi
             if [ -n "$untracked" ] && [ "$untracked" != "0" ]; then echo; echo "$untracked untracked file(s) were left uncommitted and dropped."; fi
           } > "$note"
 
@@ -532,7 +519,7 @@ jobs:
 
             mapfile -t protected_paths < <(printf '%s\n' "$PROTECTED_PATHS" | sed '/^[[:space:]]*$/d')
             if [ -n "$(git diff --name-only "origin/$DEFAULT_BRANCH...$tip" -- "${protected_paths[@]}")" ]; then
-              hold="changes to protected paths (.github/, .factory/, REVIEW.md or the approvals policy)"
+              hold="changes under .github/ or .factory/"
             fi
             big=$(git diff --name-only --diff-filter=AM "origin/$DEFAULT_BRANCH...$tip" | while IFS= read -r f; do
               size=$(git cat-file -s "$tip:$f" 2>/dev/null || echo 0)

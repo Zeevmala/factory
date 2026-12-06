@@ -5,8 +5,8 @@ name: review
 # else; its token cannot push, and it cannot approve or merge.
 #
 # The verdict is also set as the commit status `factory/review` on the reviewed commit,
-# so a branch rule can require it. Claude Approvals (Claude Ship) cannot read labels or
-# CI results; the two meet in the branch rule, each as its own required check.
+# so a branch rule can require it: a label can be changed by hand, a status on a commit
+# belongs to that commit.
 
 on:
   workflow_call:
