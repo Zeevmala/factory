@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-06T23:22:38Z",
+  "generated_at": "2026-12-07T16:59:40Z",
   "owner": "Zeevmala",
   "source": "GitHub REST API, read by status/sweep.py",
   "rules": {
@@ -39,7 +39,7 @@
       "visibility": "public",
       "default_branch": "main",
       "pushed_at": "2026-12-05T06:33:11Z",
-      "days_since_push": 1,
+      "days_since_push": 2,
       "last_commit": {
         "sha": "19db6d9",
         "date": "2026-12-02T10:01:00Z",
@@ -118,7 +118,7 @@
       "url": "https://github.com/Zeevmala/factory",
       "visibility": "public",
       "default_branch": "main",
-      "pushed_at": "2026-12-06T19:16:47Z",
+      "pushed_at": "2026-12-06T23:22:56Z",
       "days_since_push": 0,
       "last_commit": {
         "sha": "0c06c88",
@@ -156,8 +156,8 @@
         {
           "name": "status",
           "conclusion": "success",
-          "finished_at": "2026-12-06T14:25:48Z",
-          "url": "https://github.com/Zeevmala/factory/actions/runs/47660733942"
+          "finished_at": "2026-12-06T23:22:59Z",
+          "url": "https://github.com/Zeevmala/factory/actions/runs/47715825296"
         }
       ],
       "ci": "passing",
@@ -173,7 +173,7 @@
       "visibility": "public",
       "default_branch": "master",
       "pushed_at": "2026-12-02T23:47:35Z",
-      "days_since_push": 3,
+      "days_since_push": 4,
       "last_commit": {
         "sha": "f2222dd",
         "date": "2026-12-02T21:27:41Z",
@@ -228,8 +228,8 @@
         {
           "name": "Factory",
           "conclusion": "success",
-          "finished_at": "2026-12-06T22:45:59Z",
-          "url": "https://github.com/Zeevmala/surfs-up/actions/runs/47712058135"
+          "finished_at": "2026-12-07T07:59:41Z",
+          "url": "https://github.com/Zeevmala/surfs-up/actions/runs/47776338573"
         },
         {
           "name": "Pages",
