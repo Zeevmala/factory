@@ -1,0 +1,49 @@
+{
+  "audited_at": "2026-12-08T22:00:00Z",
+  "audited_sha": "fc1f0dc",
+  "overall": "B",
+  "departments": {
+    "cartography_ux": {
+      "grade": "B",
+      "evidence": "log1p density on one domain with a truthful legend, keyboard and mobile handled; no Cartowolf tokens; no OSM credit for Nominatim."
+    },
+    "web_app": {
+      "grade": "A",
+      "evidence": "typecheck, lint, 382 tests and build pass; render gate on every pull request."
+    },
+    "platform_delivery": {
+      "grade": "B",
+      "evidence": "CI and Pages deploy with a live check; no CSP, Dependabot or LICENSE file; npm audit shows 30 advisories."
+    },
+    "data_pipeline": {
+      "grade": "B",
+      "evidence": "Reproducible DuckDB scripts and a data gate that reads every tile; 686 MB of tiles committed to git; refresh is manual."
+    },
+    "spatial_quality": {
+      "grade": "B",
+      "evidence": "Global total conserved across H3 r4 to r8; 18 antimeridian cells in overview.parquet store a wrong longitude; density divides by nominal cell area."
+    },
+    "factory_adoption": {
+      "grade": "D",
+      "evidence": "No caller, .factory or project brain; a separate PROMPT.md and specs/TODO.md loop is in place."
+    },
+    "project_mgmt": {
+      "grade": "B",
+      "evidence": "Active, but only on PR #4 (39 commits ahead); main unchanged since 2026-11-25."
+    }
+  },
+  "release": {
+    "verdict": "ready-with-fixes",
+    "blockers": [
+      "PR #4 holds the antimeridian and true-area fixes",
+      "LICENSE file, OSM credit and data-modified note missing"
+    ]
+  },
+  "next": [
+    "Review and merge PR #4",
+    "Move the r7 and r8 tiles out of git",
+    "Adopt the factory caller and retire the separate loop",
+    "LICENSE, OSM credit, CSP, npm audit fix",
+    "Scheduled freshness check"
+  ]
+}

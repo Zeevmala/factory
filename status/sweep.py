@@ -40,7 +40,9 @@ COMMIT_PAGE_CAP = 100
 OLD_PR_AFTER_DAYS = 14
 QUIET_AFTER_DAYS = 14
 GRADE_FLOORS: tuple[tuple[int, str], ...] = ((90, "A"), (75, "B"), (60, "C"), (40, "D"), (0, "F"))
-AUDIT_GRADES: frozenset[str] = frozenset({"A", "B", "C", "D", "F", "n/a"})
+AUDIT_GRADES: frozenset[str] = frozenset(
+    {letter + mark for letter in "ABCD" for mark in ("", "+", "-")} | {"F", "n/a"}
+)
 
 FACTORY_CALLER_PATH = ".github/workflows/factory.yml"
 FACTORY_LABELS: tuple[str, ...] = (

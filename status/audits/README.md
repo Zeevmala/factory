@@ -21,6 +21,6 @@ One file per public repository, written by the daily orchestrator check (`prompt
 }
 ```
 
-Grades are `A` to `F` or `n/a`. `release` and `next` are optional. A file that does not have this shape is skipped by the sweep with a warning.
+Grades are `A` to `F`, with `+` or `-` on `A` to `D`, or `n/a`. `release` and `next` are optional. A file that does not have this shape is skipped by the sweep with a warning.
 
 Private repositories have no file here: this repository is public.

@@ -1,0 +1,51 @@
+{
+  "audited_at": "2026-12-08T22:00:00Z",
+  "audited_sha": "4e72d45",
+  "overall": "C",
+  "departments": {
+    "cartography_ux": {
+      "grade": "B-",
+      "evidence": "Token-only night basemap and a legend with units; web/src/design is copied from an unmerged factory branch; style.css has no @media rule."
+    },
+    "web_app": {
+      "grade": "B",
+      "evidence": "ruff, strict mypy, 37 pytest and 20 vitest tests and the build pass; no ESLint, no render test."
+    },
+    "platform_delivery": {
+      "grade": "D",
+      "evidence": "Only ci.yml; no deploy workflow, CSP, favicon or LICENSE; one 1.2 MB chunk."
+    },
+    "data_pipeline": {
+      "grade": "D",
+      "evidence": "A typed model library and a synthetic fixture; no VNP46A4 reader, CLI, calibration or validation code."
+    },
+    "spatial_quality": {
+      "grade": "B+",
+      "evidence": "Great-circle distances, true pixel areas, antimeridian and polar rows tested; no property tests."
+    },
+    "factory_adoption": {
+      "grade": "D",
+      "evidence": "check.sh, designs and brain present; caller, setup.sh, allowed-tools.txt and review-checklist.md missing."
+    },
+    "project_mgmt": {
+      "grade": "C",
+      "evidence": "Milestones M0 to M5 written; M0 done; blocked on an Earthdata token and the Cartowolf branch merge."
+    }
+  },
+  "release": {
+    "verdict": "not-ready",
+    "blockers": [
+      "No real sky archive; the repo forbids deploying synthetic data",
+      "Model uncalibrated and unvalidated",
+      "No deploy workflow",
+      "No mobile layout"
+    ]
+  },
+  "next": [
+    "VNP46A4 reader, mosaic and masking for one region",
+    "Calibration and validation report against SQM data",
+    "Connect the factory caller; merge the night flavor into the factory",
+    "Pages deploy that refuses a synthetic archive",
+    "Mobile layout, ESLint, one render test"
+  ]
+}

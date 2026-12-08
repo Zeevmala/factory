@@ -1,0 +1,48 @@
+{
+  "audited_at": "2026-12-08T22:00:00Z",
+  "audited_sha": "19db6d9",
+  "overall": "B",
+  "departments": {
+    "cartography_ux": {
+      "grade": "B-",
+      "evidence": "en/he key parity 83/83 and jsx-a11y lint; no Cartowolf tokens, 60 hand-written colours by check-colors.mjs; legal pages English only."
+    },
+    "web_app": {
+      "grade": "A-",
+      "evidence": "eslint, prettier, tsc, 682 unit tests and the build pass; e2e and rules tests not run."
+    },
+    "platform_delivery": {
+      "grade": "B",
+      "evidence": "web.yml covers lint to deploy with CSP and HSTS in firebase.json; main red since 2026-12-02 on npm audit (websocket-driver 0.8.0), so no deploy can run."
+    },
+    "data_pipeline": {
+      "grade": "n/a",
+      "evidence": "No datasets; runtime GPS and live API calls."
+    },
+    "spatial_quality": {
+      "grade": "A-",
+      "evidence": "3D-vector centroid, haversine, antimeridian and pole tests; sphericalMidpoint returns lng 185 across the antimeridian (unused in production)."
+    },
+    "factory_adoption": {
+      "grade": "D",
+      "evidence": "Nothing on main; the caller and .factory sit in draft PR #115, open since 2026-11-12 and missing statuses: write."
+    },
+    "project_mgmt": {
+      "grade": "B",
+      "evidence": "Five merges 11-25 to 12-02 and a store design draft; no open issues; a green fix branch with no pull request."
+    }
+  },
+  "release": {
+    "verdict": "ready-with-fixes",
+    "blockers": [
+      "main CI red: npm audit fails on websocket-driver, every later job is skipped"
+    ]
+  },
+  "next": [
+    "Bump websocket-driver to 0.8.3 in apps/web/package-lock.json",
+    "Open a pull request for the green fix branch",
+    "Refresh and merge PR #115",
+    "Cartowolf tokens and the --live-gray contrast",
+    "Stored destination and wake lock (store-beta slices)"
+  ]
+}
