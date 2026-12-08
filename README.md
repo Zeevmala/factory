@@ -144,13 +144,7 @@ Then in Claude Code, once per project: `/mattpocock-skills:setup-matt-pocock-ski
 
 ### Your repositories
 
-| Repo | State | What to do |
-| --- | --- | --- |
-| meet-me-halfway | public, app in `apps/web` (detected) | Connect first. Make `check.sh` mirror the commands in its existing `web.yml`. |
-| world-population-globe | public, Node, no `test` script | The default gate fails on `npm run test`. Point `check.sh` at `typecheck`, `lint`, `build`, `verify`, or add tests first. |
-| solelot | public, static `index.html`, no manifest | Nothing to gate yet. Skip until it has a test command. |
-| litmap, SLG | private, not inspected | Private repos spend your plan's Actions minutes. SLG has been idle since 2024. |
-| chat-with-national-map, israel-coastline-change | not on GitHub under those names | Run step 3 the day each repo is created. |
+Which pieces each repository has, and which it lacks, is no longer kept by hand here: the scorecard in [`STATUS.md`](../../blob/status/STATUS.md) lists them every day, and `status/audits/` holds what the last audit found. Private repositories spend your plan's Actions minutes and are not read by the curate run or the sweep.
 
 ## Daily use
 
