@@ -11,13 +11,13 @@ Every run reads a shared brain (`brain/`: facts, voice, principles, decisions, p
                      curate.yml                         weekly loop; runs in this repo only
                      lab.yml, design.yml                the design lab's weekly cycle; the design system's checks
 prompts/             build.md, review.md, drift.md,     what each run is told
-                     curate.md, lab-scout.md,
-                     lab-experiment.md
+                     curate.md, orchestrate.md,
+                     lab-scout.md, lab-experiment.md
 scripts/             brain-views.mjs                    compiles the lessons index and decisions in force per run
 brain/               facts, voice, principles,          shared context every run reads
                      decisions, playbooks, digests
 profiles/            node/, python/                     starting gate files per stack
-status/              sweep.py                           twice-daily status of every public repo
+status/              sweep.py, audits/                  daily status and grades of every public repo
 caller/              files copied into each project
 design/              Cartowolf design system and its lab        see design/README.md, design/lab/README.md
 Deploy-Factory.ps1   publish or update this repository
@@ -83,12 +83,28 @@ It is off until you set the repository variable `LAB_ENABLED` to `true`. Then it
 
 ## Status of every project
 
-`status.yml` runs twice a day, at 05:17 and 17:17 UTC (and by hand from the Actions tab). It reads each public repository you own through the GitHub API and pushes two files to the `status` branch of this repository: `status.json` for dashboards and [`STATUS.md`](../../blob/status/STATUS.md) to read on GitHub. Per repository: latest commit, commits in 7 and 30 days, open issues and pull requests, factory labels, open milestones, and the latest finished run of each workflow on the default branch.
+Two things look at every project once a day, and they are kept apart on purpose: one counts, one judges.
+
+```
+03:17 UTC  sweep (GitHub Actions, no agent)      counts ──▶ status branch: status.json, STATUS.md
+04:23 UTC  orchestrator (a scheduled Claude run) judges ──▶ status/audits/*.json (pull request),
+           reads the sweep, visits what moved             proposals as issues, the private dashboard
+you        label a proposal ready-for-agent ──▶ the factory builds it
+```
+
+**The sweep.** `status.yml` runs `status/sweep.py` once a day (and by hand from the Actions tab). It reads each public repository you own through the GitHub API and pushes `status.json` and [`STATUS.md`](../../blob/status/STATUS.md) to the `status` branch. Per repository: latest commit, commits in 7 and 30 days, open issues and pull requests, the age of the oldest open pull request, factory labels, open milestones, the latest finished run of each workflow on the default branch, and a scorecard.
 
 - **Health.** `failing`: a workflow's latest run on the default branch failed. `attention`: something carries `ready-for-human`, `review-block`, `needs-info` or `design-drift`. `stale`: no push for more than 45 days. `unknown`: the sweep could not read enough to say `ok`.
+- **Scorecard.** Arithmetic on the file list and the numbers above, A to F per department: `factory` (caller, gate, brain, designs), `delivery` (CI, deploy target, live URL, dependency updates), `quality` (tests, lockfile, lint or types, licence), `design` (Cartowolf tokens, manifest, icons, fonts; only where there is a page) and `momentum` (recent pushes, no pull request older than 14 days, nothing waiting for you). It names each missing piece. It says a piece exists, not that it is good.
 - **Public only.** The `status` branch is public, so private repositories are left out on purpose.
 - **No agent, no project code.** The job calls the API and nothing else. Only the publish job holds a write token, and it writes one branch.
-- **Not here: sessions and tokens.** Claude Code session logs and context usage live on your machine, not on GitHub. Use the status line and a local session viewer for those.
+
+**The orchestrator.** A scheduled Claude Code run follows [`prompts/orchestrate.md`](prompts/orchestrate.md). It reads the sweep, visits only the repositories whose default branch moved since their last audit (or that are red), reads what each project says about itself (`PROJECT_STATE.md`, `docs/teams.md`, tickets, decisions), runs the gate, and grades seven departments: cartography and UX, web app, platform and delivery, data pipeline, spatial quality, factory adoption, project management.
+
+- **It asks, you approve.** Anything below a B becomes a ticket in the project's own repository, labelled `proposal`. Applying `ready-for-agent` is your permission; nothing is built without it. At most three proposals per repository per day.
+- **Audits are files.** `status/audits/<repo>.json` holds the grades, the evidence and the commit that was read. The sweep copies them into `status.json` and marks one stale when the branch has moved on. Grades change by pull request, so the history of a project's grades is the git log.
+- **Private projects** are visited too, but their grades go only to their own issues and to the private dashboard.
+- **Not here: sessions and tokens.** Claude Code session logs and context usage live on your machine, not on GitHub.
 
 ## Rollout
 

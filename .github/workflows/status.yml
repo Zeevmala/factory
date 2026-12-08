@@ -1,6 +1,6 @@
 name: status
 
-# Runs in the factory repository itself, twice a day. Reads every public repository
+# Runs in the factory repository itself, once a day. Reads every public repository
 # the owner has and publishes status.json and STATUS.md to the `status` branch. No agent
 # runs and no project code is checked out or executed: the jobs only call the GitHub API.
 #
@@ -10,8 +10,9 @@ name: status
 
 on:
   schedule:
-    # Twice a day is as fresh as one person reads it; run it by hand for anything sooner.
-    - cron: "17 5,17 * * *"
+    # Once a day, an hour before the orchestrator's daily check reads the result
+    # (prompts/orchestrate.md); run it by hand for anything sooner.
+    - cron: "17 3 * * *"
   workflow_dispatch:
   pull_request:
     paths: ["status/**", ".github/workflows/status.yml"]
@@ -42,7 +43,7 @@ jobs:
           OWNER: ${{ github.repository_owner }}
         run: |
           set -euo pipefail
-          python3 status/sweep.py --owner "$OWNER" --out "$RUNNER_TEMP/status"
+          python3 status/sweep.py --owner "$OWNER" --out "$RUNNER_TEMP/status" --audits status/audits
           cat "$RUNNER_TEMP/status/STATUS.md" >> "$GITHUB_STEP_SUMMARY"
 
   publish:
@@ -63,7 +64,7 @@ jobs:
           OWNER: ${{ github.repository_owner }}
         run: |
           set -euo pipefail
-          python3 status/sweep.py --owner "$OWNER" --out "$RUNNER_TEMP/status"
+          python3 status/sweep.py --owner "$OWNER" --out "$RUNNER_TEMP/status" --audits status/audits
           cat "$RUNNER_TEMP/status/STATUS.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publish to the status branch

@@ -1,8 +1,8 @@
 """Sweep every repository an owner has on GitHub and write one status file.
 
 Reads only: repository metadata, the latest commit, open issues and pull requests,
-open milestones and the latest finished workflow run per workflow on the default
-branch. Writes ``status.json`` (for dashboards) and ``STATUS.md`` (readable on
+open milestones the latest finished workflow run per workflow on the default branch,
+and the file list of the default branch (names only, for the scorecard). Writes ``status.json`` (for dashboards) and ``STATUS.md`` (readable on
 GitHub itself) into an output folder. Runs no project code.
 
 All GitHub access goes through the ``gh`` CLI, so the token comes from ``GH_TOKEN``
@@ -12,12 +12,21 @@ Usage::
 
     python status/sweep.py --owner Zeevmala --out out/
     python status/sweep.py --owner Zeevmala --out out/ --repo factory --repo solelot
+    python status/sweep.py --owner Zeevmala --out out/ --audits status/audits
+
+Two kinds of grade, kept apart on purpose. The **scorecard** is arithmetic: which
+pieces a repository has and whether its numbers move, computed here every run. An
+**audit** is a judgement an orchestrator run made after reading the code, stored as
+``status/audits/<repo>.json`` with the commit it read; the sweep copies it in and
+marks it stale once the default branch has moved on.
 """
 
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import json
+import os
 import subprocess
 import sys
 from dataclasses import asdict, dataclass, field
@@ -25,12 +34,17 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 STALE_AFTER_DAYS = 45
 COMMIT_PAGE_CAP = 100
+OLD_PR_AFTER_DAYS = 14
+QUIET_AFTER_DAYS = 14
+GRADE_FLOORS: tuple[tuple[int, str], ...] = ((90, "A"), (75, "B"), (60, "C"), (40, "D"), (0, "F"))
+AUDIT_GRADES: frozenset[str] = frozenset({"A", "B", "C", "D", "F", "n/a"})
 
 FACTORY_CALLER_PATH = ".github/workflows/factory.yml"
 FACTORY_LABELS: tuple[str, ...] = (
+    "proposal",
     "ready-for-agent",
     "ready-for-human",
     "needs-info",
@@ -97,6 +111,10 @@ class RepoStatus:
     health: str = "unknown"
     reasons: list[str] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
+    homepage: str | None = None
+    oldest_pr_days: int | None = None
+    scorecard: dict[str, Any] | None = None
+    audit: dict[str, Any] | None = None
 
 
 def gh_api(endpoint: str, *, paginate: bool = False) -> Any:
@@ -211,7 +229,139 @@ def derive_health(status: RepoStatus) -> tuple[str, list[str]]:
     return level, reasons
 
 
-def sweep_repository(repo: dict[str, Any], now: datetime) -> RepoStatus:
+def grade_for(score: int) -> str:
+    """Letter for a 0-100 score."""
+    return next(letter for floor, letter in GRADE_FLOORS if score >= floor)
+
+
+def _has(paths: frozenset[str], *suffixes: str) -> bool:
+    """True if any path is, or ends with ``/`` plus, one of the given names."""
+    return any(p == s or p.endswith("/" + s) for p in paths for s in suffixes)
+
+
+def _is_test(path: str) -> bool:
+    name = path.rsplit("/", 1)[-1]
+    if not name.endswith((".js", ".mjs", ".ts", ".tsx", ".jsx", ".py")):
+        return False
+    stem = name.rsplit(".", 1)[0]
+    return (
+        ".test" in name
+        or ".spec" in name
+        or stem.startswith(("test_", "test-"))
+        or stem.endswith("_test")
+    )
+
+
+def build_scorecard(status: RepoStatus, paths: frozenset[str], *, uses_factory: bool = True) -> dict[str, Any]:
+    """Grade what can be counted: one department per kind of evidence, each a list of yes/no checks.
+
+    A check that does not apply to the repository (a design check where there is no
+    page) is left out, not failed. The score of a department is the share of its
+    checks that pass; the overall score is the mean of the departments. This says a
+    ``uses_factory`` is False for the factory repository itself, which has no caller to
+    install. This says a piece exists and a number moves. It does not say the piece is good: that is the audit.
+    """
+    workflows = {p for p in paths if p.startswith(".github/workflows/") and p.endswith((".yml", ".yaml"))}
+    own_workflows = workflows - {FACTORY_CALLER_PATH}
+    has_page = any(p.endswith("index.html") and "/test" not in p and "node_modules" not in p for p in paths)
+    has_manifest = _has(paths, "package.json", "pyproject.toml")
+    deploy = any(
+        word in w.rsplit("/", 1)[-1].lower() for w in own_workflows for word in ("pages", "deploy", "release")
+    ) or _has(paths, "vercel.json", "firebase.json", "netlify.toml", ".nojekyll")
+
+    departments: dict[str, list[tuple[str, bool]]] = {
+        "factory": [
+            ("caller workflow", FACTORY_CALLER_PATH in paths),
+            ("gate .factory/check.sh", ".factory/check.sh" in paths),
+            ("setup and tool list", {".factory/setup.sh", ".factory/allowed-tools.txt"} <= paths),
+            ("review checklist", ".factory/review-checklist.md" in paths),
+            ("project brain", "docs/brain/DECISIONS.md" in paths),
+            ("design documents", any(p.startswith("docs/designs/") for p in paths)),
+            ("CLAUDE.md", "CLAUDE.md" in paths),
+        ],
+        "delivery": [
+            ("own CI workflow", bool(own_workflows)),
+            ("CI passing on the default branch", status.ci == "passing"),
+            ("deploy target configured", deploy),
+            ("live URL on the repository", bool(status.homepage)),
+            ("dependency updates automated", _has(paths, "dependabot.yml", "renovate.json")),
+        ],
+        "quality": [
+            ("tests", any(_is_test(p) for p in paths)),
+            ("README", "README.md" in paths),
+            ("licence", _has(paths, "LICENSE", "LICENSE.md", "LICENSE.txt")),
+        ],
+        "momentum": [
+            (f"pushed within {QUIET_AFTER_DAYS} days", status.days_since_push is not None and status.days_since_push <= QUIET_AFTER_DAYS),
+            ("4 or more commits in 30 days", (status.commits_30d or 0) >= 4),
+            (f"no pull request open over {OLD_PR_AFTER_DAYS} days", (status.oldest_pr_days or 0) <= OLD_PR_AFTER_DAYS),
+            ("nothing waiting for the owner", not status.needs_owner),
+        ],
+    }
+    if has_manifest:
+        departments["quality"] += [
+            ("lockfile", _has(paths, "package-lock.json", "pnpm-lock.yaml", "yarn.lock", "uv.lock", "poetry.lock")),
+            ("lint or type configuration", any(
+                p.rsplit("/", 1)[-1].startswith(("eslint.config", ".eslintrc", "tsconfig", "ruff.toml", "mypy.ini", "pyproject.toml"))
+                for p in paths
+            )),
+        ]
+    if has_page:
+        departments["design"] = [
+            ("Cartowolf tokens", any("cartowolf" in p.lower() or p.endswith("design/tokens.css") for p in paths)),
+            ("web app manifest", any(p.rsplit("/", 1)[-1] in {"manifest.json", "manifest.webmanifest", "site.webmanifest"} for p in paths)),
+            ("icons", any("/icons/" in "/" + p or "favicon" in p for p in paths)),
+            ("self-hosted fonts", any(p.endswith((".woff2", ".pbf")) for p in paths)),
+        ]
+
+    if not uses_factory:
+        del departments["factory"]
+
+    result: dict[str, Any] = {}
+    for name, checks in departments.items():
+        score = round(100 * sum(ok for _, ok in checks) / len(checks))
+        result[name] = {
+            "score": score,
+            "grade": grade_for(score),
+            "missing": [label for label, ok in checks if not ok],
+        }
+    overall = round(sum(d["score"] for d in result.values()) / len(result))
+    return {"score": overall, "grade": grade_for(overall), "departments": result}
+
+
+def load_audits(folder: Path | None) -> dict[str, dict[str, Any]]:
+    """Read ``<repo>.json`` audit files. A file that is not a well-formed audit is skipped with a warning."""
+    audits: dict[str, dict[str, Any]] = {}
+    if folder is None or not folder.is_dir():
+        return audits
+    for path in sorted(folder.glob("*.json")):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            departments = data["departments"]
+            if data["overall"] not in AUDIT_GRADES or not isinstance(departments, dict):
+                raise ValueError("overall grade or departments malformed")
+            for name, entry in departments.items():
+                if entry["grade"] not in AUDIT_GRADES or not isinstance(entry["evidence"], str):
+                    raise ValueError(f"department {name} malformed")
+            parse_time(str(data["audited_at"]))
+            str(data["audited_sha"])
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            print(f"warning: audit {path.name} skipped: {exc}", file=sys.stderr)
+            continue
+        audits[path.stem.lower()] = data
+    return audits
+
+
+def attach_audit(status: RepoStatus, audit: dict[str, Any] | None) -> None:
+    """Copy the stored audit in and say whether the default branch has moved since it was made."""
+    if audit is None:
+        return
+    head = (status.last_commit or {}).get("sha")
+    sha = str(audit["audited_sha"])
+    status.audit = {**audit, "stale": bool(head) and not sha.startswith(str(head)) and not str(head).startswith(sha)}
+
+
+def sweep_repository(repo: dict[str, Any], now: datetime, hub: str = "") -> RepoStatus:
     """Collect one repository. A failed call is recorded in ``errors``; the rest still runs."""
     full_name = str(repo["full_name"])
     branch = str(repo["default_branch"])
@@ -225,6 +375,7 @@ def sweep_repository(repo: dict[str, Any], now: datetime) -> RepoStatus:
     )
     if status.pushed_at:
         status.days_since_push = (now - parse_time(status.pushed_at)).days
+    status.homepage = str(repo.get("homepage") or "").strip() or None
 
     try:
         since = (now - timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -248,6 +399,8 @@ def sweep_repository(repo: dict[str, Any], now: datetime) -> RepoStatus:
         items = gh_api(f"repos/{full_name}/issues?state=open&per_page=100", paginate=True)
         status.open_prs = sum(1 for i in items if "pull_request" in i)
         status.open_issues = len(items) - status.open_prs
+        pr_ages = [(now - parse_time(i["created_at"])).days for i in items if "pull_request" in i and i.get("created_at")]
+        status.oldest_pr_days = max(pr_ages, default=None)
         counts = {label: 0 for label in FACTORY_LABELS}
         for item in items:
             names = {str(label["name"]) for label in item.get("labels", [])}
@@ -297,6 +450,17 @@ def sweep_repository(repo: dict[str, Any], now: datetime) -> RepoStatus:
     except GitHubError as exc:
         status.errors.append(f"factory caller: {exc}")
 
+    try:
+        tree = gh_api(f"repos/{full_name}/git/trees/{branch}?recursive=1")
+        paths = frozenset(str(e["path"]) for e in tree.get("tree", []) if e.get("type") == "blob")
+        # The profile repository (owner/owner) is a README, not a project: no scorecard.
+        if status.name.lower() != full_name.split("/")[0].lower():
+            status.scorecard = build_scorecard(status, paths, uses_factory=full_name.lower() != hub.lower())
+        if tree.get("truncated"):
+            status.errors.append("tree: file list truncated by GitHub; scorecard may undercount")
+    except GitHubError as exc:
+        status.errors.append(f"tree: {exc}")
+
     status.health, status.reasons = derive_health(status)
     return status
 
@@ -331,6 +495,16 @@ def _cell(value: Any) -> str:
     return "–" if value is None else str(value).replace("|", "\\|")
 
 
+def _scorecard_cell(card: dict[str, Any] | None) -> str | None:
+    return f"{card['grade']} ({card['score']})" if card else None
+
+
+def _audit_cell(audit: dict[str, Any] | None) -> str | None:
+    if not audit:
+        return None
+    return f"{audit['overall']}{'*' if audit.get('stale') else ''} ({str(audit['audited_at'])[:10]})"
+
+
 def render_markdown(report: dict[str, Any]) -> str:
     """Render the report as a Markdown page that reads well on GitHub mobile."""
     totals = report["totals"]
@@ -341,8 +515,8 @@ def render_markdown(report: dict[str, Any]) -> str:
         f"{totals['repositories']} repositories, {totals['open_prs']} open pull requests, "
         f"{totals['needs_owner']} waiting for you.",
         "",
-        "| Repository | Health | CI | PRs | Issues | Waiting | Commits 7d / 30d | Last push |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| Repository | Health | Scorecard | Audit | CI | PRs | Issues | Waiting | Commits 7d / 30d | Last push |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for repo in report["repositories"]:
         commits_30d = repo["commits_30d"]
@@ -354,6 +528,8 @@ def render_markdown(report: dict[str, Any]) -> str:
                 [
                     f"[{_cell(repo['name'])}]({repo['url']})",
                     _cell(repo["health"]),
+                    _cell(_scorecard_cell(repo.get("scorecard"))),
+                    _cell(_audit_cell(repo.get("audit"))),
                     _cell(repo["ci"]),
                     _cell(repo["open_prs"]),
                     _cell(repo["open_issues"]),
@@ -364,6 +540,25 @@ def render_markdown(report: dict[str, Any]) -> str:
             )
             + " |"
         )
+    graded = [r for r in report["repositories"] if r.get("scorecard") or r.get("audit")]
+    if graded:
+        lines += ["", "## Departments"]
+        for repo in graded:
+            lines += ["", f"**{repo['name']}**", ""]
+            card = repo.get("scorecard")
+            if card:
+                for name, dept in card["departments"].items():
+                    missing = f": missing {', '.join(dept['missing'])}" if dept["missing"] else ""
+                    lines.append(f"- scorecard, {name}: {dept['grade']} ({dept['score']}){missing}")
+            audit = repo.get("audit")
+            if audit:
+                when = str(audit["audited_at"])[:10]
+                stale = ", the branch has moved since" if audit.get("stale") else ""
+                lines.append(f"- audit of {when} at `{str(audit['audited_sha'])[:7]}`{stale}:")
+                for name, dept in audit["departments"].items():
+                    lines.append(f"  - {name}: {dept['grade']}. {_cell(dept['evidence'])}")
+                for ticket in audit.get("next", []):
+                    lines.append(f"  - next: {_cell(ticket)}")
     flagged = [r for r in report["repositories"] if r["reasons"]]
     if flagged:
         lines += ["", "## Why"]
@@ -376,6 +571,8 @@ def render_markdown(report: dict[str, Any]) -> str:
         "Health: `failing` = a workflow's latest run on the default branch failed; "
         "`attention` = something carries a label that waits for you; "
         f"`stale` = no push for more than {report['rules']['stale_after_days']} days. "
+        "Scorecard: counted by the sweep (pieces present, numbers moving), A to F. "
+        "Audit: judged by an orchestrator run that read the code; `*` means the branch has moved since. "
         "Public repositories only; private ones are left out on purpose.",
         "",
     ]
@@ -394,6 +591,13 @@ def main(argv: list[str] | None = None) -> int:
         metavar="NAME",
         help="sweep only this repository of the owner (repeatable); default is every public one",
     )
+    parser.add_argument(
+        "--hub",
+        default=os.environ.get("GITHUB_REPOSITORY", ""),
+        metavar="OWNER/NAME",
+        help="the factory repository itself, which is not graded on factory adoption (default: $GITHUB_REPOSITORY)",
+    )
+    parser.add_argument("--audits", type=Path, default=None, help="folder of <repo>.json audit files to copy in")
     args = parser.parse_args(argv)
 
     now = datetime.now(timezone.utc)
@@ -409,7 +613,13 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: no readable repositories for {args.owner}", file=sys.stderr)
         return 1
 
-    statuses = [sweep_repository(repo, now) for repo in repos]
+    audits = load_audits(args.audits)
+    # Each repository is a handful of independent API calls; four at a time keeps a run short
+    # and well inside GitHub's secondary rate limits.
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        statuses = list(pool.map(lambda repo: sweep_repository(repo, now, args.hub), repos))
+    for status in statuses:
+        attach_audit(status, audits.get(status.name.lower()))
     for status in statuses:
         note = f" ({'; '.join(status.errors)})" if status.errors else ""
         print(f"{status.full_name}: {status.health}{note}")

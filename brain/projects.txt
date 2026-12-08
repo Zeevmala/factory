@@ -2,3 +2,6 @@
 # Add-FactoryRepo.ps1 appends to this file; run Deploy-Factory.ps1 afterwards to publish it.
 # The weekly curate run reads each one's week. It can read public repositories only.
 Zeevmala/meet-me-halfway
+Zeevmala/surfs-up
+Zeevmala/solelot
+Zeevmala/darkmap
