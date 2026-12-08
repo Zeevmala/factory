@@ -1,0 +1,50 @@
+{
+  "audited_at": "2026-12-08T22:00:00Z",
+  "audited_sha": "f2222dd",
+  "overall": "B+",
+  "departments": {
+    "cartography_ux": {
+      "grade": "B+",
+      "evidence": "Hebrew RTL, skip link, ARIA, reduced motion and 44 px targets in style.css; cartowolf/tokens.css is 194 lines behind design/dist."
+    },
+    "web_app": {
+      "grade": "B+",
+      "evidence": "Gate passes in 12.7 s; 106 node tests, 224 and 121 browser checks, 3572 locations valid; app.js is one 1,752-line untyped script."
+    },
+    "platform_delivery": {
+      "grade": "C+",
+      "evidence": "Solid PWA, vendored Leaflet, tight meta CSP; no CI at all, so every push deploys ungated; no HTTP security headers, robots.txt or 404 page."
+    },
+    "data_pipeline": {
+      "grade": "B",
+      "evidence": "scraper.js has save guards, overrides and 32 validator checks; refresh is manual, data fetched 2026-11-28; a refresh fails gate step 9 on data_meta.json."
+    },
+    "spatial_quality": {
+      "grade": "B+",
+      "evidence": "Haversine checked (Tel Aviv to Jerusalem 53.89 km); bounds validated in scraper and app."
+    },
+    "factory_adoption": {
+      "grade": "C",
+      "evidence": ".factory, designs, brain and cartowolf present; no .github/workflows, so no caller, no factory labels and no gate in CI."
+    },
+    "project_mgmt": {
+      "grade": "B-",
+      "evidence": "Five pull requests merged 11-23 to 12-02; no open tickets and no written next milestone."
+    }
+  },
+  "release": {
+    "verdict": "ready-with-fixes",
+    "blockers": [
+      "Domain not chosen: og:url, og:image and canonical hard-code the Pages URL",
+      "No CI: deploys are not gated",
+      "Old Pages origin and its service worker need a retirement plan"
+    ]
+  },
+  "next": [
+    "Add CI for the gate and the factory caller",
+    "Vercel launch: vercel.json headers, .vercelignore, URLs, cache bump",
+    "Weekly data refresh by pull request",
+    "Retire the Pages origin with a redirect and a self-unregistering worker",
+    "Update the Cartowolf copy and remap the pin colour"
+  ]
+}
