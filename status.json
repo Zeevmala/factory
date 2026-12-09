@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-09T02:38:11Z",
+  "generated_at": "2026-12-09T18:58:13Z",
   "owner": "Zeevmala",
   "source": "GitHub REST API, read by status/sweep.py",
   "rules": {
@@ -29,7 +29,7 @@
     "open_prs": 7,
     "open_issues": 15,
     "needs_owner": 0,
-    "commits_7d": 27
+    "commits_7d": 23
   },
   "repositories": [
     {
@@ -46,8 +46,8 @@
         "message": "chore(deps): Bump the npm group in /apps/web with 10 updates (#121)",
         "url": "https://github.com/Zeevmala/meet-me-halfway/commit/19db6d9a3e3d30bff8cadc98536c4d78cc62fc4a"
       },
-      "commits_7d": 1,
-      "commits_30d": 7,
+      "commits_7d": 0,
+      "commits_30d": 6,
       "commits_30d_capped": false,
       "open_issues": 3,
       "open_prs": 3,
@@ -90,7 +90,7 @@
         "message": "Add faint terrain shading under the sky layer",
         "url": "https://github.com/Zeevmala/darkmap/commit/4e72d458dd6a3ca83f1027526c8d37e83ae07cae"
       },
-      "commits_7d": 9,
+      "commits_7d": 8,
       "commits_30d": 9,
       "commits_30d_capped": false,
       "open_issues": 3,
@@ -118,7 +118,7 @@
       "url": "https://github.com/Zeevmala/factory",
       "visibility": "public",
       "default_branch": "main",
-      "pushed_at": "2026-12-08T21:53:26Z",
+      "pushed_at": "2026-12-09T02:38:28Z",
       "days_since_push": 0,
       "last_commit": {
         "sha": "0c06c88",
@@ -126,7 +126,7 @@
         "message": "Merge pull request #7 from Zeevmala/claude/epic-pascal-wmri3c",
         "url": "https://github.com/Zeevmala/factory/commit/0c06c88b58fd781d34875ee5530a9333114397db"
       },
-      "commits_7d": 12,
+      "commits_7d": 10,
       "commits_30d": 33,
       "commits_30d_capped": false,
       "open_issues": 0,
@@ -162,8 +162,8 @@
         {
           "name": "status",
           "conclusion": "success",
-          "finished_at": "2026-12-08T05:41:37Z",
-          "url": "https://github.com/Zeevmala/factory/actions/runs/47996165938"
+          "finished_at": "2026-12-09T02:38:30Z",
+          "url": "https://github.com/Zeevmala/factory/actions/runs/48214641276"
         }
       ],
       "ci": "passing",
@@ -234,8 +234,8 @@
         {
           "name": "Factory",
           "conclusion": "success",
-          "finished_at": "2026-12-08T23:30:34Z",
-          "url": "https://github.com/Zeevmala/surfs-up/actions/runs/48187307273"
+          "finished_at": "2026-12-09T11:13:20Z",
+          "url": "https://github.com/Zeevmala/surfs-up/actions/runs/48289137528"
         },
         {
           "name": "Pages",
@@ -257,7 +257,7 @@
       "visibility": "public",
       "default_branch": "main",
       "pushed_at": "2026-12-05T18:46:05Z",
-      "days_since_push": 3,
+      "days_since_push": 4,
       "last_commit": {
         "sha": "fc1f0dc",
         "date": "2026-11-25T19:12:12Z",
@@ -299,7 +299,7 @@
       "visibility": "public",
       "default_branch": "claude/context-minimizer-5xt7zc",
       "pushed_at": "2026-11-24T17:14:04Z",
-      "days_since_push": 14,
+      "days_since_push": 15,
       "last_commit": {
         "sha": "2aac76c",
         "date": "2026-11-24T17:14:02Z",
