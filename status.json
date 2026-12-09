@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-08T05:41:09Z",
+  "generated_at": "2026-12-09T02:38:11Z",
   "owner": "Zeevmala",
   "source": "GitHub REST API, read by status/sweep.py",
   "rules": {
@@ -26,10 +26,10 @@
       "ok": 6,
       "unknown": 0
     },
-    "open_prs": 3,
-    "open_issues": 0,
+    "open_prs": 7,
+    "open_issues": 15,
     "needs_owner": 0,
-    "commits_7d": 29
+    "commits_7d": 27
   },
   "repositories": [
     {
@@ -38,8 +38,8 @@
       "url": "https://github.com/Zeevmala/meet-me-halfway",
       "visibility": "public",
       "default_branch": "main",
-      "pushed_at": "2026-12-05T06:33:11Z",
-      "days_since_push": 2,
+      "pushed_at": "2026-12-08T22:05:47Z",
+      "days_since_push": 0,
       "last_commit": {
         "sha": "19db6d9",
         "date": "2026-12-02T10:01:00Z",
@@ -49,8 +49,8 @@
       "commits_7d": 1,
       "commits_30d": 7,
       "commits_30d_capped": false,
-      "open_issues": 0,
-      "open_prs": 2,
+      "open_issues": 3,
+      "open_prs": 3,
       "factory_connected": false,
       "factory_labels": {},
       "needs_owner": [],
@@ -83,7 +83,7 @@
       "visibility": "public",
       "default_branch": "main",
       "pushed_at": "2026-12-03T21:44:09Z",
-      "days_since_push": 4,
+      "days_since_push": 5,
       "last_commit": {
         "sha": "4e72d45",
         "date": "2026-12-03T21:44:08Z",
@@ -93,7 +93,7 @@
       "commits_7d": 9,
       "commits_30d": 9,
       "commits_30d_capped": false,
-      "open_issues": 0,
+      "open_issues": 3,
       "open_prs": 0,
       "factory_connected": false,
       "factory_labels": {},
@@ -118,7 +118,7 @@
       "url": "https://github.com/Zeevmala/factory",
       "visibility": "public",
       "default_branch": "main",
-      "pushed_at": "2026-12-07T17:00:07Z",
+      "pushed_at": "2026-12-08T21:53:26Z",
       "days_since_push": 0,
       "last_commit": {
         "sha": "0c06c88",
@@ -126,11 +126,11 @@
         "message": "Merge pull request #7 from Zeevmala/claude/epic-pascal-wmri3c",
         "url": "https://github.com/Zeevmala/factory/commit/0c06c88b58fd781d34875ee5530a9333114397db"
       },
-      "commits_7d": 14,
+      "commits_7d": 12,
       "commits_30d": 33,
       "commits_30d_capped": false,
       "open_issues": 0,
-      "open_prs": 0,
+      "open_prs": 1,
       "factory_connected": false,
       "factory_labels": {},
       "needs_owner": [],
@@ -154,10 +154,16 @@
           "url": "https://github.com/Zeevmala/factory/actions/runs/47179987056"
         },
         {
+          "name": "lab",
+          "conclusion": "success",
+          "finished_at": "2026-12-09T00:19:21Z",
+          "url": "https://github.com/Zeevmala/factory/actions/runs/48194935264"
+        },
+        {
           "name": "status",
           "conclusion": "success",
-          "finished_at": "2026-12-07T17:00:11Z",
-          "url": "https://github.com/Zeevmala/factory/actions/runs/47873193504"
+          "finished_at": "2026-12-08T05:41:37Z",
+          "url": "https://github.com/Zeevmala/factory/actions/runs/47996165938"
         }
       ],
       "ci": "passing",
@@ -172,8 +178,8 @@
       "url": "https://github.com/Zeevmala/solelot",
       "visibility": "public",
       "default_branch": "master",
-      "pushed_at": "2026-12-02T23:47:35Z",
-      "days_since_push": 5,
+      "pushed_at": "2026-12-08T22:06:24Z",
+      "days_since_push": 0,
       "last_commit": {
         "sha": "f2222dd",
         "date": "2026-12-02T21:27:41Z",
@@ -183,8 +189,8 @@
       "commits_7d": 1,
       "commits_30d": 93,
       "commits_30d_capped": false,
-      "open_issues": 0,
-      "open_prs": 0,
+      "open_issues": 3,
+      "open_prs": 1,
       "factory_connected": false,
       "factory_labels": {},
       "needs_owner": [],
@@ -209,7 +215,7 @@
       "visibility": "public",
       "default_branch": "main",
       "pushed_at": "2026-12-06T22:44:48Z",
-      "days_since_push": 1,
+      "days_since_push": 2,
       "last_commit": {
         "sha": "73cfceb",
         "date": "2026-12-03T20:07:13Z",
@@ -219,8 +225,8 @@
       "commits_7d": 4,
       "commits_30d": 4,
       "commits_30d_capped": false,
-      "open_issues": 0,
-      "open_prs": 0,
+      "open_issues": 3,
+      "open_prs": 1,
       "factory_connected": true,
       "factory_labels": {},
       "needs_owner": [],
@@ -228,8 +234,8 @@
         {
           "name": "Factory",
           "conclusion": "success",
-          "finished_at": "2026-12-07T21:49:33Z",
-          "url": "https://github.com/Zeevmala/surfs-up/actions/runs/47927196138"
+          "finished_at": "2026-12-08T23:30:34Z",
+          "url": "https://github.com/Zeevmala/surfs-up/actions/runs/48187307273"
         },
         {
           "name": "Pages",
@@ -251,7 +257,7 @@
       "visibility": "public",
       "default_branch": "main",
       "pushed_at": "2026-12-05T18:46:05Z",
-      "days_since_push": 2,
+      "days_since_push": 3,
       "last_commit": {
         "sha": "fc1f0dc",
         "date": "2026-11-25T19:12:12Z",
@@ -261,7 +267,7 @@
       "commits_7d": 0,
       "commits_30d": 36,
       "commits_30d_capped": false,
-      "open_issues": 0,
+      "open_issues": 3,
       "open_prs": 1,
       "factory_connected": false,
       "factory_labels": {},
@@ -293,7 +299,7 @@
       "visibility": "public",
       "default_branch": "claude/context-minimizer-5xt7zc",
       "pushed_at": "2026-11-24T17:14:04Z",
-      "days_since_push": 13,
+      "days_since_push": 14,
       "last_commit": {
         "sha": "2aac76c",
         "date": "2026-11-24T17:14:02Z",
