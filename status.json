@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-09T18:58:13Z",
+  "generated_at": "2026-12-10T20:53:18Z",
   "owner": "Zeevmala",
   "source": "GitHub REST API, read by status/sweep.py",
   "rules": {
@@ -29,7 +29,7 @@
     "open_prs": 7,
     "open_issues": 15,
     "needs_owner": 0,
-    "commits_7d": 23
+    "commits_7d": 5
   },
   "repositories": [
     {
@@ -39,7 +39,7 @@
       "visibility": "public",
       "default_branch": "main",
       "pushed_at": "2026-12-08T22:05:47Z",
-      "days_since_push": 0,
+      "days_since_push": 1,
       "last_commit": {
         "sha": "19db6d9",
         "date": "2026-12-02T10:01:00Z",
@@ -83,14 +83,14 @@
       "visibility": "public",
       "default_branch": "main",
       "pushed_at": "2026-12-03T21:44:09Z",
-      "days_since_push": 5,
+      "days_since_push": 6,
       "last_commit": {
         "sha": "4e72d45",
         "date": "2026-12-03T21:44:08Z",
         "message": "Add faint terrain shading under the sky layer",
         "url": "https://github.com/Zeevmala/darkmap/commit/4e72d458dd6a3ca83f1027526c8d37e83ae07cae"
       },
-      "commits_7d": 8,
+      "commits_7d": 1,
       "commits_30d": 9,
       "commits_30d_capped": false,
       "open_issues": 3,
@@ -118,15 +118,15 @@
       "url": "https://github.com/Zeevmala/factory",
       "visibility": "public",
       "default_branch": "main",
-      "pushed_at": "2026-12-09T02:38:28Z",
-      "days_since_push": 0,
+      "pushed_at": "2026-12-09T18:58:37Z",
+      "days_since_push": 1,
       "last_commit": {
         "sha": "0c06c88",
         "date": "2026-12-06T19:16:46Z",
         "message": "Merge pull request #7 from Zeevmala/claude/epic-pascal-wmri3c",
         "url": "https://github.com/Zeevmala/factory/commit/0c06c88b58fd781d34875ee5530a9333114397db"
       },
-      "commits_7d": 10,
+      "commits_7d": 4,
       "commits_30d": 33,
       "commits_30d_capped": false,
       "open_issues": 0,
@@ -162,8 +162,8 @@
         {
           "name": "status",
           "conclusion": "success",
-          "finished_at": "2026-12-09T02:38:30Z",
-          "url": "https://github.com/Zeevmala/factory/actions/runs/48214641276"
+          "finished_at": "2026-12-09T18:58:40Z",
+          "url": "https://github.com/Zeevmala/factory/actions/runs/48380172953"
         }
       ],
       "ci": "passing",
@@ -179,14 +179,14 @@
       "visibility": "public",
       "default_branch": "master",
       "pushed_at": "2026-12-08T22:06:24Z",
-      "days_since_push": 0,
+      "days_since_push": 1,
       "last_commit": {
         "sha": "f2222dd",
         "date": "2026-12-02T21:27:41Z",
         "message": "Merge pull request #27 from Zeevmala/claude/inspiring-gauss-ru4wl7",
         "url": "https://github.com/Zeevmala/solelot/commit/f2222dd34db5f6dcea83db8094ddbe07eade3be9"
       },
-      "commits_7d": 1,
+      "commits_7d": 0,
       "commits_30d": 93,
       "commits_30d_capped": false,
       "open_issues": 3,
@@ -215,14 +215,14 @@
       "visibility": "public",
       "default_branch": "main",
       "pushed_at": "2026-12-06T22:44:48Z",
-      "days_since_push": 2,
+      "days_since_push": 3,
       "last_commit": {
         "sha": "73cfceb",
         "date": "2026-12-03T20:07:13Z",
         "message": "Merge pull request #1 from Zeevmala/claude/cartographic-review",
         "url": "https://github.com/Zeevmala/surfs-up/commit/73cfcebbddcf2692aa98739c3328179bc8e8a92d"
       },
-      "commits_7d": 4,
+      "commits_7d": 0,
       "commits_30d": 4,
       "commits_30d_capped": false,
       "open_issues": 3,
@@ -234,8 +234,8 @@
         {
           "name": "Factory",
           "conclusion": "success",
-          "finished_at": "2026-12-09T11:13:20Z",
-          "url": "https://github.com/Zeevmala/surfs-up/actions/runs/48289137528"
+          "finished_at": "2026-12-10T19:37:22Z",
+          "url": "https://github.com/Zeevmala/surfs-up/actions/runs/48630267995"
         },
         {
           "name": "Pages",
@@ -257,7 +257,7 @@
       "visibility": "public",
       "default_branch": "main",
       "pushed_at": "2026-12-05T18:46:05Z",
-      "days_since_push": 4,
+      "days_since_push": 5,
       "last_commit": {
         "sha": "fc1f0dc",
         "date": "2026-11-25T19:12:12Z",
@@ -299,7 +299,7 @@
       "visibility": "public",
       "default_branch": "claude/context-minimizer-5xt7zc",
       "pushed_at": "2026-11-24T17:14:04Z",
-      "days_since_push": 15,
+      "days_since_push": 16,
       "last_commit": {
         "sha": "2aac76c",
         "date": "2026-11-24T17:14:02Z",
