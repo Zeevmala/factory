@@ -45,6 +45,11 @@ class LatestWorkflowStates(unittest.TestCase):
         states = sweep.latest_workflow_states(runs)
         self.assertEqual([s.conclusion for s in states], ["success"])
 
+    def test_an_old_run_touched_later_does_not_hide_a_newer_failure(self) -> None:
+        old = {**run(1, "success", "2026-12-09T09:12:50Z"), "run_started_at": "2026-07-16T22:16:14Z"}
+        new = {**run(1, "failure", "2026-11-30T21:45:00Z"), "run_started_at": "2026-11-30T21:40:53Z"}
+        self.assertEqual(sweep.ci_verdict(sweep.latest_workflow_states([old, new])), "failing")
+
     def test_cancelled_and_skipped_runs_do_not_hide_a_failure(self) -> None:
         runs = [
             run(1, "cancelled", "2026-11-05T00:00:00Z"),

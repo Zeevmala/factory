@@ -174,6 +174,12 @@ def list_repositories(owner: str) -> list[dict[str, Any]]:
     return [r for r in repos if not r.get("fork") and not r.get("archived")]
 
 
+def started(run: dict[str, Any]) -> str:
+    """When a run started. ``updated_at`` is no use for ordering: GitHub bumps it months later,
+    for example when the run's logs expire, which once let a July success hide a November failure."""
+    return str(run.get("run_started_at") or run.get("created_at") or run["updated_at"])
+
+
 def latest_workflow_states(runs: list[dict[str, Any]]) -> list[WorkflowState]:
     """Keep the newest decided run per workflow. Skipped and cancelled runs decide nothing."""
     newest: dict[int, dict[str, Any]] = {}
@@ -182,13 +188,13 @@ def latest_workflow_states(runs: list[dict[str, Any]]) -> list[WorkflowState]:
             continue
         workflow_id = int(run["workflow_id"])
         kept = newest.get(workflow_id)
-        if kept is None or parse_time(run["updated_at"]) > parse_time(kept["updated_at"]):
+        if kept is None or parse_time(started(run)) > parse_time(started(kept)):
             newest[workflow_id] = run
     states = [
         WorkflowState(
             name=str(run.get("name") or run["workflow_id"]),
             conclusion=str(run["conclusion"]),
-            finished_at=str(run["updated_at"]),
+            finished_at=started(run),
             url=str(run["html_url"]),
         )
         for run in newest.values()
@@ -229,16 +235,16 @@ def delivery_from_runs(runs: list[dict[str, Any]], now: datetime) -> dict[str, A
     """
     since = now - timedelta(days=DELIVERY_WINDOW_DAYS)
     decided = [r for r in runs if r.get("conclusion") in DECIDED_CONCLUSIONS]
-    recent = [r for r in decided if parse_time(r["updated_at"]) >= since]
+    recent = [r for r in decided if parse_time(started(r)) >= since]
     deploys = [r for r in decided if r["conclusion"] == "success" and is_deploy(str(r.get("name") or ""))]
-    recent_deploys = [r for r in deploys if parse_time(r["updated_at"]) >= since]
+    recent_deploys = [r for r in deploys if parse_time(started(r)) >= since]
     failed = sum(1 for r in recent if r["conclusion"] in FAILED_CONCLUSIONS)
     return {
         "window_days": DELIVERY_WINDOW_DAYS,
         # None, not 0, where no workflow is named for deploying: the repository may deploy
         # from a job inside another workflow, which this cannot see.
         "deploys": len(recent_deploys) if any(is_deploy(str(r.get("name") or "")) for r in runs) else None,
-        "last_deploy_at": max((str(r["updated_at"]) for r in deploys), default=None),
+        "last_deploy_at": max((started(r) for r in deploys), default=None),
         "runs": len(recent),
         "run_fail_rate": round(failed / len(recent), 2) if recent else None,
     }
