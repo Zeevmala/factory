@@ -70,6 +70,9 @@ class Levels(unittest.TestCase):
     def test_a_website_url_counts_as_live_where_deploys_cannot_be_seen(self) -> None:
         self.assertGreaterEqual(level(repo(delivery={"deploys": None, "last_deploy_at": None}, homepage="https://x.test"))[0], 3)
 
+    def test_a_url_found_by_the_sweep_counts_as_live(self) -> None:
+        self.assertGreaterEqual(level(repo(delivery={"deploys": None, "last_deploy_at": None}, live_url="https://x.test"))[0], 3)
+
     def test_an_old_deploy_is_not_live(self) -> None:
         self.assertEqual(level(repo(delivery={"last_deploy_at": "2026-06-01T00:00:00Z"}))[0], 2)
 
@@ -99,6 +102,10 @@ class Rows(unittest.TestCase):
         self.assertEqual(kinds[0][0], "Red CI")
         self.assertEqual([k for k, _ in kinds[1:]], ["Pull request", "Pull request", "Proposals"])
         self.assertEqual(kinds[1][1], "old (draft)")
+
+    def test_the_sweeps_live_url_is_the_projects_link(self) -> None:
+        rows = dashboard.build(self.report(repo(live_url="https://site.test/")), {})
+        self.assertEqual(rows["projects"][0]["live_url"], "https://site.test/")
 
     def test_the_factory_and_the_profile_repository_are_not_projects(self) -> None:
         rows = dashboard.build(self.report(repo(name="factory", full_name="o/factory"), repo(name="o", scorecard=None)), {})

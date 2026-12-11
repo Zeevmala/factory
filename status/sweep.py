@@ -27,6 +27,7 @@ import argparse
 import concurrent.futures
 import json
 import os
+import re
 import subprocess
 import sys
 from dataclasses import asdict, dataclass, field
@@ -118,6 +119,7 @@ class RepoStatus:
     errors: list[str] = field(default_factory=list)
     homepage: str | None = None
     description: str | None = None
+    live_url: str | None = None
     oldest_pr_days: int | None = None
     open_pr_list: list[dict[str, Any]] = field(default_factory=list)
     commits_weekly: list[int] = field(default_factory=list)
@@ -172,6 +174,12 @@ def list_repositories(owner: str) -> list[dict[str, Any]]:
     return [r for r in repos if not r.get("fork") and not r.get("archived")]
 
 
+def started(run: dict[str, Any]) -> str:
+    """When a run started. ``updated_at`` is no use for ordering: GitHub bumps it months later,
+    for example when the run's logs expire, which once let a July success hide a November failure."""
+    return str(run.get("run_started_at") or run.get("created_at") or run["updated_at"])
+
+
 def latest_workflow_states(runs: list[dict[str, Any]]) -> list[WorkflowState]:
     """Keep the newest decided run per workflow. Skipped and cancelled runs decide nothing."""
     newest: dict[int, dict[str, Any]] = {}
@@ -180,13 +188,13 @@ def latest_workflow_states(runs: list[dict[str, Any]]) -> list[WorkflowState]:
             continue
         workflow_id = int(run["workflow_id"])
         kept = newest.get(workflow_id)
-        if kept is None or parse_time(run["updated_at"]) > parse_time(kept["updated_at"]):
+        if kept is None or parse_time(started(run)) > parse_time(started(kept)):
             newest[workflow_id] = run
     states = [
         WorkflowState(
             name=str(run.get("name") or run["workflow_id"]),
             conclusion=str(run["conclusion"]),
-            finished_at=str(run["updated_at"]),
+            finished_at=started(run),
             url=str(run["html_url"]),
         )
         for run in newest.values()
@@ -227,16 +235,16 @@ def delivery_from_runs(runs: list[dict[str, Any]], now: datetime) -> dict[str, A
     """
     since = now - timedelta(days=DELIVERY_WINDOW_DAYS)
     decided = [r for r in runs if r.get("conclusion") in DECIDED_CONCLUSIONS]
-    recent = [r for r in decided if parse_time(r["updated_at"]) >= since]
+    recent = [r for r in decided if parse_time(started(r)) >= since]
     deploys = [r for r in decided if r["conclusion"] == "success" and is_deploy(str(r.get("name") or ""))]
-    recent_deploys = [r for r in deploys if parse_time(r["updated_at"]) >= since]
+    recent_deploys = [r for r in deploys if parse_time(started(r)) >= since]
     failed = sum(1 for r in recent if r["conclusion"] in FAILED_CONCLUSIONS)
     return {
         "window_days": DELIVERY_WINDOW_DAYS,
         # None, not 0, where no workflow is named for deploying: the repository may deploy
         # from a job inside another workflow, which this cannot see.
         "deploys": len(recent_deploys) if any(is_deploy(str(r.get("name") or "")) for r in runs) else None,
-        "last_deploy_at": max((str(r["updated_at"]) for r in deploys), default=None),
+        "last_deploy_at": max((started(r) for r in deploys), default=None),
         "runs": len(recent),
         "run_fail_rate": round(failed / len(recent), 2) if recent else None,
     }
@@ -346,7 +354,7 @@ def build_scorecard(status: RepoStatus, paths: frozenset[str], *, uses_factory: 
             ("own CI workflow", bool(own_workflows)),
             ("CI passing on the default branch", status.ci == "passing"),
             ("deploy target configured", deploy),
-            ("live URL on the repository", bool(status.homepage)),
+            ("live URL on the repository", bool(status.live_url)),
             ("dependency updates automated", _has(paths, "dependabot.yml", "renovate.json")),
         ],
         "quality": [
@@ -424,6 +432,20 @@ def attach_audit(status: RepoStatus, audit: dict[str, Any] | None) -> None:
     status.audit = {**audit, "stale": bool(head) and not sha.startswith(str(head)) and not str(head).startswith(sha)}
 
 
+URL_IN_TEXT = re.compile(r"https?://[^\s<>()\[\]\"']+")
+
+
+def live_url_of(homepage: str | None, description: str | None, pages_url: str | None) -> str | None:
+    """Where the project can be seen: the repository's website field, else the first URL in its
+    description, else its GitHub Pages address. Many repositories put the site in the description."""
+    if homepage:
+        return homepage
+    match = URL_IN_TEXT.search(description or "")
+    if match:
+        return match.group(0).rstrip(".,;:!?")
+    return pages_url or None
+
+
 def sweep_repository(repo: dict[str, Any], now: datetime, hub: str = "") -> RepoStatus:
     """Collect one repository. A failed call is recorded in ``errors``; the rest still runs."""
     full_name = str(repo["full_name"])
@@ -440,6 +462,16 @@ def sweep_repository(repo: dict[str, Any], now: datetime, hub: str = "") -> Repo
         status.days_since_push = (now - parse_time(status.pushed_at)).days
     status.homepage = str(repo.get("homepage") or "").strip() or None
     status.description = str(repo.get("description") or "").strip()[:200] or None
+    pages_url = None
+    if repo.get("has_pages") and not status.homepage:
+        # The Pages API knows a custom domain. Where it cannot be read, the default project
+        # address is the best guess; that is not a failed sweep, so nothing goes in errors.
+        owner, _, name = full_name.partition("/")
+        try:
+            pages_url = str(gh_api(f"repos/{full_name}/pages").get("html_url") or "") or None
+        except GitHubError:
+            pages_url = f"https://{owner.lower()}.github.io/{name}/"
+    status.live_url = live_url_of(status.homepage, status.description, pages_url)
 
     try:
         since = (now - timedelta(days=7 * TREND_WEEKS)).strftime("%Y-%m-%dT%H:%M:%SZ")

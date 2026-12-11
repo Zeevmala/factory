@@ -78,7 +78,7 @@ def level_requirements(repo: dict[str, Any], audit: dict[str, Any] | None, now: 
             ("a project brain (docs/brain/DECISIONS.md)", has("factory", "project brain")),
         ],
         [
-            (f"a successful deploy in the last {LIVE_WITHIN_DAYS} days, or a website URL on the repository", deployed or bool(repo.get("homepage"))),
+            (f"a successful deploy in the last {LIVE_WITHIN_DAYS} days, or a website URL on the repository", deployed or bool(repo.get("live_url") or repo.get("homepage"))),
         ],
         [
             ("automated dependency updates", has("delivery", "dependency updates automated")),
@@ -147,7 +147,7 @@ def build(report: dict[str, Any], carried: dict[str, dict[str, Any]]) -> dict[st
             "visibility": repo["visibility"],
             "what": repo.get("description") or "",
             "url": repo["url"],
-            "live_url": repo.get("homepage") or "",
+            "live_url": repo.get("live_url") or repo.get("homepage") or "",
             "level": level,
             "level_name": LEVELS[level],
             "next_level": LEVELS[level + 1] if level + 1 < len(LEVELS) else "",
