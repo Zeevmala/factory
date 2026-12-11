@@ -136,7 +136,7 @@ Personal accounts have no shared secrets, so the next step stores it in each pro
 ./Add-FactoryRepo.ps1 -RepoPath C:\dev\meet-me-halfway -Global -OpenPr   # -Global only the first time
 ```
 
-This detects the stack and app folder, copies the files, creates the labels, lets Actions open pull requests, stores the secret, adds the repo to `brain/projects.txt`, and opens a pull request. Run `./Deploy-Factory.ps1` afterwards so the curate run sees the new repo. Before merging it, edit `.factory/check.sh` until it runs the project's real checks and passes locally. That file defines "done".
+This detects the stack and app folder, copies the files, creates the labels, lets Actions open pull requests, stores the secret, adds the repo to `brain/projects.txt` if it is public, and opens a pull request. Run `./Deploy-Factory.ps1` afterwards so the curate run sees the new repo. Before merging it, edit `.factory/check.sh` until it runs the project's real checks and passes locally. That file defines "done".
 
 **4. First live run:** on the first project, label one small ticket `ready-for-agent` and read the Actions log end to end before labelling a second.
 
