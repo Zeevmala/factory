@@ -34,10 +34,13 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 STALE_AFTER_DAYS = 45
 COMMIT_PAGE_CAP = 100
 OLD_PR_AFTER_DAYS = 14
+TREND_WEEKS = 8
+DELIVERY_WINDOW_DAYS = 30
+DEPLOY_WORDS: tuple[str, ...] = ("pages", "deploy", "release")
 QUIET_AFTER_DAYS = 14
 GRADE_FLOORS: tuple[tuple[int, str], ...] = ((90, "A"), (75, "B"), (60, "C"), (40, "D"), (0, "F"))
 AUDIT_GRADES: frozenset[str] = frozenset(
@@ -114,7 +117,11 @@ class RepoStatus:
     reasons: list[str] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
     homepage: str | None = None
+    description: str | None = None
     oldest_pr_days: int | None = None
+    open_pr_list: list[dict[str, Any]] = field(default_factory=list)
+    commits_weekly: list[int] = field(default_factory=list)
+    delivery: dict[str, Any] = field(default_factory=dict)
     scorecard: dict[str, Any] | None = None
     audit: dict[str, Any] | None = None
 
@@ -194,6 +201,60 @@ def ci_verdict(workflows: list[WorkflowState]) -> str:
     if any(w.conclusion in FAILED_CONCLUSIONS for w in workflows):
         return "failing"
     return "passing"
+
+
+def weekly_buckets(dates: list[datetime], now: datetime, weeks: int = TREND_WEEKS) -> list[int]:
+    """Commits per 7-day window, oldest first; the last bucket is the 7 days ending now."""
+    buckets = [0] * weeks
+    for when in dates:
+        age_weeks = (now - when).days // 7
+        if 0 <= age_weeks < weeks:
+            buckets[weeks - 1 - age_weeks] += 1
+    return buckets
+
+
+def is_deploy(name: str) -> bool:
+    """True for a workflow whose name says it publishes the site or a release."""
+    lowered = name.lower()
+    return any(word in lowered for word in DEPLOY_WORDS)
+
+
+def delivery_from_runs(runs: list[dict[str, Any]], now: datetime) -> dict[str, Any]:
+    """How the default branch delivered in the window: deploys, when the last one was, and how often a run failed.
+
+    A deploy is a successful run of a workflow named for deploying. The fail rate is
+    over decided runs of every workflow, so it reads as "how often does main break".
+    """
+    since = now - timedelta(days=DELIVERY_WINDOW_DAYS)
+    decided = [r for r in runs if r.get("conclusion") in DECIDED_CONCLUSIONS]
+    recent = [r for r in decided if parse_time(r["updated_at"]) >= since]
+    deploys = [r for r in decided if r["conclusion"] == "success" and is_deploy(str(r.get("name") or ""))]
+    recent_deploys = [r for r in deploys if parse_time(r["updated_at"]) >= since]
+    failed = sum(1 for r in recent if r["conclusion"] in FAILED_CONCLUSIONS)
+    return {
+        "window_days": DELIVERY_WINDOW_DAYS,
+        # None, not 0, where no workflow is named for deploying: the repository may deploy
+        # from a job inside another workflow, which this cannot see.
+        "deploys": len(recent_deploys) if any(is_deploy(str(r.get("name") or "")) for r in runs) else None,
+        "last_deploy_at": max((str(r["updated_at"]) for r in deploys), default=None),
+        "runs": len(recent),
+        "run_fail_rate": round(failed / len(recent), 2) if recent else None,
+    }
+
+
+def lead_time_from_pulls(pulls: list[dict[str, Any]], now: datetime) -> dict[str, Any]:
+    """Pull requests merged in the window and the median hours from opening to merge."""
+    since = now - timedelta(days=DELIVERY_WINDOW_DAYS)
+    hours = sorted(
+        (parse_time(p["merged_at"]) - parse_time(p["created_at"])).total_seconds() / 3600
+        for p in pulls
+        if p.get("merged_at") and parse_time(p["merged_at"]) >= since
+    )
+    if not hours:
+        return {"merged_prs": 0, "median_lead_hours": None}
+    middle = len(hours) // 2
+    median = hours[middle] if len(hours) % 2 else (hours[middle - 1] + hours[middle]) / 2
+    return {"merged_prs": len(hours), "median_lead_hours": round(median, 1)}
 
 
 def derive_health(status: RepoStatus) -> tuple[str, list[str]]:
@@ -378,13 +439,18 @@ def sweep_repository(repo: dict[str, Any], now: datetime, hub: str = "") -> Repo
     if status.pushed_at:
         status.days_since_push = (now - parse_time(status.pushed_at)).days
     status.homepage = str(repo.get("homepage") or "").strip() or None
+    status.description = str(repo.get("description") or "").strip()[:200] or None
 
     try:
-        since = (now - timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
-        commits = gh_api(f"repos/{full_name}/commits?sha={branch}&since={since}&per_page={COMMIT_PAGE_CAP}")
+        since = (now - timedelta(days=7 * TREND_WEEKS)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        trend = gh_api(f"repos/{full_name}/commits?sha={branch}&since={since}&per_page={COMMIT_PAGE_CAP}")
+        dates = [parse_time(c["commit"]["committer"]["date"]) for c in trend]
+        status.commits_weekly = weekly_buckets(dates, now)
+        month_ago = now - timedelta(days=30)
+        commits = [c for c, when in zip(trend, dates) if when >= month_ago]
         week_ago = now - timedelta(days=7)
         status.commits_30d = len(commits)
-        status.commits_30d_capped = len(commits) >= COMMIT_PAGE_CAP
+        status.commits_30d_capped = len(trend) >= COMMIT_PAGE_CAP
         status.commits_7d = sum(1 for c in commits if parse_time(c["commit"]["committer"]["date"]) >= week_ago)
         head = commits[0] if commits else (gh_api(f"repos/{full_name}/commits?sha={branch}&per_page=1") or [None])[0]
         if head:
@@ -403,6 +469,18 @@ def sweep_repository(repo: dict[str, Any], now: datetime, hub: str = "") -> Repo
         status.open_issues = len(items) - status.open_prs
         pr_ages = [(now - parse_time(i["created_at"])).days for i in items if "pull_request" in i and i.get("created_at")]
         status.oldest_pr_days = max(pr_ages, default=None)
+        status.open_pr_list = [
+            {
+                "number": int(i["number"]),
+                "title": str(i["title"])[:120],
+                "age_days": (now - parse_time(i["created_at"])).days,
+                "draft": bool(i.get("draft")),
+                "author": str((i.get("user") or {}).get("login") or ""),
+                "url": str(i["html_url"]),
+            }
+            for i in items
+            if "pull_request" in i and i.get("created_at")
+        ]
         counts = {label: 0 for label in FACTORY_LABELS}
         for item in items:
             names = {str(label["name"]) for label in item.get("labels", [])}
@@ -425,11 +503,19 @@ def sweep_repository(repo: dict[str, Any], now: datetime, hub: str = "") -> Repo
         status.errors.append(f"issues: {exc}")
 
     try:
-        runs = gh_api(f"repos/{full_name}/actions/runs?branch={branch}&status=completed&per_page=50")
-        status.workflows = latest_workflow_states(list(runs.get("workflow_runs", [])))
+        runs = gh_api(f"repos/{full_name}/actions/runs?branch={branch}&status=completed&per_page=100")
+        all_runs = list(runs.get("workflow_runs", []))
+        status.workflows = latest_workflow_states(all_runs)
         status.ci = ci_verdict(status.workflows)
+        status.delivery.update(delivery_from_runs(all_runs, now))
     except GitHubError as exc:
         status.errors.append(f"actions: {exc}")
+
+    try:
+        pulls = gh_api(f"repos/{full_name}/pulls?state=closed&sort=updated&direction=desc&per_page=50")
+        status.delivery.update(lead_time_from_pulls(pulls, now))
+    except GitHubError as exc:
+        status.errors.append(f"pulls: {exc}")
 
     try:
         for m in gh_api(f"repos/{full_name}/milestones?state=open&per_page=100"):

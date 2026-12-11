@@ -61,5 +61,9 @@ For every department below B, and for anything blocking a release, write a ticke
 ## 5. Record
 
 - **Audit files, public repositories only.** Write `status/audits/<repo>.json` (shape in `status/audits/README.md`) for each repository you visited whose grades or evidence changed. Put all of them in one pull request to the factory. No change, no pull request.
-- **The dashboard.** Update the private project dashboard with every repository, public and private: grades, what moved, what is waiting for the owner, links to today's proposals.
+- **The dashboard.** Refresh the private project dashboard for every repository, public and private. Its rows are generated, never typed:
+  1. Run `python status/sweep.py --owner <owner> --audits status/audits --out out/` with one `--repo` per project, private ones included (your token can read them; the scheduled sweep's cannot).
+  2. Save the dashboard's current `projects` and `departments` files to a folder, and write any new private audit into them in the same row shape. They are where private audits live.
+  3. Run `python status/dashboard.py --status out/status.json --out dash/ --carry <that folder>`.
+  4. Upload the four files in `dash/` and point the dashboard's `projects`, `actions`, `weekly` and `departments` sources at them, with today's time as `updated`. Do not edit the page.
 - **The owner.** End with a short report, worst first: what advanced, what did not and why, what waits for a decision. Notify the owner only when something waits for them or a project went red. A quiet day is one line.

@@ -35,7 +35,7 @@ jobs:
           persist-credentials: false
       - name: Unit tests
         working-directory: status
-        run: python3 -m unittest -v test_sweep
+        run: python3 -m unittest -v test_sweep test_dashboard
       - name: Dry run (pull requests only; publishes nothing)
         if: github.event_name == 'pull_request'
         env:

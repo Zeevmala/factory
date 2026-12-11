@@ -17,7 +17,7 @@ scripts/             brain-views.mjs                    compiles the lessons ind
 brain/               facts, voice, principles,          shared context every run reads
                      decisions, playbooks, digests
 profiles/            node/, python/                     starting gate files per stack
-status/              sweep.py, audits/                  daily status and grades of every public repo
+status/              sweep.py, dashboard.py, audits/    daily status and grades of every public repo; dashboard rows
 caller/              files copied into each project
 design/              Cartowolf design system and its lab        see design/README.md, design/lab/README.md
 Deploy-Factory.ps1   publish or update this repository
@@ -104,6 +104,7 @@ you        label a proposal ready-for-agent ──▶ the factory builds it
 - **It asks, you approve.** Anything below a B becomes a ticket in the project's own repository, labelled `proposal`. Applying `ready-for-agent` is your permission; nothing is built without it. At most three proposals per repository per day.
 - **Audits are files.** `status/audits/<repo>.json` holds the grades, the evidence and the commit that was read. The sweep copies them into `status.json` and marks one stale when the branch has moved on. Grades change by pull request, so the history of a project's grades is the git log.
 - **Private projects** are visited too, but their grades go only to their own issues and to the private dashboard.
+- **The dashboard reads generated rows.** `status/dashboard.py` turns `status.json` and the audits into four flat files: projects, the queue of what waits for you, commits per week, and department evidence. Each project sits on a rung (Gated, Connected, Live, Maintained) worked out from the sweep, with what the next rung needs. Delivery is counted per project over 30 days: merged pull requests, median time from opening one to merging it, deploys, and the share of workflow runs that failed. The orchestrator uploads the files daily; nobody types a number into the page.
 - **Not here: sessions and tokens.** Claude Code session logs and context usage live on your machine, not on GitHub.
 
 ## Rollout
