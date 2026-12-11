@@ -106,5 +106,128 @@ class Report(unittest.TestCase):
         self.assertIn("## Why", markdown)
 
 
+
+FULL = frozenset(
+    {
+        ".github/workflows/factory.yml",
+        ".github/workflows/ci.yml",
+        ".github/workflows/pages.yml",
+        ".github/dependabot.yml",
+        ".factory/check.sh",
+        ".factory/setup.sh",
+        ".factory/allowed-tools.txt",
+        ".factory/review-checklist.md",
+        "docs/brain/DECISIONS.md",
+        "docs/designs/SITEMAP.md",
+        "CLAUDE.md",
+        "README.md",
+        "LICENSE",
+        "package.json",
+        "package-lock.json",
+        "tsconfig.json",
+        "index.html",
+        "src/map.test.ts",
+        "design/cartowolf/tokens.css",
+        "public/manifest.webmanifest",
+        "public/icons/icon-192.png",
+        "public/fonts/plex.woff2",
+    }
+)
+
+
+def active(**overrides: Any) -> sweep.RepoStatus:
+    return status(ci="passing", commits_30d=10, homepage="https://example.test", **overrides)
+
+
+class Scorecard(unittest.TestCase):
+    def test_a_repository_with_every_piece_scores_100(self) -> None:
+        card = sweep.build_scorecard(active(), FULL)
+        self.assertEqual((card["score"], card["grade"]), (100, "A"))
+        self.assertEqual(set(card["departments"]), {"factory", "delivery", "quality", "momentum", "design"})
+
+    def test_a_missing_piece_is_named(self) -> None:
+        card = sweep.build_scorecard(active(), FULL - {".github/workflows/factory.yml"})
+        self.assertEqual(card["departments"]["factory"]["missing"], ["caller workflow"])
+
+    def test_the_factory_caller_is_not_the_projects_own_ci(self) -> None:
+        paths = FULL - {".github/workflows/ci.yml", ".github/workflows/pages.yml"}
+        self.assertIn("own CI workflow", sweep.build_scorecard(active(), paths)["departments"]["delivery"]["missing"])
+
+    def test_no_page_means_no_design_department_rather_than_a_failed_one(self) -> None:
+        card = sweep.build_scorecard(active(), frozenset({"README.md", "pyproject.toml", "tests/test_x.py"}))
+        self.assertNotIn("design", card["departments"])
+
+    def test_a_test_page_is_not_a_page(self) -> None:
+        card = sweep.build_scorecard(active(), frozenset({"README.md", "web/tests/index.html"}))
+        self.assertNotIn("design", card["departments"])
+
+    def test_no_manifest_means_no_lockfile_check(self) -> None:
+        card = sweep.build_scorecard(active(), frozenset({"README.md", "LICENSE", "test-x.js", "index.html"}))
+        self.assertEqual(card["departments"]["quality"]["score"], 100)
+
+    def test_an_old_pull_request_and_a_waiting_label_cost_momentum(self) -> None:
+        repo = active(oldest_pr_days=26, needs_owner=[{"number": 1}])
+        self.assertEqual(sweep.build_scorecard(repo, FULL)["departments"]["momentum"]["score"], 50)
+
+    def test_the_factory_itself_is_not_graded_on_adopting_the_factory(self) -> None:
+        self.assertNotIn("factory", sweep.build_scorecard(active(), FULL, uses_factory=False)["departments"])
+
+    def test_grade_floors(self) -> None:
+        self.assertEqual([sweep.grade_for(n) for n in (100, 90, 89, 75, 60, 40, 39, 0)], list("AABBCDFF"))
+
+    def test_source_files_named_like_tests_only_count_when_they_are_tests(self) -> None:
+        self.assertTrue(sweep._is_test("status/test_sweep.py"))
+        self.assertTrue(sweep._is_test("test-smoke.js"))
+        self.assertFalse(sweep._is_test("src/latest.ts"))
+        self.assertFalse(sweep._is_test("test.html"))
+
+
+class Audits(unittest.TestCase):
+    AUDIT = {
+        "audited_at": "2026-12-08T00:00:00Z",
+        "audited_sha": "abc1234def",
+        "overall": "B",
+        "departments": {"web_app": {"grade": "A", "evidence": "gate passes"}},
+    }
+
+    def write(self, folder: str, name: str, data: Any) -> None:
+        import json
+        from pathlib import Path
+
+        Path(folder, name).write_text(json.dumps(data), encoding="utf-8")
+
+    def test_a_well_formed_audit_loads_and_a_malformed_one_is_skipped(self) -> None:
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as folder:
+            self.write(folder, "Demo.json", self.AUDIT)
+            self.write(folder, "bad.json", {**self.AUDIT, "overall": "Z"})
+            self.write(folder, "worse.json", ["not", "an", "audit"])
+            self.assertEqual(list(sweep.load_audits(Path(folder))), ["demo"])
+
+    def test_no_folder_is_no_audits(self) -> None:
+        self.assertEqual(sweep.load_audits(None), {})
+
+    def test_an_audit_of_the_current_head_is_fresh(self) -> None:
+        repo = status(last_commit={"sha": "abc1234"})
+        sweep.attach_audit(repo, self.AUDIT)
+        self.assertFalse(repo.audit["stale"])
+
+    def test_an_audit_of_an_older_commit_is_stale(self) -> None:
+        repo = status(last_commit={"sha": "fff0000"})
+        sweep.attach_audit(repo, self.AUDIT)
+        self.assertTrue(repo.audit["stale"])
+
+    def test_grades_and_audit_reach_the_page(self) -> None:
+        repo = active(last_commit={"sha": "fff0000"})
+        repo.scorecard = sweep.build_scorecard(repo, FULL)
+        sweep.attach_audit(repo, self.AUDIT)
+        repo.health, repo.reasons = sweep.derive_health(repo)
+        page = sweep.render_markdown(sweep.build_report("o", [repo], datetime(2026, 12, 8, tzinfo=timezone.utc)))
+        self.assertIn("| A (100) | B* (2026-12-08) |", page)
+        self.assertIn("web_app: A. gate passes", page)
+
+
 if __name__ == "__main__":
     unittest.main()

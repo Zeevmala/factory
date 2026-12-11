@@ -287,6 +287,7 @@ if ($useGitHub) {
         Write-Host "GitHub ($slug):"
         $labels = [ordered]@{
             'needs-triage'      = @('C5DEF5', 'Factory: not yet sorted')
+            'proposal'          = @('BFD4F2', 'Factory: proposed by the daily check; label ready-for-agent to approve')
             'needs-info'        = @('D876E3', 'Factory: the run has a question')
             'ready-for-agent'   = @('0E8A16', 'Factory: ready to build')
             'agent-in-progress' = @('FBCA04', 'Factory: a run is building this')

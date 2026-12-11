@@ -1,0 +1,50 @@
+{
+  "audited_at": "2026-12-08T21:45:00Z",
+  "audited_sha": "73cfceb",
+  "overall": "B+",
+  "departments": {
+    "cartography_ux": {
+      "grade": "B",
+      "evidence": "Basemap built from tokens with 16 passing contrast and colour-vision tests; English only; the Cartowolf copy is the v1 release, one major version behind main."
+    },
+    "web_app": {
+      "grade": "A-",
+      "evidence": "npm ci, typecheck, lint, 57 tests and build pass; strict TypeScript; no ESLint or DOM tests; src/main.ts ships window.__map."
+    },
+    "platform_delivery": {
+      "grade": "B",
+      "evidence": "pages.yml runs the gate then deploys; no CSP, no LICENSE file, og:image is relative; live URL not verified."
+    },
+    "data_pipeline": {
+      "grade": "B",
+      "evidence": "Every generated file has a script and a credited source; the network build scripts are manual."
+    },
+    "spatial_quality": {
+      "grade": "B+",
+      "evidence": "Great-circle maths holds to 1.3e-6 m over 200,000 seeded round trips; no property tests; 21 of 131 breaks have a sea share under 0.2 in data/windows.json."
+    },
+    "factory_adoption": {
+      "grade": "A-",
+      "evidence": "Caller and .factory match the v1 release; the caller lacks statuses: write, which the main review workflow needs."
+    },
+    "project_mgmt": {
+      "grade": "C",
+      "evidence": "One commit, no tickets or milestones; six follow-up slices exist only as prose in docs/designs/2026-12-02-surf-map.md."
+    }
+  },
+  "release": {
+    "verdict": "ready-with-fixes",
+    "blockers": [
+      "LICENSE file missing while package.json says MIT",
+      "og:image is relative",
+      "window.__map in the production build"
+    ]
+  },
+  "next": [
+    "File the six follow-up slices as tickets",
+    "Add statuses: write to the caller before v1 moves",
+    "LICENSE, absolute og:image, CSP, drop window.__map",
+    "Coast check against Natural Earth in the gate",
+    "fast-check property tests for the spherical maths"
+  ]
+}
