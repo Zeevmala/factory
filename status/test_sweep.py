@@ -229,5 +229,58 @@ class Audits(unittest.TestCase):
         self.assertIn("web_app: A. gate passes", page)
 
 
+
+NOW = datetime(2026, 12, 11, 12, 0, tzinfo=timezone.utc)
+
+
+class Trend(unittest.TestCase):
+    def test_commits_fall_into_weeks_oldest_first(self) -> None:
+        dates = [
+            datetime(2026, 12, 11, 9, 0, tzinfo=timezone.utc),
+            datetime(2026, 12, 5, 9, 0, tzinfo=timezone.utc),
+            datetime(2026, 12, 4, 9, 0, tzinfo=timezone.utc),
+            datetime(2026, 10, 1, 9, 0, tzinfo=timezone.utc),
+        ]
+        self.assertEqual(sweep.weekly_buckets(dates, NOW, weeks=3), [0, 1, 2])
+
+    def test_no_commits_is_a_flat_line_of_the_right_length(self) -> None:
+        self.assertEqual(sweep.weekly_buckets([], NOW), [0] * sweep.TREND_WEEKS)
+
+
+class Delivery(unittest.TestCase):
+    def test_deploys_and_fail_rate_count_only_the_window(self) -> None:
+        runs = [
+            run(1, "success", "2026-12-10T00:00:00Z", "Deploy to Pages"),
+            run(1, "success", "2026-10-01T00:00:00Z", "Deploy to Pages"),
+            run(2, "failure", "2026-12-09T00:00:00Z", "CI"),
+            run(2, "success", "2026-12-08T00:00:00Z", "CI"),
+            run(2, "cancelled", "2026-12-07T00:00:00Z", "CI"),
+        ]
+        got = sweep.delivery_from_runs(runs, NOW)
+        self.assertEqual((got["deploys"], got["runs"], got["run_fail_rate"]), (1, 3, 0.33))
+        self.assertEqual(got["last_deploy_at"], "2026-12-10T00:00:00Z")
+
+    def test_a_failed_deploy_is_not_a_deploy(self) -> None:
+        got = sweep.delivery_from_runs([run(1, "failure", "2026-12-10T00:00:00Z", "pages build")], NOW)
+        self.assertEqual((got["deploys"], got["last_deploy_at"]), (0, None))
+
+    def test_no_runs_has_no_fail_rate(self) -> None:
+        self.assertIsNone(sweep.delivery_from_runs([], NOW)["run_fail_rate"])
+
+    def test_no_workflow_named_for_deploying_is_unknown_not_zero(self) -> None:
+        self.assertIsNone(sweep.delivery_from_runs([run(2, "success", "2026-12-08T00:00:00Z", "Web CI")], NOW)["deploys"])
+
+    def test_median_lead_time_of_recently_merged_pull_requests(self) -> None:
+        pulls = [
+            {"created_at": "2026-12-09T00:00:00Z", "merged_at": "2026-12-09T02:00:00Z"},
+            {"created_at": "2026-12-01T00:00:00Z", "merged_at": "2026-12-02T00:00:00Z"},
+            {"created_at": "2026-12-01T00:00:00Z", "merged_at": None},
+            {"created_at": "2026-09-01T00:00:00Z", "merged_at": "2026-09-02T00:00:00Z"},
+        ]
+        self.assertEqual(sweep.lead_time_from_pulls(pulls, NOW), {"merged_prs": 2, "median_lead_hours": 13.0})
+
+    def test_nothing_merged_has_no_lead_time(self) -> None:
+        self.assertEqual(sweep.lead_time_from_pulls([], NOW), {"merged_prs": 0, "median_lead_hours": None})
+
 if __name__ == "__main__":
     unittest.main()
