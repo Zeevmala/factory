@@ -458,10 +458,13 @@ def sweep_repository(repo: dict[str, Any], now: datetime, hub: str = "") -> Repo
     status.description = str(repo.get("description") or "").strip()[:200] or None
     pages_url = None
     if repo.get("has_pages") and not status.homepage:
+        # The Pages API knows a custom domain. Where it cannot be read, the default project
+        # address is the best guess; that is not a failed sweep, so nothing goes in errors.
+        owner, _, name = full_name.partition("/")
         try:
             pages_url = str(gh_api(f"repos/{full_name}/pages").get("html_url") or "") or None
-        except GitHubError as exc:
-            status.errors.append(f"pages: {exc}")
+        except GitHubError:
+            pages_url = f"https://{owner.lower()}.github.io/{name}/"
     status.live_url = live_url_of(status.homepage, status.description, pages_url)
 
     try:
