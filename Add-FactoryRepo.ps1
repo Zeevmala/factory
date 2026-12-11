@@ -315,8 +315,14 @@ if ($useGitHub) {
             $hasSecret = Set-FactorySecret -Slug $slug
 
             # The weekly curate run reads every repo listed here. Published by the next Deploy-Factory.ps1.
+            # This repository is public and the curate run reads public repositories only,
+            # so a private repo is never listed: its name would be published for nothing.
             $projectsFile = Join-Path $kit 'brain/projects.txt'
-            if (Test-Path -LiteralPath $projectsFile) {
+            $visibility = (Invoke-Native gh @('repo', 'view', '--json', 'visibility', '--jq', '.visibility') | Select-Object -First 1).Trim()
+            if ($visibility -ne 'PUBLIC') {
+                Write-Host "  = $slug is $($visibility.ToLower()): not added to brain/projects.txt"
+            }
+            elseif (Test-Path -LiteralPath $projectsFile) {
                 Add-LineIfMissing -Path $projectsFile -Line $slug
             }
 
