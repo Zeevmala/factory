@@ -27,6 +27,7 @@ import argparse
 import concurrent.futures
 import json
 import os
+import re
 import subprocess
 import sys
 from dataclasses import asdict, dataclass, field
@@ -118,6 +119,7 @@ class RepoStatus:
     errors: list[str] = field(default_factory=list)
     homepage: str | None = None
     description: str | None = None
+    live_url: str | None = None
     oldest_pr_days: int | None = None
     open_pr_list: list[dict[str, Any]] = field(default_factory=list)
     commits_weekly: list[int] = field(default_factory=list)
@@ -346,7 +348,7 @@ def build_scorecard(status: RepoStatus, paths: frozenset[str], *, uses_factory: 
             ("own CI workflow", bool(own_workflows)),
             ("CI passing on the default branch", status.ci == "passing"),
             ("deploy target configured", deploy),
-            ("live URL on the repository", bool(status.homepage)),
+            ("live URL on the repository", bool(status.live_url)),
             ("dependency updates automated", _has(paths, "dependabot.yml", "renovate.json")),
         ],
         "quality": [
@@ -424,6 +426,20 @@ def attach_audit(status: RepoStatus, audit: dict[str, Any] | None) -> None:
     status.audit = {**audit, "stale": bool(head) and not sha.startswith(str(head)) and not str(head).startswith(sha)}
 
 
+URL_IN_TEXT = re.compile(r"https?://[^\s<>()\[\]\"']+")
+
+
+def live_url_of(homepage: str | None, description: str | None, pages_url: str | None) -> str | None:
+    """Where the project can be seen: the repository's website field, else the first URL in its
+    description, else its GitHub Pages address. Many repositories put the site in the description."""
+    if homepage:
+        return homepage
+    match = URL_IN_TEXT.search(description or "")
+    if match:
+        return match.group(0).rstrip(".,;:!?")
+    return pages_url or None
+
+
 def sweep_repository(repo: dict[str, Any], now: datetime, hub: str = "") -> RepoStatus:
     """Collect one repository. A failed call is recorded in ``errors``; the rest still runs."""
     full_name = str(repo["full_name"])
@@ -440,6 +456,13 @@ def sweep_repository(repo: dict[str, Any], now: datetime, hub: str = "") -> Repo
         status.days_since_push = (now - parse_time(status.pushed_at)).days
     status.homepage = str(repo.get("homepage") or "").strip() or None
     status.description = str(repo.get("description") or "").strip()[:200] or None
+    pages_url = None
+    if repo.get("has_pages") and not status.homepage:
+        try:
+            pages_url = str(gh_api(f"repos/{full_name}/pages").get("html_url") or "") or None
+        except GitHubError as exc:
+            status.errors.append(f"pages: {exc}")
+    status.live_url = live_url_of(status.homepage, status.description, pages_url)
 
     try:
         since = (now - timedelta(days=7 * TREND_WEEKS)).strftime("%Y-%m-%dT%H:%M:%SZ")

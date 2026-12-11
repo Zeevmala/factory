@@ -136,7 +136,21 @@ FULL = frozenset(
 
 
 def active(**overrides: Any) -> sweep.RepoStatus:
-    return status(ci="passing", commits_30d=10, homepage="https://example.test", **overrides)
+    return status(ci="passing", commits_30d=10, homepage="https://example.test", live_url="https://example.test", **overrides)
+
+
+class LiveUrl(unittest.TestCase):
+    def test_the_website_field_wins(self) -> None:
+        self.assertEqual(sweep.live_url_of("https://a.test", "see https://b.test", "https://c.test"), "https://a.test")
+
+    def test_a_url_in_the_description_is_used_without_trailing_punctuation(self) -> None:
+        self.assertEqual(sweep.live_url_of(None, "Live map (https://b.test/app/).", None), "https://b.test/app/")
+
+    def test_github_pages_is_the_last_resort(self) -> None:
+        self.assertEqual(sweep.live_url_of(None, "A map of things", "https://o.github.io/r/"), "https://o.github.io/r/")
+
+    def test_nothing_known_is_none(self) -> None:
+        self.assertIsNone(sweep.live_url_of(None, None, None))
 
 
 class Scorecard(unittest.TestCase):
