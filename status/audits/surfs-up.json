@@ -1,50 +1,50 @@
 {
-  "audited_at": "2026-12-08T21:45:00Z",
-  "audited_sha": "73cfceb",
+  "audited_at": "2026-12-12T19:30:00Z",
+  "audited_sha": "209ba14",
   "overall": "B+",
   "departments": {
     "cartography_ux": {
       "grade": "B",
-      "evidence": "Basemap built from tokens with 16 passing contrast and colour-vision tests; English only; the Cartowolf copy is the v1 release, one major version behind main."
+      "evidence": "No source change since 73cfceb: 16 design tests pass; index.html still lang=en with no Hebrew or RTL; design/cartowolf/VERSION is f9682fc (v1), 194 token lines behind factory main."
     },
     "web_app": {
       "grade": "A-",
-      "evidence": "npm ci, typecheck, lint, 57 tests and build pass; strict TypeScript; no ESLint or DOM tests; src/main.ts ships window.__map."
+      "evidence": ".factory/check.sh exit 0: typecheck, colour lint, 16 + 41 tests, build. src/main.ts:100 still ships window.__map; no ESLint, no DOM or browser test."
     },
     "platform_delivery": {
       "grade": "B",
-      "evidence": "pages.yml runs the gate then deploys; no CSP, no LICENSE file, og:image is relative; live URL not verified."
+      "evidence": "Status sweep shows 3 Pages deploys, last success 2026-12-11. Still no LICENSE file, index.html:11 og:image relative, no CSP meta, no dependency update automation."
     },
     "data_pipeline": {
       "grade": "B",
-      "evidence": "Every generated file has a script and a credited source; the network build scripts are manual."
+      "evidence": "Unchanged: spots.geojson and surf tokens are checked in the gate; land.geojson, reefs.geojson and windows.json are not; mapshaper on a caret range."
     },
     "spatial_quality": {
       "grade": "B+",
-      "evidence": "Great-circle maths holds to 1.3e-6 m over 200,000 seeded round trips; no property tests; 21 of 131 breaks have a sea share under 0.2 in data/windows.json."
+      "evidence": "Unchanged: no fast-check in package.json; destination() still duplicated in scripts/build-windows.mjs:28; 21 of 131 breaks have seaShare under 0.2 in data/windows.json."
     },
     "factory_adoption": {
       "grade": "A-",
-      "evidence": "Caller and .factory match the v1 release; the caller lacks statuses: write, which the main review workflow needs."
+      "evidence": "a276927 added statuses: write; factory.yml, CLAUDE.md block and docs/brain/README.md now equal factory main; repo listed in brain/projects.txt. lessons/ empty, design unapproved."
     },
     "project_mgmt": {
-      "grade": "C",
-      "evidence": "One commit, no tickets or milestones; six follow-up slices exist only as prose in docs/designs/2026-12-02-surf-map.md."
+      "grade": "C+",
+      "evidence": "Status sweep 2026-12-12: 3 open issues labelled proposal, PR #2 open 4 days, 2 merged PRs. No ready-for-agent ticket, no milestone; SITEMAP.md still awaits approval."
     }
   },
   "release": {
     "verdict": "ready-with-fixes",
     "blockers": [
-      "LICENSE file missing while package.json says MIT",
-      "og:image is relative",
-      "window.__map in the production build"
+      "LICENSE file missing while package.json says MIT (the fix sits in open PR #2, not on main)",
+      "og:image is relative and there is no og:url",
+      "window.__map in the production build (src/main.ts:100)"
     ]
   },
   "next": [
-    "File the six follow-up slices as tickets",
-    "Add statuses: write to the caller before v1 moves",
-    "LICENSE, absolute og:image, CSP, drop window.__map",
-    "Coast check against Natural Earth in the gate",
-    "fast-check property tests for the spherical maths"
+    "Owner: review and merge or close PR #2 (site link, property tests, MIT licence), open 4 days",
+    "Owner: approve the design in SITEMAP.md and relabel the 3 proposal issues ready-for-agent",
+    "Absolute og:image plus og:url, CSP meta for the two tile hosts, gate window.__map on DEV",
+    "Offline coast check: every break within a set distance of the Natural Earth coast, in the gate",
+    "Hebrew interface and RTL slice (fonts already bundled)"
   ]
 }

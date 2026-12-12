@@ -1,49 +1,49 @@
 {
-  "audited_at": "2026-12-08T21:45:00Z",
-  "audited_sha": "fc1f0dc",
+  "audited_at": "2026-12-12T19:30:00Z",
+  "audited_sha": "d061708",
   "overall": "B",
   "departments": {
     "cartography_ux": {
       "grade": "B",
-      "evidence": "log1p density on one domain with a truthful legend, keyboard and mobile handled; no Cartowolf tokens; no OSM credit for Nominatim."
+      "evidence": "src/ unchanged since fc1f0dc: sound log1p/Inferno legend; still no OSM credit or data-modified note in Attribution.tsx, no Cartowolf tokens, English only."
     },
     "web_app": {
       "grade": "A",
-      "evidence": "typecheck, lint, 382 tests and build pass; render gate on every pull request."
+      "evidence": "bash .factory/check.sh exit 0: eslint clean, 27 files / 382 tests pass, tsc -b and vite build pass; render gate still in ci.yml."
     },
     "platform_delivery": {
       "grade": "B",
-      "evidence": "CI and Pages deploy with a live check; no CSP, Dependabot or LICENSE file; npm audit shows 30 advisories."
+      "evidence": "Deploy run of 2026-12-11 green incl. verify-live; still no LICENSE, meta CSP or dependabot.yml; npm audit 30 advisories (12 prod); actions pinned by tag."
     },
     "data_pipeline": {
       "grade": "B",
-      "evidence": "Reproducible DuckDB scripts and a data gate that reads every tile; 686 MB of tiles committed to git; refresh is manual."
+      "evidence": "verify:data ALL PASS (15,177 files, 684 MB in git); pipeline/requirements.txt still >= ranges, no lock; no scheduled check:freshness."
     },
     "spatial_quality": {
       "grade": "B",
-      "evidence": "Global total conserved across H3 r4 to r8; 18 antimeridian cells in overview.parquet store a wrong longitude; density divides by nominal cell area."
+      "evidence": "public/ and pipeline/ unchanged: 18 antimeridian cells in overview.parquet and nominal-area density remain; fixes still only on open PR #4."
     },
     "factory_adoption": {
-      "grade": "D",
-      "evidence": "No caller, .factory or project brain; a separate PROMPT.md and specs/TODO.md loop is in place."
+      "grade": "B-",
+      "evidence": "factory.yml, .factory/* and docs/brain added (PR #8), scheduled Factory run green; PROMPT.md/Invoke-RalphLoop.ps1/specs/TODO.md loop remains, DECISIONS.md empty, no Cartowolf."
     },
     "project_mgmt": {
-      "grade": "B",
-      "evidence": "Active, but only on PR #4 (39 commits ahead); main unchanged since 2026-11-25."
+      "grade": "B-",
+      "evidence": "PR #4 (39 commits, 573 files) untouched since 2026-12-05 and now conflicts with main (mergeable_state dirty); issues #5-#7 are proposals, none ready-for-agent."
     }
   },
   "release": {
     "verdict": "ready-with-fixes",
     "blockers": [
-      "PR #4 holds the antimeridian and true-area fixes",
-      "LICENSE file, OSM credit and data-modified note missing"
+      "PR #4 (antimeridian repair, true cell area, data disclosure) is unmerged and now conflicts with main",
+      "LICENSE file, OSM/Nominatim credit and data-modified note missing"
     ]
   },
   "next": [
-    "Review and merge PR #4",
-    "Move the r7 and r8 tiles out of git",
-    "Adopt the factory caller and retire the separate loop",
-    "LICENSE, OSM credit, CSP, npm audit fix",
-    "Scheduled freshness check"
+    "Rebase PR #4 on main, resolve conflicts, review and merge; confirm verify-live (owner review)",
+    "Issue #6: LICENSE, OSM credit, modified note, meta CSP, npm audit fix, Dependabot",
+    "Issue #7: retire the Ralph loop files and migrate knowledge/ into docs/brain",
+    "Issue #5: move r7 and r8 tile pyramids out of git (owner decision on host and history)",
+    "Scheduled check:freshness workflow and a locked pipeline/requirements.txt"
   ]
 }

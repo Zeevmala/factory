@@ -1,0 +1,31 @@
+{
+  "audited_at": "2026-12-12T19:30:00Z",
+  "audited_sha": "dc3abea",
+  "overall": "B-",
+  "departments": {
+    "cartography_ux": {"grade": "C", "evidence": "No change in src/ since a3923b7: grep for cartowolf/--cw- is empty, no overlay legend, src/index.css has no media queries, index.html lang=he dir=ltr, title bike-nav."},
+    "web_app": {"grade": "A-", "evidence": "bash .factory/check.sh exit 0: eslint clean, 10 files / 242 tests pass, tsc -b + vite build ok; still one 1,319.97 kB chunk, no component or store tests."},
+    "platform_delivery": {"grade": "C+", "evidence": "Pages now enabled; manual Deploy run 49007137727 green incl. live 206 range check. Automatic deploy still unproven (last workflow_run failed 11 Dec); unpkg RTL script, no CSP, 3 critical dev advisories, no LICENSE."},
+    "data_pipeline": {"grade": "B+", "evidence": "pipeline/ unchanged: extract pinned 261118 with md5 allowlist, now 24 days old; no freshness job, no mirror of the pinned file; audit/tlv-bike-data branch still unmerged."},
+    "spatial_quality": {"grade": "A-", "evidence": "src/lib unchanged; haversine and axis-order tests pass in the gate; routing.yml gates not re-run since 2 Dec (no routing change). Review checklist now encodes CRS and geodesic rules."},
+    "factory_adoption": {"grade": "C+", "evidence": "PR #11 added factory.yml@v1, .factory/*, docs/brain, docs/designs; listed in projects.txt. But the old scheduled loop is still enabled and firing, brain is empty, no ticket has run, no Cartowolf, GLOSSARY.md missing."},
+    "project_mgmt": {"grade": "B-", "evidence": "Issues #8-#10 and factory labels now exist, but all three are untriaged proposals; PR #7 open 16 days and now conflicting (mergeable_state dirty); PROJECT_STATE.md header still dated 2026-11-18."}
+  },
+  "release": {
+    "verdict": "not-ready",
+    "blockers": [
+      "No routing backend: no Valhalla host chosen, ROUTING_URL unset, so the deployed site is view-only (owner: decision and money)",
+      "View-only map has no legend for the bike overlay, title is bike-nav, no English, no phone layout",
+      "Third-party script from unpkg with no integrity pin and no CSP",
+      "Public repository has no LICENSE file",
+      "No search or geocoder; origin and destination by tap only"
+    ]
+  },
+  "next": [
+    "Owner: disable the scheduled task 'bike-nav factory tick' and delete PROMPT.md, Invoke-RalphLoop.ps1, .claude/loop.md and loop wording in CLAUDE.md/README (issue #8 remainder)",
+    "Owner: settle PR #7 (now conflicting): re-open ratchet + judge guard as a fresh PR, drop auto-merge, turn the three LTS v0 items into issues",
+    "Add an always-on overlay legend, fix dir/lang/title, and move colours to Cartowolf tokens (issue #10)",
+    "Self-host the RTL text plugin and add a CSP meta tag; prove the automatic deploy with one green workflow_run (issue #9, static part)",
+    "Fill docs/brain: dated decisions from docs/architecture.md, three lesson files, GLOSSARY.md; then run one small ticket end to end"
+  ]
+}

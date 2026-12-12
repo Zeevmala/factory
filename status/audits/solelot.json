@@ -1,50 +1,50 @@
 {
-  "audited_at": "2026-12-08T21:45:00Z",
-  "audited_sha": "f2222dd",
+  "audited_at": "2026-12-12T19:30:00Z",
+  "audited_sha": "60a21a4",
   "overall": "B+",
   "departments": {
     "cartography_ux": {
       "grade": "B+",
-      "evidence": "Hebrew RTL, skip link, ARIA, reduced motion and 44 px targets in style.css; cartowolf/tokens.css is 194 lines behind design/dist."
+      "evidence": "No UI change since f2222dd. Colour check passes; cartowolf/tokens.css now 223 diff lines behind design/dist (was 194), pin token --cw-data-cat-3 still differs upstream (issue #31 open)."
     },
     "web_app": {
       "grade": "B+",
-      "evidence": "Gate passes in 12.7 s; 106 node tests, 224 and 121 browser checks, 3572 locations valid; app.js is one 1,752-line untyped script."
+      "evidence": "bash .factory/check.sh: GATE PASSED in 12.1 s (106 node tests, 224+121 browser checks). app.js unchanged: one 1,752-line untyped global script, no linter."
     },
     "platform_delivery": {
-      "grade": "C+",
-      "evidence": "Solid PWA, vendored Leaflet, tight meta CSP; no CI at all, so every push deploys ungated; no HTTP security headers, robots.txt or 404 page."
+      "grade": "B",
+      "evidence": ".github/workflows/ci.yml runs the gate on PR and push (3 runs green), master protected, vercel.json sets headers; no robots.txt/sitemap/404, index.html still points at Pages URL."
     },
     "data_pipeline": {
       "grade": "B",
-      "evidence": "scraper.js has save guards, overrides and 32 validator checks; refresh is manual, data fetched 2026-11-28; a refresh fails gate step 9 on data_meta.json."
+      "evidence": "Unchanged: data_meta.json fetched_at 2026-11-28 (14 days), no refresh workflow, check.sh step 9 still exempts only locations.json (issue #30 open)."
     },
     "spatial_quality": {
       "grade": "B+",
-      "evidence": "Haversine checked (Tel Aviv to Jerusalem 53.89 km); bounds validated in scraper and app."
+      "evidence": "No change to app.js, scraper.js or locations.json since f2222dd; validate_data.js: ALL CHECKS PASSED (3572 locations), 8 city-name pairs warned."
     },
     "factory_adoption": {
-      "grade": "C",
-      "evidence": ".factory, designs, brain and cartowolf present; no .github/workflows, so no caller, no factory labels and no gate in CI."
+      "grade": "B+",
+      "evidence": "factory.yml identical to caller, 9 factory labels, listed in brain/projects.txt, CLAUDE.md block and brain README match caller; Cartowolf copy stale, no ticket built by the factory yet."
     },
     "project_mgmt": {
-      "grade": "B-",
-      "evidence": "Five pull requests merged 11-23 to 12-02; no open tickets and no written next milestone."
+      "grade": "B",
+      "evidence": "PRs #28 and #32 merged 12-11; issues #29-#31 open but labelled proposal, none ready-for-agent; docs/designs/SITEMAP.md still says slices are open; no next-milestone file."
     }
   },
   "release": {
     "verdict": "ready-with-fixes",
     "blockers": [
-      "Domain not chosen: og:url, og:image and canonical hard-code the Pages URL",
-      "No CI: deploys are not gated",
-      "Old Pages origin and its service worker need a retirement plan"
+      "Domain not chosen: og:url, og:image, canonical and twitter:image in index.html still hard-code zeevmala.github.io/solelot (issue #29, owner)",
+      "No DECISIONS.md entry for the move to Vercel, and vercel.json headers never checked on a real deploy",
+      "Old Pages origin and its service worker still need a retirement plan"
     ]
   },
   "next": [
-    "Add CI for the gate and the factory caller",
-    "Vercel launch: vercel.json headers, .vercelignore, URLs, cache bump",
-    "Weekly data refresh by pull request",
-    "Retire the Pages origin with a redirect and a self-unregistering worker",
-    "Update the Cartowolf copy and remap the pin colour"
+    "Issue #29: Vercel launch URLs, robots.txt, sitemap.xml, 404.html, cache bump, DECISIONS entry (owner picks the domain)",
+    "Issue #30: weekly data refresh by pull request, and exempt data_meta.json in gate step 9",
+    "Gate: check vercel.json parses and its CSP matches the meta CSP; fix step 6e host regex",
+    "Issue #31: update the Cartowolf copy and remap the pin to a green token (owner picks the colour)",
+    "Promote #29-#31 to ready-for-agent and mark both designs built in docs/designs/SITEMAP.md"
   ]
 }

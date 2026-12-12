@@ -1,19 +1,19 @@
 {
-  "audited_at": "2026-12-08T21:45:00Z",
-  "audited_sha": "19db6d9",
-  "overall": "B",
+  "audited_at": "2026-12-12T19:30:00Z",
+  "audited_sha": "ecb71a8",
+  "overall": "B+",
   "departments": {
     "cartography_ux": {
       "grade": "B-",
-      "evidence": "en/he key parity 83/83 and jsx-a11y lint; no Cartowolf tokens, 60 hand-written colours by check-colors.mjs; legal pages English only."
+      "evidence": "Unchanged: 0 --cw- references in apps/web, --live-gray #555 at live-midpoint.css:19, basemap mapbox dark-v11 (LiveMap.tsx:35), privacy/terms lang=en only. Issue #125 open."
     },
     "web_app": {
       "grade": "A-",
-      "evidence": "eslint, prettier, tsc, 682 unit tests and the build pass; e2e and rules tests not run."
+      "evidence": "check.sh app part passes at HEAD: eslint, prettier, tsc, 682 tests in 41 files, build. test:coverage still has no coverage provider; ESLint 8."
     },
     "platform_delivery": {
-      "grade": "B",
-      "evidence": "web.yml covers lint to deploy with CSP and HSTS in firebase.json; main red since 2026-12-02 on npm audit (websocket-driver 0.8.0), so no deploy can run."
+      "grade": "B+",
+      "evidence": "Web CI green on ecb71a8, all 8 jobs incl. e2e, lighthouse, deploy; npm audit exits 0. Still: desktop Lighthouse preset, perf at warn, mapbox chunk 1,938 kB, FIREBASE_TOKEN."
     },
     "data_pipeline": {
       "grade": "n/a",
@@ -21,28 +21,29 @@
     },
     "spatial_quality": {
       "grade": "A-",
-      "evidence": "3D-vector centroid, haversine, antimeridian and pole tests; sphericalMidpoint returns lng 185 across the antimeridian (unused in production)."
+      "evidence": "Unchanged: geo-math.ts sphericalMidpoint (line 18) still returns unnormalised lng and is unused in production; no fast-check in package.json."
     },
     "factory_adoption": {
-      "grade": "D",
-      "evidence": "Nothing on main; the caller and .factory sit in draft PR #115, open since 2026-11-12 and missing statuses: write."
+      "grade": "B",
+      "evidence": "PR #115 merged (30ebae9): factory.yml equals the caller, .factory/ and docs/brain/ on main, scheduled Factory run green. No Cartowolf tokens; DECISIONS.md and lessons/ empty; no ticket built yet."
     },
     "project_mgmt": {
       "grade": "B",
-      "evidence": "Five merges 11-25 to 12-02 and a store design draft; no open issues; a green fix branch with no pull request."
+      "evidence": "Three open issues (#124-126) but all labelled proposal, none ready-for-agent; review-fix branch still has no PR (2 ahead, 3 behind main); 28 remote branches."
     }
   },
   "release": {
     "verdict": "ready-with-fixes",
     "blockers": [
-      "main CI red: npm audit fails on websocket-driver, every later job is skipped"
+      "--live-gray #555 contrast on the dark UI (issue #125)",
+      "privacy.html and terms.html are English only in a Hebrew/English app"
     ]
   },
   "next": [
-    "Bump websocket-driver to 0.8.3 in apps/web/package-lock.json",
-    "Open a pull request for the green fix branch",
-    "Refresh and merge PR #115",
-    "Cartowolf tokens and the --live-gray contrast",
-    "Stored destination and wake lock (store-beta slices)"
+    "Open a PR for claude/gallant-babbage-83re66 rebased on main (issue #124)",
+    "Fix --live-gray contrast and adopt Cartowolf tokens in live-midpoint.css (issue #125)",
+    "Owner: record the store-route decision in docs/brain/DECISIONS.md and label the first slice ready-for-agent (issue #126)",
+    "Add Hebrew privacy and terms pages",
+    "Prune merged remote branches and add @vitest/coverage-v8"
   ]
 }
