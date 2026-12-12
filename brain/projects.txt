@@ -6,3 +6,4 @@ Zeevmala/surfs-up
 Zeevmala/solelot
 Zeevmala/darkmap
 Zeevmala/world-population-globe
+Zeevmala/bike-nav
