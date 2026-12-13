@@ -133,3 +133,26 @@ test("page-check records skip, not pass, when the browser is missing", () => {
   const r = JSON.parse(readFileSync(out, "utf8"));
   assert.deepEqual(r.checks.map((c) => c.status), ["skip", "skip", "skip"]);
 });
+
+test("page-check records skip when Playwright is installed but its browser will not launch", () => {
+  const dir = mkdtempSync(join(tmpdir(), "evals-page-"));
+  const tools = join(dir, "tools");
+  const pkg = (name, body) => {
+    const p = join(tools, "node_modules", name);
+    mkdirSync(p, { recursive: true });
+    writeFileSync(join(p, "package.json"), JSON.stringify({ name, main: "index.js" }));
+    writeFileSync(join(p, "index.js"), body);
+  };
+  writeFileSync(join(dir, "index.html"), "<canvas></canvas>");
+  mkdirSync(tools, { recursive: true });
+  writeFileSync(join(tools, "package.json"), "{}");
+  pkg("playwright", "exports.chromium = { launch: async () => { throw new Error(\"Executable doesn't exist\"); } };");
+  pkg("@axe-core/playwright", "exports.default = class {}; exports.AxeBuilder = exports.default;");
+  const out = join(dir, "evals.json");
+  const run = spawnSync(process.execPath, [bin("page-check.mjs"), "--dir", dir, "--prefix", "design.home", "--out", out],
+    { encoding: "utf8", env: { ...process.env, EVALS_TOOLS: tools } });
+  assert.equal(run.status, 0, run.stderr);
+  const r = JSON.parse(readFileSync(out, "utf8"));
+  assert.deepEqual(r.checks.map((c) => c.status), ["skip", "skip", "skip"]);
+  assert.match(r.checks[0].evidence, /would not launch/);
+});

@@ -69,7 +69,13 @@ const origin = `http://127.0.0.1:${server.address().port}`;
 const target = `${origin}${base}${pagePath.replace(/^\//, "")}`;
 mkdirSync(shots, { recursive: true });
 
-const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader", "--ignore-gpu-blocklist"] });
+let browser;
+try {
+  browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader", "--ignore-gpu-blocklist"] });
+} catch (err) {
+  server.close();
+  skip(`browser would not launch: ${String(err.message || err).split("\n")[0].slice(0, 160)}`);
+}
 const consoleErrors = [];
 const a11y = [];
 const map = [];
