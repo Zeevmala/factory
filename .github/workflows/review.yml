@@ -44,8 +44,24 @@ jobs:
       group: factory-review-${{ github.repository }}-${{ inputs.pr_number }}
       cancel-in-progress: true
     steps:
+      # Without a token the reviewer cannot run. Skip quietly: no comment, label or
+      # factory/review status, so a repo without a token is not flagged on every PR.
+      - name: Check for a review token
+        id: token
+        env:
+          OAUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -n "$OAUTH" ] || [ -n "$API_KEY" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY secret in this repository; review skipped."
+          fi
+
       - name: Resolve PR
         id: pr
+        if: steps.token.outputs.ok == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -64,6 +80,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Checkout PR head
+        if: steps.token.outputs.ok == 'true'
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: ${{ steps.pr.outputs.sha }}
@@ -71,6 +88,7 @@ jobs:
           persist-credentials: false
 
       - name: Build review context
+        if: steps.token.outputs.ok == 'true'
         id: ctx
         env:
           GH_TOKEN: ${{ github.token }}
@@ -124,6 +142,7 @@ jobs:
 
       - name: Review
         id: claude
+        if: steps.token.outputs.ok == 'true'
         continue-on-error: true
         uses: anthropics/claude-code-action@4fa93a88de49bbef68b10eb15aabedf28ca0e1ed # v1.0.271
         with:
@@ -154,6 +173,7 @@ jobs:
             --allowedTools "Read,Glob,Grep,LS,Write,Bash(git diff:*),Bash(git log:*),Bash(git show:*)"
 
       - name: Post verdict
+        if: steps.token.outputs.ok == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
