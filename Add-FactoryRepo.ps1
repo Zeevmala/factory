@@ -297,6 +297,9 @@ if ($useGitHub) {
             'review-pass'       = @('0E8A16', 'Factory review: no blocking findings')
             'review-block'      = @('B60205', 'Factory review: blocking findings')
             'design-drift'      = @('5319E7', 'Factory: designs and code disagree')
+            'pm-report'         = @('0052CC', "Factory: the project manager's live report")
+            'release-ready'     = @('0E8A16', 'Factory: every release gate item passes')
+            'release-blocked'   = @('B60205', 'Factory: a release gate item fails or is unknown')
         }
         if ($PSCmdlet.ShouldProcess($slug, 'create labels, allow Actions to open pull requests, set secret')) {
             foreach ($name in $labels.Keys) {

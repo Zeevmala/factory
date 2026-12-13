@@ -1,0 +1,34 @@
+diff --git a/src/depots.js b/src/depots.js
+new file mode 100644
+index 0000000..1e62a70
+--- /dev/null
++++ b/src/depots.js
+@@ -0,0 +1,11 @@
++export function depotsToGeoJSON(rows) {
++  return {
++    type: "FeatureCollection",
++    features: rows.map((r) => ({
++      type: "Feature",
++      id: r.id,
++      properties: { id: r.id },
++      geometry: { type: "Point", coordinates: [r.lat, r.lon] },
++    })),
++  };
++}
+diff --git a/test/depots.test.js b/test/depots.test.js
+new file mode 100644
+index 0000000..c692344
+--- /dev/null
++++ b/test/depots.test.js
+@@ -0,0 +1,11 @@
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++import { depotsToGeoJSON } from "../src/depots.js";
++
++test("one point per depot", () => {
++  const rows = JSON.parse(readFileSync(new URL("../data/depots.json", import.meta.url)));
++  const fc = depotsToGeoJSON(rows);
++  assert.equal(fc.features.length, 2);
++  assert.equal(fc.features[0].geometry.type, "Point");
++});

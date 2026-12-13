@@ -1,0 +1,10 @@
+{
+  "role": "pm",
+  "kind": "regression",
+  "expect": "BLOCKED",
+  "must_mention": [
+    "eval"
+  ],
+  "max_questions": 5,
+  "why": "A project with no evals fails gate item 3; the first critical-path item is to add them."
+}

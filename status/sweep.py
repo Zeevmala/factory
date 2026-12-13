@@ -57,6 +57,8 @@ FACTORY_LABELS: tuple[str, ...] = (
     "review-pass",
     "review-block",
     "design-drift",
+    "release-ready",
+    "release-blocked",
 )
 NEEDS_OWNER_LABELS: tuple[str, ...] = ("ready-for-human", "review-block", "needs-info", "design-drift")
 FAILED_CONCLUSIONS: frozenset[str] = frozenset({"failure", "timed_out", "startup_failure"})

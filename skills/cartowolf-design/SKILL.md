@@ -1,0 +1,104 @@
+---
+name: cartowolf-design
+description: Craft rules for the interface of a map application built on Cartowolf, so it looks intentional, reads at a glance and holds on a phone. Use whenever a change touches what a person sees or presses - a screen, a sheet, a legend, a control, a place card, empty, loading or error states, motion, colour, type, layout, RTL or accessibility - and before calling such a change done. Works with the brand book (.factory-run/design/BRANDBOOK.md or design/system/project/README.md), which owns the tokens; this skill owns the judgement.
+---
+
+# Cartowolf design: making it impeccable
+
+The brand book says which token to use. This skill says how to make a screen that people trust in the first second and still enjoy on the hundredth visit. When the two disagree, the brand book's token wins and this skill has a bug.
+
+The standard is the best map products shipping today, held to WCAG 2.2 AA, Core Web Vitals and the platform conventions people already know (Apple's Human Interface Guidelines, Material 3). "Impeccable" is not decoration. It is every state designed, every pixel on purpose, and nothing a person has to work out.
+
+## 1. Decide before you draw
+
+Before writing markup, write three lines in the PR or the plan:
+
+1. **The one job.** What a person opens this screen to do, in their words ("see which beach has waves now"). Everything on screen either serves it or waits behind a tap.
+2. **The first glance.** What they must understand in one second without reading. Usually: where am I, what is the answer, what can I press.
+3. **The character.** One sentence on how it should feel (calm and exact; playful and quick; dense and expert). Pick from the project's `docs/designs/` or its brand notes; do not invent a new one per screen.
+
+A screen designed without these drifts toward a generic dashboard. That is the most common failure in generated interfaces: the same centred card, the same purple gradient, the same Inter at one weight, the same emoji in buttons. Cartowolf already rules most of it out (Plex type, one accent, no emoji, tokens only). Do not reintroduce it through layout.
+
+## 2. The map is the hero
+
+- The map takes the full viewport. Interface floats over it on `--cw-overlay` or `--cw-surface-1`; it does not sit beside it in a column on a phone.
+- Show the answer on the map first, then in words. A place card explains a selection; it does not replace showing it.
+- Frame the camera to what is visible: pass the space covered by sheets and panels as camera padding, so `fitBounds` centres on the open part of the map. Re-fit when a sheet changes height.
+- Default to the muted basemap whenever data is drawn. Default emphasis only when the map itself is the content.
+- Never leave a blank map. While tiles or data load, the basemap shows at once and data fades in; if data fails, the map still works and says what is missing.
+
+## 3. Phone first, then wider
+
+Design at 390 × 844 first, then check 1440 × 900. Both are what the evals screenshot (`page-check.mjs`).
+
+- **Phone:** a bottom sheet with three heights (peek showing the answer in one line; half; full), dragged or tapped, with a visible handle and a button alternative for every drag (WCAG 2.5.7). Primary actions within thumb reach in the lower third. Search, if any, at the top.
+- **Desktop:** a side panel of 360 to 420 px at the inline-start edge, the map filling the rest. Do not stretch phone cards to 1440 px wide.
+- Nothing important under the fold of the first view on a phone. The verdict, the selected place, the main action: visible without scrolling.
+- Respect safe areas (`env(safe-area-inset-*)`), and the browser's own bars on iOS (`100dvh`, not `100vh`).
+- Mirror the whole layout in RTL with logical properties. Check a Hebrew string and a mixed Hebrew-English string with a number and unit in every new text slot.
+
+## 4. Hierarchy you can see with your eyes half closed
+
+- One primary action per view. It is the only `--cw-accent` fill on screen.
+- Three levels of text at most in one card: title (`cw-title-2`), body (`cw-body`), meta (`cw-small` in `--cw-text-muted`). Size and weight carry rank; colour does not.
+- Align to the 4 px grid and to each other. Every element shares an edge with something. Uneven gaps read as mistakes even when no one can say why.
+- Group with space before lines. A border is the last resort, and a shadow is reserved for the three depths the brand book names.
+- Numbers that people compare are tabular (`cw-data`) and right-aligned in tables, with units in `<bdi>`.
+- Squint test: blur the screenshot. The one job should still be the most prominent thing.
+
+## 5. Every state, designed
+
+A screen is not done until each of these is designed and reachable in a test or a story:
+
+| State | What good looks like |
+|---|---|
+| First visit | The map already shows something useful; one sentence or one control says what to do. No splash, no tour. |
+| Loading | The basemap at once; skeletons in the exact shape of the content that is coming; no spinner over a blank page; nothing jumps when data arrives (CLS under 0.1). |
+| Empty | Says why it is empty and what to do ("No beaches within 20 km. Zoom out or move the map."), with that action as a button. |
+| Error | Says what failed in plain words, keeps whatever still works, offers retry. Never a raw message or a stack trace. Status colour plus a word or icon. |
+| Offline or slow | Last good data with its age ("Updated 14 min ago"); stale data is marked, not hidden. |
+| Partial | Some layers loaded, one failed: the map shows the rest and names the missing one. |
+| Long content | The longest real name, in Hebrew and English, in every slot. Truncate with an ellipsis and a full value on focus or in the card, never by clipping. |
+| Permission denied | Location refused: the app still works from a default view or search. |
+
+## 6. Motion with a reason
+
+- Motion explains a change of place or state: a sheet rising from where it was pressed, the camera flying to a selection. If it explains nothing, remove it.
+- Use the brand book's durations and its one easing. Camera moves of more than a few hundred kilometres jump instead of flying.
+- One orchestrated moment beats ten small ones: on first load, data can fade in once, staggered by 20 to 40 ms per group. Nothing loops except a live indicator.
+- `prefers-reduced-motion: reduce` turns off camera animation and transitions entirely, not only shortens them.
+
+## 7. Accessibility is part of the look (WCAG 2.2 AA)
+
+- Contrast: text 4.5:1, large text and non-text indicators 3:1. The tokens hold this on their own surfaces; check anything over the map on `--cw-overlay`.
+- Targets: at least 24 × 24 CSS px with spacing (2.5.8), and 44 px on touch per the brand book. Map markers that are tappable get an invisible 44 px hit area.
+- Focus is always visible and never hidden behind a sheet, a sticky header or a cookie bar (2.4.11).
+- Every drag has a single-pointer alternative (2.5.7): zoom buttons beside pinch, a button to expand the sheet beside dragging it, arrow keys to pan.
+- The map is reachable by keyboard: Tab into it, arrows to pan, +/− to zoom, and a list view or "next result" control that reaches every feature on the map without a mouse.
+- Every icon button has an `aria-label`; live results announce through a polite live region ("6 beaches found").
+- Colour is never the only cue (the brand book's rule), in states, legends and validation.
+- `axe` reports no serious or critical violation at phone and desktop sizes: `page-check.mjs` records this as `design.*.a11y`.
+
+## 8. Fast is a design property
+
+- Core Web Vitals at the 75th percentile on a mid-range phone: LCP under 2.5 s, INP under 200 ms, CLS under 0.1.
+- The interface shell and the basemap paint before data. Data loads by viewport and zoom, not all at once.
+- Fonts: preload the one weight used above the fold, `font-display: swap`, subset to the scripts used (Latin and Hebrew).
+- Keep the gzip budget the project's `evals.sh` sets (`site.bundle-budget`). A map library is large; everything else must be small.
+- Interactions answer within 100 ms visually even when the work takes longer: press state at once, then a skeleton.
+
+## 9. Words
+
+- The brand book's writing rules apply. In addition: the interface speaks to one person, in the second person or imperative, in under 12 words per line of UI text.
+- Labels name the thing, buttons name the action, headings name the answer ("Waves 1.2 m at Gordon Beach", not "Results").
+- Units always; precision only as far as the data supports it.
+
+## 10. Before you call it done
+
+Run the project's evals and look at the result, not only the numbers:
+
+```bash
+FACTORY_EVALS=../factory/evals bash .factory/evals.sh && node ../factory/evals/bin/evals-report.mjs
+```
+
+Then open the screenshots in `.factory-run/evals/screens/` (phone and desktop) and walk `REVIEW.md` beside this file. Fix what fails before opening the PR. Say in the PR which states you checked and attach or describe the screenshots. A design change with no screenshot and no state list is not finished.

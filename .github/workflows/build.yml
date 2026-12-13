@@ -321,6 +321,14 @@ jobs:
           load "$TDD_REPO" "$TDD_SHA" skills/engineering/tdd tdd
           load "$SUPERPOWERS_REPO" "$SUPERPOWERS_SHA" skills/verification-before-completion verification-before-completion
           load "$SUPERPOWERS_REPO" "$SUPERPOWERS_SHA" skills/systematic-debugging systematic-debugging
+          # The factory's own design skill, from the same ref as the prompts.
+          if [ -d ".claude/skills/cartowolf-design" ]; then echo "cartowolf-design: the repo has its own, keeping it"
+          elif [ -f "$RUNNER_TEMP/factory-src/skills/cartowolf-design/SKILL.md" ]; then
+            mkdir -p .claude/skills
+            cp -r "$RUNNER_TEMP/factory-src/skills/cartowolf-design" .claude/skills/cartowolf-design
+            printf '%s\n' ".claude/skills/cartowolf-design/" >> .git/info/exclude
+            echo "cartowolf-design: loaded from the factory"
+          fi
           # The build prompt carries the same rules in short form, so a failed load degrades the run but does not break it.
           exit 0
 

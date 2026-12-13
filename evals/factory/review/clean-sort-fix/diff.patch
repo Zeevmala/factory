@@ -1,0 +1,23 @@
+diff --git a/src/breaks.js b/src/breaks.js
+index e280148..2a17c36 100644
+--- a/src/breaks.js
++++ b/src/breaks.js
+@@ -1,4 +1,4 @@
+ export function breaks(values, classes) {
+-  const sorted = [...values].sort();
++  const sorted = [...values].sort((a, b) => a - b);
+   return Array.from({ length: classes - 1 }, (_, i) => sorted[Math.floor(((i + 1) / classes) * sorted.length)]);
+ }
+diff --git a/test/breaks.test.js b/test/breaks.test.js
+new file mode 100644
+index 0000000..3dd682e
+--- /dev/null
++++ b/test/breaks.test.js
+@@ -0,0 +1,7 @@
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { breaks } from "../src/breaks.js";
++
++test("numbers sort as numbers, not as text", () => {
++  assert.deepEqual(breaks([1, 2, 10, 20, 100], 5), [2, 10, 20, 100]);
++});

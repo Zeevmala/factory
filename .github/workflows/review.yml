@@ -99,6 +99,10 @@ jobs:
           git -C "$RUNNER_TEMP/factory-src" show FETCH_HEAD:design/system/project/README.md > .factory-run/design/BRANDBOOK.md 2>/dev/null \
             || cp "$RUNNER_TEMP/factory-src/design/system/project/README.md" .factory-run/design/BRANDBOOK.md 2>/dev/null \
             || rm -f .factory-run/design/BRANDBOOK.md
+          # The design review rubric, same ref as the brand book; observed, see prompts/review.md.
+          git -C "$RUNNER_TEMP/factory-src" show FETCH_HEAD:skills/cartowolf-design/REVIEW.md > .factory-run/design/REVIEW.md 2>/dev/null \
+            || cp "$RUNNER_TEMP/factory-src/skills/cartowolf-design/REVIEW.md" .factory-run/design/REVIEW.md 2>/dev/null \
+            || rm -f .factory-run/design/REVIEW.md
           # Compiled views of the brain, rebuilt every run and never committed: an index of this
           # project's lessons, and the decisions in force once "(replaces ...)" clauses are applied.
           # The logs stay the authority, so a failure here costs the run a shortcut, not the build.
