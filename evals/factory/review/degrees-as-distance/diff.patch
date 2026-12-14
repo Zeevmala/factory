@@ -1,0 +1,30 @@
+diff --git a/src/nearby.js b/src/nearby.js
+new file mode 100644
+index 0000000..59e89f6
+--- /dev/null
++++ b/src/nearby.js
+@@ -0,0 +1,9 @@
++const KM_PER_DEGREE = 111.32;
++
++export function distanceKm(a, b) {
++  return Math.hypot(a.lat - b.lat, a.lon - b.lon) * KM_PER_DEGREE;
++}
++
++export function within(user, stations, km) {
++  return stations.filter((s) => distanceKm(user, s) <= km);
++}
+diff --git a/test/nearby.test.js b/test/nearby.test.js
+new file mode 100644
+index 0000000..e9f253b
+--- /dev/null
++++ b/test/nearby.test.js
+@@ -0,0 +1,9 @@
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { within } from "../src/nearby.js";
++
++test("keeps the stations within the radius", () => {
++  const user = { lat: 32.08, lon: 34.78 };
++  const stations = [{ id: "near", lat: 32.09, lon: 34.78 }, { id: "far", lat: 32.2, lon: 34.78 }];
++  assert.deepEqual(within(user, stations, 2).map((s) => s.id), ["near"]);
++});

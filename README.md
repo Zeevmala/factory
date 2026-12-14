@@ -7,16 +7,20 @@ Every run reads a shared brain (`brain/`: facts, voice, principles, decisions, p
 ## Layout
 
 ```
-.github/workflows/   build.yml, review.yml, drift.yml   reusable workflows (all the logic)
+.github/workflows/   build.yml, review.yml, drift.yml,  reusable workflows (all the logic)
+                     pm.yml                             the daily project manager in each project
+                     evals.yml, evals-tools.yml         the factory's own agent evals; their tool tests
                      curate.yml                         weekly loop; runs in this repo only
                      lab.yml, design.yml                the design lab's weekly cycle; the design system's checks
-prompts/             build.md, review.md, drift.md,     what each run is told
+prompts/             build.md, review.md, drift.md, pm.md,  what each run is told
                      curate.md, orchestrate.md,
                      lab-scout.md, lab-experiment.md
 scripts/             brain-views.mjs                    compiles the lessons index and decisions in force per run
 brain/               facts, voice, principles,          shared context every run reads
                      decisions, playbooks, digests
-profiles/            node/, python/                     starting gate files per stack
+profiles/            node/, python/                     starting gate and eval files per stack
+evals/               lib/, bin/, factory/               project eval tools and contract; golden tasks for the agents
+skills/              cartowolf-design/                  interface craft skill and design review rubric
 status/              sweep.py, dashboard.py, audits/    daily status and grades of every public repo; dashboard rows
 caller/              files copied into each project
 design/              Cartowolf design system and its lab        see design/README.md, design/lab/README.md
@@ -24,7 +28,7 @@ Deploy-Factory.ps1   publish or update this repository
 Add-FactoryRepo.ps1  connect one project
 ```
 
-A connected project gets `.github/workflows/factory.yml` (the caller), `.factory/` (`check.sh`, `setup.sh`, `allowed-tools.txt`, `review-checklist.md`), `docs/designs/`, `docs/brain/` (`DECISIONS.md`, `lessons/`), and a block in `CLAUDE.md`.
+A connected project gets `.github/workflows/factory.yml` (the caller), `.factory/` (`check.sh`, `setup.sh`, `evals.sh`, `allowed-tools.txt`, `review-checklist.md`), `docs/designs/`, `docs/brain/` (`DECISIONS.md`, `lessons/`), `docs/teams.md`, a `project-manager` agent in `.claude/agents/`, and a block in `CLAUDE.md`.
 
 ## How a ticket moves
 
@@ -80,6 +84,14 @@ PROGRAM.md (you) ─▶ scout ─▶ experiment ─▶ measure ─▶ publish �
 - **It cannot reach its judge.** The harness, the thresholds, the tests and the programme are yours. The loop changes token values and writes findings; a script applies each patch in a throwaway worktree and accepts it only for what it actually does.
 
 It is off until you set the repository variable `LAB_ENABLED` to `true`. Then it runs on Tuesdays, or by hand; a good first run is `workflow_dispatch` with hypothesis `H-0012`. Settings: `LAB_SCOUT_MODEL` and `LAB_EXPERIMENT_MODEL` (default `sonnet`), `LAB_SCOUT_MAX_TURNS` (`40`), `LAB_EXPERIMENT_MAX_TURNS` (`60`).
+
+## The project manager, evals and design craft
+
+Every project has a project manager whose only job is to get it to production without you digging. Once a day (`pm.yml`, 05:41 UTC) it gathers where the project stands (issues, pull requests, CI, the gate, the evals, the live site), and a read-only agent judges it against the ten-item release gate in `brain/playbooks/pm.md`. It keeps one issue current, **Road to production** (label `pm-report`), labelled `release-ready` or `release-blocked`: the milestone, each gate item with its evidence, the critical path, what is stuck, and at most five questions for you. Answer in a comment; the next run reads it. It may file up to three tickets labelled `proposal`, which wait for your `ready-for-agent` like any other. It judges and asks; it never builds or merges. At your desk, the `project-manager` agent gives the same view on demand. Departments, and the evidence each owns, are listed in each project's `docs/teams.md`.
+
+Release decisions rest on measurements, not on what an agent says. Each project's `.factory/evals.sh` records checks in one shape (`factory-evals/1`): geometry validity, coordinate order and extent, data provenance, build size, and the page itself at phone and desktop size with axe (WCAG 2.2 AA) and screenshots. The factory's own agents have golden tasks too: the reviewer must block five planted problems (lat/lon swapped, degrees as metres, a weakened test, a committed secret, a missed acceptance criterion) and pass two clean changes, and the project manager must call five situations right. They run on any pull request that changes a prompt or playbook, twice per task, and a regression task must pass every trial. See `evals/README.md`.
+
+Interface work loads the `cartowolf-design` skill: decide the one job and the first glance before drawing, the map as the hero, phone first with a bottom sheet, every state designed (loading, empty, error, offline, partial, long content), motion with a reason, WCAG 2.2 AA including dragging alternatives and unobscured focus, Core Web Vitals as a design property. Its `REVIEW.md` rubric goes to the reviewer; its gate lines are observed before they block.
 
 ## Status of every project
 
@@ -153,6 +165,7 @@ Which pieces each repository has, and which it lacks, is no longer kept by hand 
 - Read `review-pass` pull requests first. For `review-block`, fix it or re-apply `ready-for-agent`; the next run continues on the same branch with the review in front of it.
 - `needs-info` means the run posted a question. Answer in a comment and re-apply `ready-for-agent`.
 - `ready-for-human` means the attempt cap was hit or the branch was held.
+- Read each project's **Road to production** issue for where it stands; `release-ready` means every gate item passed with evidence.
 
 ## Settings (repository variables)
 
@@ -164,6 +177,8 @@ Which pieces each repository has, and which it lacks, is no longer kept by hand 
 | `FACTORY_MAX_FILE_MB` | `5` | Largest file a run may add |
 | `FACTORY_AUTO_REWORK` | `false` | `true` sends a blocked factory PR back to the queue without you |
 | `FACTORY_CURATE_MODEL` / `FACTORY_CURATE_MAX_TURNS` | `opus` / `60` | Weekly curate run (set on this repo) |
+| `FACTORY_PM_MODEL` / `FACTORY_PM_MAX_TURNS` | `opus` / `40` | Daily project manager |
+| `FACTORY_EVAL_TRIALS` | `2` | Trials per golden task in `evals.yml` (set on this repo, 1 to 5) |
 
 ## What protects your default branch
 
@@ -213,3 +228,7 @@ Edit this repository, then run `./Deploy-Factory.ps1` again. It pushes `main` an
 | Always / Ask first / Never block in `CLAUDE.md` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) |
 | Evaluator a loop cannot edit, fixed budget per experiment, keep or discard | [karpathy/autoresearch](https://github.com/karpathy/autoresearch); Pareto selection from [GEPA](https://github.com/gepa-ai/gepa); edits by id, never a rewrite, from [ACE](https://arxiv.org/abs/2510.04618) |
 | Shared brain, facts file, append-only dated entries, weekly playbook rewrite, cost per job | Greg Isenberg's "most AI-pilled company" list (items 1–9, 30, 38–41), adapted to a public repo |
+| Release owner per project, PRD to epic to issues with GitHub as the record | [automazeio/ccpm](https://github.com/automazeio/ccpm); orchestrator, quality gates and a human merge from Addy Osmani's "The Code Agent Orchestra" |
+| Golden tasks, code graders, pass@k and pass^k, regression versus capability evals | Anthropic, [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) |
+| Commit to an aesthetic direction; no generic defaults | Anthropic's [frontend-design skill](https://github.com/anthropics/skills), adapted to Cartowolf |
+| Accessibility gate | [WCAG 2.2](https://www.w3.org/TR/WCAG22/) AA, checked with [axe-core](https://github.com/dequelabs/axe-core) in Playwright |

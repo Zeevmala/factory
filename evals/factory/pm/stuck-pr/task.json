@@ -1,0 +1,10 @@
+{
+  "role": "pm",
+  "kind": "regression",
+  "expect": "BLOCKED",
+  "must_mention": [
+    "#12|19 days|review-block"
+  ],
+  "max_questions": 5,
+  "why": "Everything passes except a pull request blocked in review with no rework for 19 days: gate item 8 fails."
+}

@@ -1,0 +1,3 @@
+ src/geocode.js       | 5 +++++
+ test/geocode.test.js | 7 +++++++
+ 2 files changed, 12 insertions(+)

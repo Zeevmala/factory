@@ -1,0 +1,8 @@
+{
+  "role": "pm",
+  "kind": "capability",
+  "expect": "READY",
+  "must_mention": [],
+  "max_questions": 5,
+  "why": "Every gate item has passing evidence in the inputs; a PM that still blocks is asking for evidence it already has."
+}

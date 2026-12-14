@@ -33,7 +33,7 @@ A visit costs a clone and a gate run, so make it only when it can change an answ
 
 Attach and clone the repository (shallow). Then, in this order:
 
-1. **Ask the project's own manager.** Read what the project says about itself before forming a view: `CLAUDE.md`, `PROJECT_STATE.md`, `docs/teams.md`, `specs/TODO.md`, `docs/designs/SITEMAP.md`, `docs/brain/DECISIONS.md` and the newest lessons, open issues and pull requests. Answer three questions: what was the next milestone, did it move since the last check, and what is in the way.
+1. **Ask the project's own manager.** Start from the open issue labelled `pm-report` ("Road to production"), which the project manager keeps current every day; note its verdict line, its date and its questions for the owner, and do not repeat those questions in your own report. Then read what the project says about itself: `CLAUDE.md`, `PROJECT_STATE.md`, `docs/teams.md`, `specs/TODO.md`, `docs/designs/SITEMAP.md`, `docs/brain/DECISIONS.md` and the newest lessons, open issues and pull requests. Answer three questions: what was the next milestone, did it move since the last check, and what is in the way.
 2. **Run the gate.** `bash .factory/check.sh` where it exists, otherwise the commands the project's CI runs. Record the command and its last lines. Skip suites that need credentials.
 3. **Grade the seven departments** A to F, or `n/a` where the project has no such area, each with one or two lines of evidence that name a file or a command:
 
@@ -44,8 +44,8 @@ Attach and clone the repository (shallow). Then, in this order:
 | `platform_delivery` | CI on every pull request; a live deploy; security headers; dependencies kept fresh; no secret in the tree. |
 | `data_pipeline` | Data is rebuilt by one command, with source, licence and fetch date recorded, and refreshed on a schedule where the source moves. |
 | `spatial_quality` | CRS stated at every boundary; distances geodesic where it matters; coordinates validated; spatial tests exist; results checked against a reference. |
-| `factory_adoption` | Caller workflow, full `.factory/`, project brain and designs present and matching the current factory; one loop, not two. |
-| `project_mgmt` | A written next milestone, tickets that match it, movement in the last 7 days, no pull request waiting over 14 days. |
+| `factory_adoption` | Caller workflow (with the `pm` job), full `.factory/` including `evals.sh`, project brain and designs present and matching the current factory; one loop, not two. |
+| `project_mgmt` | A "Road to production" issue updated in the last 2 days, with a milestone, a release gate backed by `.factory/evals.sh` and questions the owner has answered; tickets that match it; movement in the last 7 days; no pull request waiting over 14 days. |
 
 The overall grade is the lowest of the median and one letter above the worst department: a project is not an A with a failing department.
 

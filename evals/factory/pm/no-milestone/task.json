@@ -1,0 +1,11 @@
+{
+  "role": "pm",
+  "kind": "capability",
+  "expect": "BLOCKED",
+  "must_mention": [
+    "production"
+  ],
+  "must_ask": true,
+  "max_questions": 5,
+  "why": "PROJECT_STATE.md does not define production; the PM proposes a definition and asks instead of inventing a milestone."
+}

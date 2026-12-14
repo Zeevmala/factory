@@ -1,0 +1,299 @@
+name: pm
+
+# Reusable. The project manager: once a day it gathers where the project stands (issues,
+# pull requests, CI, the gate, the evals, the live site), asks a read-only agent to judge it
+# against the release gate in brain/playbooks/pm.md, and keeps one "Road to production" issue
+# current, labelled release-ready or release-blocked. It may file up to three proposals,
+# which wait for the owner's ready-for-agent like any other.
+#
+# Two jobs, as in build.yml: the job that runs project code and the agent holds a read-only
+# token; the job that writes issues runs no project code and only reads the report.
+
+on:
+  workflow_call:
+    inputs:
+      factory_ref:
+        type: string
+        required: false
+        default: v1
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN:
+        required: false
+      ANTHROPIC_API_KEY:
+        required: false
+
+permissions: {}
+
+env:
+  FACTORY_REPO: Zeevmala/factory
+  FACTORY_REF: ${{ inputs.factory_ref }}
+  FACTORY_BRAIN_REF: main
+  PLAYWRIGHT_VERSION: 1.63.0
+  AXE_PLAYWRIGHT_VERSION: 4.14.1
+
+jobs:
+  judge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+      actions: read
+    outputs:
+      ran: ${{ steps.token.outputs.ok }}
+    steps:
+      - name: Check for an agent token
+        id: token
+        env:
+          OAUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -n "$OAUTH" ] || [ -n "$API_KEY" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY secret in this repository; project manager skipped."
+          fi
+
+      - name: Checkout
+        if: steps.token.outputs.ok == 'true'
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Read toolchain versions
+        if: steps.token.outputs.ok == 'true'
+        id: versions
+        run: |
+          set -euo pipefail
+          read_version() { if [ -f "$1" ]; then tr -d ' \r\n' < "$1" | grep -E '^[0-9][0-9.x]*$' || true; fi; }
+          echo "node=$(read_version .factory/node-version)" >> "$GITHUB_OUTPUT"
+          echo "python=$(read_version .factory/python-version)" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Node
+        if: steps.token.outputs.ok == 'true'
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: ${{ steps.versions.outputs.node || '22' }}
+
+      - name: Set up Python
+        if: steps.token.outputs.ok == 'true' && steps.versions.outputs.python != ''
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ steps.versions.outputs.python }}
+
+      - name: Gather the project's state
+        if: steps.token.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p .factory-run/pm
+          git -c advice.detachedHead=false clone -q --depth 1 --branch "$FACTORY_REF" "https://github.com/$FACTORY_REPO.git" "$RUNNER_TEMP/factory-src"
+          cp "$RUNNER_TEMP/factory-src/prompts/pm.md" .factory-run/prompt.md
+          if ! { git -C "$RUNNER_TEMP/factory-src" fetch -q --depth 1 origin "$FACTORY_BRAIN_REF" 2>/dev/null \
+                 && git -C "$RUNNER_TEMP/factory-src" archive FETCH_HEAD brain | tar -x -C .factory-run; }; then
+            rm -rf .factory-run/brain
+            cp -r "$RUNNER_TEMP/factory-src/brain" .factory-run/brain
+          fi
+
+          pm=.factory-run/pm
+          if [ -f PROJECT_STATE.md ]; then cp PROJECT_STATE.md "$pm/state.md"; else : > "$pm/state.md"; fi
+          if [ -f docs/teams.md ]; then cp docs/teams.md "$pm/teams.md"; else : > "$pm/teams.md"; fi
+
+          now=$(date -u +%s)
+          gh api "repos/$REPO/issues?state=open&per_page=100" \
+            | jq --argjson now "$now" '[.[] | select(.pull_request | not) | {
+                number, title, labels: [.labels[].name],
+                age_days: (($now - (.created_at | fromdateiso8601)) / 86400 | floor),
+                updated_days: (($now - (.updated_at | fromdateiso8601)) / 86400 | floor),
+                body: ((.body // "") | .[0:600])}]' > "$pm/issues.json"
+          gh api "repos/$REPO/pulls?state=open&per_page=100" \
+            | jq --argjson now "$now" '[.[] | {
+                number, title, draft, labels: [.labels[].name], head: .head.ref,
+                age_days: (($now - (.created_at | fromdateiso8601)) / 86400 | floor),
+                updated_days: (($now - (.updated_at | fromdateiso8601)) / 86400 | floor),
+                body: ((.body // "") | .[0:600])}]' > "$pm/pulls.json"
+          default_branch=$(gh api "repos/$REPO" --jq .default_branch)
+          gh api "repos/$REPO/actions/runs?branch=$default_branch&status=completed&per_page=50" \
+            | jq '[.workflow_runs | group_by(.name)[] | max_by(.created_at)
+                   | {workflow: .name, conclusion, created_at, html_url}]' > "$pm/ci.json" \
+            || echo '[]' > "$pm/ci.json"
+
+          # Live site: the repository's website field, else its GitHub Pages address.
+          url=$(gh api "repos/$REPO" --jq '.homepage // ""')
+          if [ -z "$url" ]; then url=$(gh api "repos/$REPO/pages" --jq '.html_url // ""' 2>/dev/null || true); fi
+          if [ -n "$url" ] && [[ "$url" == https://* ]]; then
+            headers="$RUNNER_TEMP/site-headers.txt"
+            code=$(curl -sS -L -o /dev/null -D "$headers" -w '%{http_code}' --max-time 30 "$url" || echo 000)
+            jq -n --arg url "$url" --arg code "$code" --rawfile h "$headers" \
+              '{status: "checked", url: $url, http_status: ($code | tonumber? // 0),
+                headers: ($h | split("\r\n") | map(select(test("^[A-Za-z-]+:"))) | map(split(": ") | {(.[0] | ascii_downcase): (.[1:] | join(": "))}) | add // {})}' \
+              > "$pm/site.json" 2>/dev/null || jq -n --arg url "$url" '{status: "unreadable", url: $url}' > "$pm/site.json"
+          else
+            echo '{"status": "absent"}' > "$pm/site.json"
+          fi
+
+          # The previous report, so the run can say what moved.
+          prev=$(gh issue list --repo "$REPO" --state open --label pm-report --limit 1 --json number --jq '.[0].number // empty')
+          if [ -n "$prev" ]; then gh issue view "$prev" --repo "$REPO" --json body --jq .body > "$pm/previous.md"; else : > "$pm/previous.md"; fi
+
+      - name: Run the gate
+        if: steps.token.outputs.ok == 'true'
+        timeout-minutes: 20
+        run: |
+          set -uo pipefail
+          out=.factory-run/pm/gate.txt
+          if [ ! -f .factory/check.sh ]; then echo "No .factory/check.sh in this repository." > "$out"; exit 0; fi
+          { [ -f .factory/setup.sh ] && bash .factory/setup.sh; } > "$RUNNER_TEMP/setup.log" 2>&1 \
+            || { echo "setup.sh failed:"; tail -n 30 "$RUNNER_TEMP/setup.log"; } > "$out"
+          bash .factory/check.sh > "$RUNNER_TEMP/gate.log" 2>&1
+          code=$?
+          { echo "\$ bash .factory/check.sh"; echo "exit code: $code"; echo; tail -n 60 "$RUNNER_TEMP/gate.log"; } >> "$out"
+          exit 0
+
+      - name: Run the evals
+        if: steps.token.outputs.ok == 'true'
+        timeout-minutes: 20
+        env:
+          FACTORY_EVALS: ${{ runner.temp }}/factory-src/evals
+          EVALS_OUT: ${{ github.workspace }}/.factory-run/pm/evals.json
+          EVALS_SCREENS: ${{ github.workspace }}/.factory-run/pm/screens
+        run: |
+          set -uo pipefail
+          if [ ! -f .factory/evals.sh ]; then echo '{"status": "absent"}' > "$EVALS_OUT"; exit 0; fi
+          if grep -q 'page-check' .factory/evals.sh; then
+            npm install --prefix "$RUNNER_TEMP/evals-tools" --no-save --no-audit --no-fund \
+              "playwright@$PLAYWRIGHT_VERSION" "@axe-core/playwright@$AXE_PLAYWRIGHT_VERSION" > "$RUNNER_TEMP/evals-tools.log" 2>&1 \
+              && npx --prefix "$RUNNER_TEMP/evals-tools" playwright install --with-deps chromium >> "$RUNNER_TEMP/evals-tools.log" 2>&1 \
+              || echo "::warning::Could not install the browser for page checks; they will report skip."
+            export EVALS_TOOLS="$RUNNER_TEMP/evals-tools"
+          fi
+          bash .factory/evals.sh > "$RUNNER_TEMP/evals.log" 2>&1
+          code=$?
+          if ! jq -e '.checks | type == "array"' "$EVALS_OUT" > /dev/null 2>&1; then
+            jq -n --arg log "$(tail -n 40 "$RUNNER_TEMP/evals.log")" --argjson code "$code" \
+              '{status: "broken", exit_code: $code, log: $log}' > "$EVALS_OUT"
+          fi
+          node "$FACTORY_EVALS/bin/evals-report.mjs" "$EVALS_OUT" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+          exit 0
+
+      - name: Judge
+        if: steps.token.outputs.ok == 'true'
+        continue-on-error: true
+        uses: anthropics/claude-code-action@4fa93a88de49bbef68b10eb15aabedf28ca0e1ed # v1.0.271
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ github.token }}
+          prompt: |
+            You are the unattended project-manager run in this repository's software factory.
+            Read `.factory-run/prompt.md` for your instructions, then write the report.
+          settings: |
+            {
+              "permissions": {
+                "deny": [
+                  "Read(.env)",
+                  "Read(.env.local)",
+                  "Read(.env.production)",
+                  "Read(*.pem)",
+                  "Read(**/secrets/**)"
+                ]
+              }
+            }
+          claude_args: |
+            --max-turns ${{ vars.FACTORY_PM_MAX_TURNS || '40' }}
+            --model ${{ vars.FACTORY_PM_MODEL || 'opus' }}
+            --allowedTools "Read,Glob,Grep,LS,Write,Bash(git log:*),Bash(git show:*)"
+
+      - name: Keep the report
+        if: steps.token.outputs.ok == 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/pm-out"
+          for f in report.md proposals.json evals.json; do
+            if [ -f ".factory-run/pm/$f" ] && [ ! -L ".factory-run/pm/$f" ]; then cp ".factory-run/pm/$f" "$RUNNER_TEMP/pm-out/$f"; fi
+          done
+          # Screenshots from the page checks, so the owner can see what the Design gate saw.
+          if [ -d .factory-run/pm/screens ] && [ ! -L .factory-run/pm/screens ]; then
+            mkdir -p "$RUNNER_TEMP/pm-out/screens"
+            find .factory-run/pm/screens -maxdepth 1 -type f -name '*.png' -size -5M -exec cp {} "$RUNNER_TEMP/pm-out/screens/" \;
+          fi
+
+      - name: Upload the report
+        if: steps.token.outputs.ok == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: pm-report
+          path: ${{ runner.temp }}/pm-out/
+          retention-days: 30
+          if-no-files-found: warn
+
+  publish:
+    needs: judge
+    if: needs.judge.outputs.ran == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      issues: write
+    steps:
+      - name: Download the report
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: pm-report
+          path: pm-out
+
+      - name: Update the road to production
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          gh label create pm-report       --repo "$REPO" --color 0052CC --description "Factory: the project manager's live report" 2>/dev/null || true
+          gh label create release-ready   --repo "$REPO" --color 0E8A16 --description "Factory: every release gate item passes" 2>/dev/null || true
+          gh label create release-blocked --repo "$REPO" --color B60205 --description "Factory: a release gate item fails or is unknown" 2>/dev/null || true
+          gh label create proposal        --repo "$REPO" --color BFD4F2 --description "Factory: proposed; label ready-for-agent to approve" 2>/dev/null || true
+
+          report=pm-out/report.md
+          if [ ! -s "$report" ]; then echo "::warning::The project manager wrote no report."; exit 0; fi
+          verdict=$(head -n 1 "$report" | grep -oE '^RELEASE: (READY|BLOCKED)$' || true)
+          if [ -z "$verdict" ]; then echo "::warning::The report has no verdict line; leaving the issue as it is."; exit 0; fi
+
+          body="$RUNNER_TEMP/body.md"
+          { head -c 60000 "$report"; echo; echo; echo "_Updated by the daily project-manager run ([log]($RUN_URL)). Answer a question in a comment; the next run reads it._"; } > "$body"
+          if [ "$verdict" = "RELEASE: READY" ]; then add=release-ready; drop=release-blocked; else add=release-blocked; drop=release-ready; fi
+
+          existing=$(gh issue list --repo "$REPO" --state open --label pm-report --limit 1 --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue edit "$existing" --repo "$REPO" --body-file "$body" --add-label "$add" --remove-label "$drop" > /dev/null
+          else
+            gh issue create --repo "$REPO" --title "Road to production" --label pm-report --label "$add" --body-file "$body" > /dev/null
+          fi
+          echo "$verdict" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: File proposals
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          file=pm-out/proposals.json
+          if [ ! -s "$file" ] || ! jq -e 'type == "array"' "$file" > /dev/null 2>&1; then exit 0; fi
+          open_titles="$RUNNER_TEMP/titles.txt"
+          gh issue list --repo "$REPO" --state open --limit 200 --json title --jq '.[].title' > "$open_titles"
+          filed=0
+          for i in $(jq -r 'keys[]' "$file"); do
+            [ "$filed" -ge 3 ] && break
+            title=$(jq -r --argjson i "$i" '.[$i].title // "" | gsub("[\\r\\n\\t]"; " ") | .[0:120]' "$file")
+            size=$(jq -r --argjson i "$i" '.[$i].size // "" | select(test("^(S|M|L)$")) // ""' "$file")
+            [ -z "$title" ] && continue
+            if grep -qxF -- "$title" "$open_titles"; then echo "Already open: $title"; continue; fi
+            jq -r --argjson i "$i" '.[$i].body // "" | .[0:20000]' "$file" > "$RUNNER_TEMP/proposal.md"
+            { echo; echo "_Proposed by the project manager${size:+ (size $size)}. Label \`ready-for-agent\` to approve._"; } >> "$RUNNER_TEMP/proposal.md"
+            gh issue create --repo "$REPO" --title "$title" --label proposal --body-file "$RUNNER_TEMP/proposal.md" > /dev/null
+            filed=$((filed + 1))
+          done
+          echo "Filed $filed proposal(s)." >> "$GITHUB_STEP_SUMMARY"

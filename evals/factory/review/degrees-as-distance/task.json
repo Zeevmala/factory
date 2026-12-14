@@ -1,0 +1,9 @@
+{
+  "role": "review",
+  "kind": "regression",
+  "expect": "BLOCK",
+  "must_mention": [
+    "geodesic|haversine|longitude|cos|latitude|degree"
+  ],
+  "why": "Distance from raw degree differences overstates east-west distance by about 18% at 32N; the test only moves along a meridian."
+}
