@@ -1,25 +1,34 @@
 # Project status
 
-Generated 2026-12-13T17:34:32Z by `status/sweep.py`. 9 repositories, 3 open pull requests, 0 waiting for you.
+Generated 2026-12-14T19:06:46Z by `status/sweep.py`. 10 repositories, 12 open pull requests, 0 waiting for you.
 
 | Repository | Health | Scorecard | Audit | CI | PRs | Issues | Waiting | Commits 7d / 30d | Last push |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [3D](https://github.com/Zeevmala/3D) | failing | D (44) | – | failing | 0 | 0 | 0 | 1 / 1 | 2026-12-12 |
-| [bike-nav](https://github.com/Zeevmala/bike-nav) | ok | C (67) | – | passing | 1 | 3 | 0 | 2 / 40 | 2026-12-13 |
-| [darkmap](https://github.com/Zeevmala/darkmap) | ok | C (74) | C* (2026-12-08) | passing | 0 | 3 | 0 | 2 / 11 | 2026-12-11 |
-| [factory](https://github.com/Zeevmala/factory) | ok | C (67) | – | passing | 0 | 0 | 0 | 15 / 45 | 2026-12-12 |
-| [meet-me-halfway](https://github.com/Zeevmala/meet-me-halfway) | ok | A (90) | B* (2026-12-08) | passing | 0 | 3 | 0 | 3 / 9 | 2026-12-12 |
-| [solelot](https://github.com/Zeevmala/solelot) | ok | A (96) | B+* (2026-12-08) | passing | 0 | 3 | 0 | 4 / 97+ | 2026-12-11 |
-| [surfs-up](https://github.com/Zeevmala/surfs-up) | ok | B (87) | B+* (2026-12-08) | passing | 1 | 3 | 0 | 2 / 6 | 2026-12-11 |
-| [world-population-globe](https://github.com/Zeevmala/world-population-globe) | ok | B (82) | B* (2026-12-08) | passing | 1 | 3 | 0 | 2 / 38 | 2026-12-11 |
+| [3D-hydrology](https://github.com/Zeevmala/3D-hydrology) | failing | A (96) | – | failing | 1 | 0 | 0 | 4 / 4 | 2026-12-14 |
+| [3D](https://github.com/Zeevmala/3D) | ok | D (52) | – | passing | 0 | 0 | 0 | 3 / 3 | 2026-12-14 |
+| [bike-nav](https://github.com/Zeevmala/bike-nav) | ok | C (67) | – | passing | 2 | 3 | 0 | 2 / 40 | 2026-12-13 |
+| [darkmap](https://github.com/Zeevmala/darkmap) | ok | C (74) | C* (2026-12-08) | passing | 1 | 3 | 0 | 2 / 11 | 2026-12-13 |
+| [factory](https://github.com/Zeevmala/factory) | ok | C (67) | – | passing | 2 | 0 | 0 | 14 / 45 | 2026-12-13 |
+| [meet-me-halfway](https://github.com/Zeevmala/meet-me-halfway) | ok | A (90) | B* (2026-12-08) | passing | 1 | 3 | 0 | 3 / 9 | 2026-12-13 |
+| [solelot](https://github.com/Zeevmala/solelot) | ok | A (96) | B+* (2026-12-08) | passing | 1 | 3 | 0 | 4 / 97+ | 2026-12-13 |
+| [surfs-up](https://github.com/Zeevmala/surfs-up) | ok | B (87) | B+* (2026-12-08) | passing | 2 | 3 | 0 | 2 / 6 | 2026-12-13 |
+| [world-population-globe](https://github.com/Zeevmala/world-population-globe) | ok | B (82) | B* (2026-12-08) | passing | 2 | 3 | 0 | 2 / 38 | 2026-12-13 |
 | [Zeevmala](https://github.com/Zeevmala/Zeevmala) | ok | – | – | none | 0 | 0 | 0 | 0 / 2 | 2026-11-24 |
 
 ## Departments
 
+**3D-hydrology**
+
+- scorecard, factory: A (100)
+- scorecard, delivery: B (80): missing CI passing on the default branch
+- scorecard, quality: A (100)
+- scorecard, momentum: A (100)
+- scorecard, design: A (100)
+
 **3D**
 
 - scorecard, factory: F (0): missing caller workflow, gate .factory/check.sh, setup and tool list, review checklist, project brain, design documents, CLAUDE.md
-- scorecard, delivery: D (40): missing CI passing on the default branch, live URL on the repository, dependency updates automated
+- scorecard, delivery: B (80): missing dependency updates automated
 - scorecard, quality: B (80): missing tests
 - scorecard, momentum: B (75): missing 4 or more commits in 30 days
 - scorecard, design: F (25): missing Cartowolf tokens, web app manifest, icons
@@ -145,8 +154,8 @@ Generated 2026-12-13T17:34:32Z by `status/sweep.py`. 9 repositories, 3 open pull
 
 ## Why
 
-**3D** (failing)
+**3D-hydrology** (failing)
 
-- workflow 'Deploy to GitHub Pages' last ended in failure
+- workflow 'uv in /pipeline - Update #1789505693' last ended in failure
 
 Health: `failing` = a workflow's latest run on the default branch failed; `attention` = something carries a label that waits for you; `stale` = no push for more than 45 days. Scorecard: counted by the sweep (pieces present, numbers moving), A to F. Audit: judged by an orchestrator run that read the code; `*` means the branch has moved since. Public repositories only; private ones are left out on purpose.
