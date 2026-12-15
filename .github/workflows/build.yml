@@ -46,6 +46,11 @@ env:
   INFO_LABEL: needs-info
   MAX_ATTEMPTS: ${{ vars.FACTORY_MAX_ATTEMPTS || '3' }}
   MAX_FILE_MB: ${{ vars.FACTORY_MAX_FILE_MB || '5' }}
+  # Run the project's evals on the change after the gate and show them in the PR (report only).
+  # Set the variable to false to skip it, and the browser install with it.
+  BUILD_EVALS: ${{ vars.FACTORY_BUILD_EVALS || 'true' }}
+  PLAYWRIGHT_VERSION: 1.63.0
+  AXE_PLAYWRIGHT_VERSION: 4.14.1
   # Paths a run may never change: CI and the gate. Git pathspecs, one per line.
   PROTECTED_PATHS: |
     .github
@@ -165,7 +170,7 @@ jobs:
     needs: pick
     if: needs.pick.outputs.issue != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     permissions:
       contents: read
       issues: read
@@ -218,6 +223,22 @@ jobs:
             git show "origin/$DEFAULT_BRANCH:.factory/$f" > "$RUNNER_TEMP/factory/$f" \
               || { echo "::error::.factory/$f is missing on $DEFAULT_BRANCH. Run Add-FactoryRepo.ps1 and merge its PR."; exit 1; }
           done
+          # Optional: the project's evals and scenarios, so the run can drive the app and the PR shows
+          # the evals on the change. The default branch's copy, like the gate.
+          evals=no; browser=no
+          if [ "$BUILD_EVALS" != "false" ]; then
+            if git show "origin/$DEFAULT_BRANCH:.factory/evals.sh" > "$RUNNER_TEMP/factory/evals.sh" 2>/dev/null; then
+              evals=yes
+              if grep -qE 'page-check|drive\.mjs' "$RUNNER_TEMP/factory/evals.sh"; then browser=yes; fi
+            else
+              rm -f "$RUNNER_TEMP/factory/evals.sh"
+            fi
+            if git cat-file -e "origin/$DEFAULT_BRANCH:.factory/scenarios" 2>/dev/null; then browser=yes; fi
+          fi
+          echo "evals=$evals" >> "$GITHUB_OUTPUT"
+          echo "browser=$browser" >> "$GITHUB_OUTPUT"
+          EVALS_BIN="$RUNNER_TEMP/factory-src/evals/bin"
+          echo "FACTORY_EVALS=$RUNNER_TEMP/factory-src/evals" >> "$GITHUB_ENV"
 
           if git rev-parse --verify -q "origin/$BRANCH" >/dev/null; then
             git checkout -q -B "$BRANCH" "origin/$BRANCH"
@@ -274,6 +295,21 @@ jobs:
             echo
             gh api "repos/$REPO/issues/$ISSUE/comments" --paginate --jq '
               [.[] | select(.body | contains("<!-- factory-run -->"))] | last | .body // "None."'
+            echo
+            echo "## Checking your work in the app"
+            echo
+            if [ "$evals" = "yes" ]; then
+              echo "- The project's evals: \`bash .factory/evals.sh\`, then \`node $EVALS_BIN/evals-report.mjs\`. The factory runs them again after the gate and puts the result in the PR."
+            else
+              echo "- This project has no \`.factory/evals.sh\` (or evals are turned off for build runs)."
+            fi
+            if [ "$browser" = "yes" ]; then
+              echo "- A headless browser is installed. Drive the built app: \`node $EVALS_BIN/drive.mjs --dir <built site> --scenarios .factory/scenarios\` (add \`scenarios\` for your own, \`--only <name>\` for one). Screenshots and traces go to \`.factory-run/evals/screens\`; read them."
+              echo "- One page at phone and desktop size: \`node $EVALS_BIN/page-check.mjs --dir <built site> --wait-for canvas\`."
+            else
+              echo "- No browser in this run: the project's evals don't use the page check or scenarios."
+            fi
+            echo "- The scenario format: \`$RUNNER_TEMP/factory-src/evals/DRIVE.md\`."
           } > .factory-run/context.md
 
           PR=$(gh pr list --repo "$REPO" --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
@@ -289,6 +325,11 @@ jobs:
 
           base='Read,Write,Edit,MultiEdit,Glob,Grep,LS,Skill,Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git add:*),Bash(git commit:*)'
           extra=$(grep -vE '^[[:space:]]*(#|$)' "$RUNNER_TEMP/factory/allowed-tools.txt" | tr -d '\r' | paste -sd, - || true)
+          # The eval tools by their literal paths, so a project without Bash(node:*) can still use them.
+          if [ "$evals" = "yes" ]; then extra="${extra:+$extra,}Bash(bash .factory/evals.sh:*)"; fi
+          if [ "$evals" = "yes" ] || [ "$browser" = "yes" ]; then
+            for t in drive page-check evals-report; do extra="${extra:+$extra,}Bash(node $EVALS_BIN/$t.mjs:*)"; done
+          fi
           echo "tools=$base${extra:+,$extra}" >> "$GITHUB_OUTPUT"
 
       - name: Load pinned skills
@@ -334,6 +375,21 @@ jobs:
 
       - name: Project setup
         run: bash "$RUNNER_TEMP/factory/setup.sh"
+
+      - name: Install the browser for page checks and scenarios
+        if: steps.prep.outputs.browser == 'yes'
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          tools="$RUNNER_TEMP/evals-tools"
+          if npm install --prefix "$tools" --no-save --no-audit --no-fund \
+               "playwright@$PLAYWRIGHT_VERSION" "@axe-core/playwright@$AXE_PLAYWRIGHT_VERSION" > "$RUNNER_TEMP/evals-tools.log" 2>&1 \
+             && npx --prefix "$tools" playwright install --with-deps chromium >> "$RUNNER_TEMP/evals-tools.log" 2>&1; then
+            echo "EVALS_TOOLS=$tools" >> "$GITHUB_ENV"
+          else
+            tail -n 20 "$RUNNER_TEMP/evals-tools.log"
+            echo "::warning::Could not install the browser; page checks and scenarios will report skip."
+          fi
 
       - name: Implement the ticket
         id: claude
@@ -412,6 +468,8 @@ jobs:
           fi
 
           ahead=$(git rev-list --count "origin/$DEFAULT_BRANCH..HEAD")
+          out="$RUNNER_TEMP/out"
+          mkdir -p "$out"
           gate=none
           if [ "$ahead" != "0" ]; then
             # The gate script is the default branch's copy, and this job holds no write token.
@@ -419,8 +477,21 @@ jobs:
             cat "$RUNNER_TEMP/gate.log"
           fi
 
-          out="$RUNNER_TEMP/out"
-          mkdir -p "$out"
+          # The project's evals on the change, default-branch copy. Report only: the gate decides.
+          evals=none
+          if [ "$ahead" != "0" ] && [ -f "$RUNNER_TEMP/factory/evals.sh" ]; then
+            EVALS_OUT="$out/evals.json" EVALS_SCREENS="$RUNNER_TEMP/evals-screens" \
+              timeout 600 bash "$RUNNER_TEMP/factory/evals.sh" > "$RUNNER_TEMP/evals.log" 2>&1 || true
+            if jq -e '.checks | type == "array"' "$out/evals.json" > /dev/null 2>&1; then
+              if jq -e '[.checks[] | select(.status == "fail" and (.kind // "regression") == "regression")] | length == 0' "$out/evals.json" > /dev/null; then
+                evals=pass; else evals=fail; fi
+            else
+              evals=broken
+              rm -f "$out/evals.json"
+              tail -n 30 "$RUNNER_TEMP/evals.log" | head -c 6000 > "$out/evals-tail.log"
+            fi
+            echo "evals=$evals"
+          fi
           {
             echo "gate=$gate"
             echo "protected=$protected"
@@ -428,10 +499,12 @@ jobs:
             echo "cost_cents=$cost_cents"
             echo "turns=$turns"
             echo "views=${VIEWS:-}"
+            echo "evals=$evals"
           } > "$out/result.txt"
           tail -n 60 "$RUNNER_TEMP/gate.log" 2>/dev/null | head -c 12000 > "$out/gate-tail.log" || true
           if [ -s .factory-run/SUMMARY.md ]; then head -c 6000 .factory-run/SUMMARY.md > "$out/SUMMARY.md"; fi
           if [ -s .factory-run/BLOCKED.md ]; then head -c 4000 .factory-run/BLOCKED.md > "$out/BLOCKED.md"; fi
+          if [ -s .factory-run/MISSING.md ]; then head -c 3000 .factory-run/MISSING.md > "$out/MISSING.md"; fi
           if [ "$ahead" != "0" ]; then git bundle create "$out/work.bundle" "origin/$DEFAULT_BRANCH..$BRANCH"; fi
           echo "gate=$gate ahead=$ahead protected=$protected untracked=$untracked cost_cents=${cost_cents:-?} turns=${turns:-?}"
 
@@ -443,6 +516,15 @@ jobs:
           path: ${{ runner.temp }}/out
           if-no-files-found: ignore
           retention-days: 3
+
+      - name: Keep the app's screenshots from the evals
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: factory-run-screens
+          path: ${{ runner.temp }}/evals-screens
+          if-no-files-found: ignore
+          retention-days: 14
 
   publish:
     needs: [pick, build]
@@ -491,7 +573,7 @@ jobs:
 
           val() { grep -E "^$1=[a-z0-9]{1,12}\$" "$run/result.txt" 2>/dev/null | head -n 1 | cut -d= -f2 || true; }
           gate=$(val gate); protected=$(val protected); untracked=$(val untracked)
-          cost_cents=$(val cost_cents); turns=$(val turns); views=$(val views)
+          cost_cents=$(val cost_cents); turns=$(val turns); views=$(val views); evals=$(val evals)
           [[ "$cost_cents" =~ ^[0-9]+$ ]] || cost_cents=""
           [[ "$turns" =~ ^[0-9]+$ ]] || turns=""
 
@@ -503,12 +585,18 @@ jobs:
           {
             echo "<!-- factory-run -->"
             # Machine-readable line for the weekly curate run.
-            echo "<!-- factory-cost cents=${cost_cents:-na} turns=${turns:-na} attempt=$ATTEMPT gate=${gate:-none} -->"
+            echo "<!-- factory-cost cents=${cost_cents:-na} turns=${turns:-na} attempt=$ATTEMPT gate=${gate:-none} evals=${evals:-none} -->"
             cost_text=""
             if [ -n "$cost_cents" ]; then cost_text=" Cost: \$$(printf '%d.%02d' $((cost_cents / 100)) $((cost_cents % 100))) API-equivalent, ${turns:-?} turns."; fi
             echo "**Factory run $ATTEMPT/$MAX_ATTEMPTS** ([log]($RUN_URL)): gate \`${gate:-no result}\`.$cost_text"
             if [ "$protected" = "true" ]; then echo; echo "The run edited \`.github/\` or \`.factory/\`; those edits were reverted."; fi
             if [ -n "$untracked" ] && [ "$untracked" != "0" ]; then echo; echo "$untracked untracked file(s) were left uncommitted and dropped."; fi
+            # What the run says it lacked: a tool, fixture, hook, doc, skill, decision or access.
+            # The weekly curate run turns these into fixes. The run's own words, quoted.
+            if [ -s "$run/MISSING.md" ]; then
+              echo; echo "### What the run was missing (its account)"; echo "<!-- factory-missing -->"; echo
+              sed 's/^/> /' "$run/MISSING.md"
+            fi
           } > "$note"
 
           # 1. The build job died before producing a result (timeout, setup failure, runner loss).
@@ -585,6 +673,27 @@ jobs:
             echo '~~~~text'
             tail -n 15 "$run/gate-tail.log" 2>/dev/null | grep -v '^~~~~' || true
             echo '~~~~'
+            echo
+            echo "## Evals on this change"
+            echo
+            case "$evals" in
+              pass|fail)
+                echo "\`bash .factory/evals.sh\` (default-branch copy) after the gate: regression checks \`$evals\`. Report only; the gate above decides. Screenshots are in the run's \`factory-run-screens\` artifact."
+                echo
+                echo '~~~~text'
+                jq -r '.checks | sort_by(.status != "fail", .status != "skip", .id) | .[:40][]
+                  | [(.status // "?" | tostring | ascii_upcase), (.kind // "regression" | tostring), (.id // "?" | tostring),
+                     ((.evidence // "") | tostring | gsub("[\r\n\t]"; " ") | .[0:160])] | join("  ") | gsub("~~~"; "~ ~ ~")' \
+                  "$run/evals.json" 2>/dev/null || echo "(could not be read)"
+                echo '~~~~' ;;
+              broken)
+                echo "\`bash .factory/evals.sh\` did not write a results file. Last lines:"
+                echo
+                echo '~~~~text'
+                grep -v '^~~~~' "$run/evals-tail.log" 2>/dev/null || true
+                echo '~~~~' ;;
+              *) echo "Not run: no \`.factory/evals.sh\` on $DEFAULT_BRANCH, or \`FACTORY_BUILD_EVALS\` is false." ;;
+            esac
             # The brain is append-only: flag any changed or deleted entry for the human who merges.
             brain_changed=$(git diff --name-only --diff-filter=DMR "origin/$DEFAULT_BRANCH...$tip" -- docs/brain \
               | grep -v '^docs/brain/DECISIONS.md$' || true)
