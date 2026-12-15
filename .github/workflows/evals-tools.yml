@@ -79,11 +79,14 @@ jobs:
           node evals/bin/page-check.mjs --dir "$SITE" --prefix design.fixture --wait-for canvas --out "$out"
           node evals/bin/evals-report.mjs "$out" >> "$GITHUB_STEP_SUMMARY"
           jq -e '[.checks[] | select(.status == "pass")] | length == 3' "$out"
+      - name: Gather the screenshots and traces
+        if: always()
+        run: cp -r "$EVALS_SCREENS" "$RUNNER_TEMP/screens" 2>/dev/null || true
       - name: Keep the screenshots and traces
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: drive-fixture-screens
-          path: ${{ github.workspace }}/../screens
+          path: ${{ runner.temp }}/screens
           if-no-files-found: ignore
           retention-days: 7

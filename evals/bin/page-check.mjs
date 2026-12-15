@@ -55,9 +55,13 @@ try {
 const consoleErrors = [];
 const a11y = [];
 const map = [];
+let crashed = null;
 try {
   for (const vp of VIEWPORTS) {
-    const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: 1 });
+    // axe-core/playwright opens a page of its own in the same context, which a browser.newPage()
+    // context refuses ("Please use browser.newContext()"). So each size gets its own context.
+    const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: 1 });
+    const page = await context.newPage();
     page.on("console", (m) => { if (m.type() === "error") consoleErrors.push(`${vp.name}: ${m.text().slice(0, 140)}`); });
     page.on("pageerror", (e) => consoleErrors.push(`${vp.name}: ${String(e.message).slice(0, 140)}`));
     page.on("requestfailed", (r) => { if (r.url().startsWith(origin)) consoleErrors.push(`${vp.name}: failed ${r.url().slice(origin.length)}`); });
@@ -71,11 +75,20 @@ try {
     await page.screenshot({ path: join(shots, `${prefix}.${vp.name}.png`) });
     const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
     for (const v of axe.violations) if (v.impact === "serious" || v.impact === "critical") a11y.push(`${vp.name}: ${v.id} (${v.impact}, ${v.nodes.length})`);
-    await page.close();
+    await context.close();
   }
+} catch (err) {
+  // Record the failure instead of dying without a result: a check that never records looks like
+  // one that was never run, and the release gate cannot tell the two apart.
+  crashed = String(err?.message || err).split("\n")[0].slice(0, 200);
 } finally {
   await browser.close();
   await server.close();
+}
+if (crashed) {
+  record(out, ["console-clean", "a11y", "map-visible"].map((n) => ({ id: `${prefix}.${n}`, status: "fail", evidence: `page-check could not finish: ${crashed}` })));
+  console.log(`FAIL ${prefix}.*: page-check could not finish: ${crashed}`);
+  process.exit(0);
 }
 const mapOk = !map.includes("FAIL");
 record(out, [
