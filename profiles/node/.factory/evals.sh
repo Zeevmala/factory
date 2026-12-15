@@ -29,4 +29,10 @@ node "$E/run-check.mjs" --id dev.build -- npm run --if-present build
 # --base is the path the site is served under (GitHub Pages: /<repo>/).
 [ -d dist ] && node "$E/page-check.mjs" --dir dist --base / --prefix design.home --wait-for canvas
 
+# The owner's scenarios in .factory/scenarios: the app run with a fixed seed, clock and position and
+# no network but fixtures (see the factory's evals/DRIVE.md). Twice, to catch a run that isn't repeatable.
+[ -d dist ] && [ -d .factory/scenarios ] && node "$E/drive.mjs" --dir dist --base / --scenarios .factory/scenarios --repeat 2
+# The agent's own scenarios report but don't block until the owner moves one into .factory/scenarios.
+[ -d dist ] && [ -d scenarios ] && node "$E/drive.mjs" --dir dist --base / --scenarios scenarios --kind capability --prefix qa.drive-own
+
 exit 0

@@ -40,6 +40,7 @@ A project opts in by adding `.factory/evals.sh` (templates in `profiles/node` an
 | `run-check.mjs --id x -- cmd …` | Pass when the command exits 0. Wraps existing tests (golden routes, tier totals, pytest markers). |
 | `budget-check.mjs --id site.x --dir dist --ext .js,.css --max-kb 500` | Gzip total of what a visitor downloads. |
 | `page-check.mjs --dir dist --base /repo/ --prefix design.home --wait-for canvas` | Serves the build, opens it at phone (390×844) and desktop (1440×900) size and records three checks: `.console-clean`, `.a11y` (axe, WCAG 2.2 A/AA, serious or critical) and `.map-visible` (the `--wait-for` element fills ≥ 50 % of the width and 40 % of the height, which catches a map that renders at 0 px). Screenshots go to `$EVALS_SCREENS` and travel with the PM report. Records skip when Playwright is not installed. |
+| `drive.mjs --dir dist --scenarios .factory/scenarios --repeat 2` | Plays scenario files against the build in Chromium with a seeded `Math.random`, a fixed or hand-stepped clock, a fixed position and no network but fixtures, checking the app's state (`window.__factory.state()`), text and console. Records `qa.drive.<scenario>` and, with `--repeat`, `qa.drive-deterministic`. An `autopilot` step presses seeded random controls and names the path that broke. Contract and examples: [DRIVE.md](DRIVE.md). |
 | `record.mjs --id x --status pass --value n --threshold "…"` | Any number you computed yourself. |
 | `evals-report.mjs [file] [--strict]` | Markdown table; `--strict` exits 1 on a regression miss. |
 

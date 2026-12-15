@@ -1,0 +1,17 @@
+{
+  "schema": "factory-drive/1",
+  "name": "clock-and-seed",
+  "description": "Time stands still until a tick; the same seed rolls the same number.",
+  "seed": 42,
+  "clock": { "at": "2026-03-01T12:00:00Z", "mode": "manual" },
+  "steps": [
+    { "wait": "#status" },
+    { "state": { "phase": "loading" }, "note": "the app's 1 s timer has not fired" },
+    { "tick": 1000 },
+    { "state": { "phase": "ready", "now": 1772366401000 } },
+    { "click": "#roll-btn" },
+    { "state": { "roll": 601 } },
+    { "expect": { "selector": "#roll", "text": "^Rolled 601$" } },
+    { "screenshot": "rolled" }
+  ]
+}
