@@ -172,7 +172,14 @@ async function runOnce(sc, run) {
             now += s.ms;
             break;
           case "screenshot": {
-            const buf = await page.screenshot({ path: join(shots, `${prefix}.${sc.name}.${s.name}${run > 0 ? `.run${run + 1}` : ""}.png`), timeout: Math.max(t, 30000) });
+            const shotPath = join(shots, `${prefix}.${sc.name}.${s.name}${run > 0 ? `.run${run + 1}` : ""}.png`);
+            let buf;
+            if (sc.clock?.mode === "manual") {
+              // A paused clock can hold back the frame a screenshot waits for. If it does, let one
+              // frame (16 ms) pass and try again; the trace says so, and the clock stays exact.
+              try { buf = await page.screenshot({ path: shotPath, timeout: 5000 }); }
+              catch { await page.clock.runFor(16); now += 16; log(`${tag}: no frame on a paused clock; ticked 16 ms`); buf = await page.screenshot({ path: shotPath, timeout: Math.max(t, 30000) }); }
+            } else buf = await page.screenshot({ path: shotPath, timeout: Math.max(t, 30000) });
             shotHashes.push(createHash("sha256").update(buf).digest("hex").slice(0, 12));
             break;
           }
@@ -319,7 +326,7 @@ try {
     if (runs[0].blocked.length) evidence += `; blocked off-site: ${runs[0].blocked.slice(0, 4).join(", ")}${runs[0].blocked.length > 4 ? "..." : ""}`;
     evidence += `; trace ${traceFile}`;
     checks.push({ id: `${prefix}.${sc.name}`, kind: sc.kind, status: firstBad ? "fail" : "pass", value: passes, threshold: `${runs.length} of ${runs.length} runs pass`, evidence });
-    console.log(`${firstBad ? "FAIL" : "PASS"} ${prefix}.${sc.name}${firstBad ? `: ${firstBad.why}` : ""}${runs.length > 1 && !firstBad ? `; ${unstable.some((u) => u.startsWith(`${sc.name}: `)) ? "NOT the same" : "the same"} on ${runs.length} runs` : ""}`);
+    console.log(`${firstBad ? "FAIL" : "PASS"} ${prefix}.${sc.name}${firstBad ? `: ${firstBad.why}` : ""}${runs.length > 1 && !firstBad ? `; ${unstable.find((u) => u.startsWith(`${sc.name}: `))?.replace(`${sc.name}: `, "NOT the same on every run: ") ?? `the same on ${runs.length} runs`}` : ""}`);
     for (const line of runs[0].trace) console.log(`  ${line}`);
   }
 } finally {
