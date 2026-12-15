@@ -28,3 +28,62 @@ jobs:
         run: node --test evals/test/*.test.mjs
       - name: Eval templates parse
         run: for f in profiles/*/.factory/evals.sh; do bash -n "$f"; done
+
+  # The browser half: the driver and the page check against a small fixture app in headless Chromium.
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PLAYWRIGHT_VERSION: 1.63.0
+      AXE_PLAYWRIGHT_VERSION: 4.14.1
+      EVALS_TOOLS: ${{ github.workspace }}/../evals-tools
+      EVALS_SCREENS: ${{ github.workspace }}/../screens
+      SITE: evals/test/fixtures/drive-site
+      SCEN: evals/test/fixtures/drive-scenarios
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --prefix "$EVALS_TOOLS" --no-save --no-audit --no-fund \
+            "playwright@$PLAYWRIGHT_VERSION" "@axe-core/playwright@$AXE_PLAYWRIGHT_VERSION"
+          npx --prefix "$EVALS_TOOLS" playwright install --with-deps chromium
+      - name: Passing scenarios pass, twice, and observe the same thing both times
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/pass.json"
+          node evals/bin/drive.mjs --dir "$SITE" --scenarios "$SCEN/pass" --repeat 2 --deterministic-kind regression --strict --out "$out"
+          node evals/bin/evals-report.mjs "$out" >> "$GITHUB_STEP_SUMMARY"
+          jq -e '[.checks[] | select(.status != "pass")] | length == 0' "$out"
+          jq -e '[.checks[].id] | sort == ["qa.drive-deterministic", "qa.drive.autopilot", "qa.drive.clock-and-seed", "qa.drive.geo-and-fixture"]' "$out"
+      - name: Failing scenarios fail, for the right reason
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/fail.json"
+          node evals/bin/drive.mjs --dir "$SITE" --scenarios "$SCEN/fail" --out "$out"
+          node evals/bin/evals-report.mjs "$out" >> "$GITHUB_STEP_SUMMARY"
+          jq -e '.checks[] | select(.id == "qa.drive.break") | .status == "fail" and (.evidence | test("the Break button broke"))' "$out"
+          jq -e '.checks[] | select(.id == "qa.drive.wrong-state") | .status == "fail" and (.evidence | test("phase is \"ready\", expected \"done\""))' "$out"
+          jq -e '.checks[] | select(.id == "qa.drive.no-fixture") | .status == "fail" and (.evidence | test("blocked off-site: api.example.test"))' "$out"
+          if node evals/bin/drive.mjs --dir "$SITE" --scenarios "$SCEN/fail" --out "$RUNNER_TEMP/strict.json" --strict; then
+            echo "::error::--strict should exit 1 when a regression scenario fails"; exit 1
+          fi
+      - name: The page check still works on the shared server
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/page.json"
+          node evals/bin/page-check.mjs --dir "$SITE" --prefix design.fixture --wait-for canvas --out "$out"
+          node evals/bin/evals-report.mjs "$out" >> "$GITHUB_STEP_SUMMARY"
+          jq -e '[.checks[] | select(.status == "pass")] | length == 3' "$out"
+      - name: Keep the screenshots and traces
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: drive-fixture-screens
+          path: ${{ github.workspace }}/../screens
+          if-no-files-found: ignore
+          retention-days: 7

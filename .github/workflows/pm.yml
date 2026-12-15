@@ -164,11 +164,11 @@ jobs:
         run: |
           set -uo pipefail
           if [ ! -f .factory/evals.sh ]; then echo '{"status": "absent"}' > "$EVALS_OUT"; exit 0; fi
-          if grep -q 'page-check' .factory/evals.sh; then
+          if grep -qE 'page-check|drive\.mjs' .factory/evals.sh; then
             npm install --prefix "$RUNNER_TEMP/evals-tools" --no-save --no-audit --no-fund \
               "playwright@$PLAYWRIGHT_VERSION" "@axe-core/playwright@$AXE_PLAYWRIGHT_VERSION" > "$RUNNER_TEMP/evals-tools.log" 2>&1 \
               && npx --prefix "$RUNNER_TEMP/evals-tools" playwright install --with-deps chromium >> "$RUNNER_TEMP/evals-tools.log" 2>&1 \
-              || echo "::warning::Could not install the browser for page checks; they will report skip."
+              || echo "::warning::Could not install the browser for page checks and scenarios; they will report skip."
             export EVALS_TOOLS="$RUNNER_TEMP/evals-tools"
           fi
           bash .factory/evals.sh > "$RUNNER_TEMP/evals.log" 2>&1

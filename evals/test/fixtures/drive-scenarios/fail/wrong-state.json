@@ -1,0 +1,1 @@
+{ "name": "wrong-state", "steps": [ { "until": { "phase": "ready" } }, { "state": { "phase": "done" } } ] }
