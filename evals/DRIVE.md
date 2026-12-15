@@ -96,5 +96,7 @@ Matchers: `eq`, `gt`, `gte`, `lt`, `lte`, `between [a,b]`, `match` (regex), `len
   `--kind capability --prefix qa.drive-own`, so they report but don't block until the owner moves one
   into `.factory/scenarios/`.
 
+Every top-level `*.json` in a scenarios folder is read as a scenario, and one that does not parse records fail. Keep fixtures in a subfolder (`.factory/scenarios/fixtures/`) and map them by that relative path. A basemap fixture is usually a style with only a background layer, or a TileJSON with empty tiles; leave `vector_layers` out of such a TileJSON, or MapLibre rejects every style layer's `source-layer` with a console error.
+
 Start each project with two or three scenarios that mirror its smoke test (the first screen draws,
 the main action works with a fixture, one error path), then an autopilot run.
