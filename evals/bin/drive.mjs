@@ -172,7 +172,7 @@ async function runOnce(sc, run) {
             now += s.ms;
             break;
           case "screenshot": {
-            const buf = await page.screenshot({ path: join(shots, `${prefix}.${sc.name}.${s.name}${run > 0 ? `.run${run + 1}` : ""}.png`) });
+            const buf = await page.screenshot({ path: join(shots, `${prefix}.${sc.name}.${s.name}${run > 0 ? `.run${run + 1}` : ""}.png`), timeout: Math.max(t, 30000) });
             shotHashes.push(createHash("sha256").update(buf).digest("hex").slice(0, 12));
             break;
           }
@@ -226,17 +226,30 @@ async function runOnce(sc, run) {
                   if (r.width < 1 || r.height < 1 || r.bottom < 0 || r.right < 0 || r.top > innerHeight || r.left > innerWidth) continue;
                   const cs = getComputedStyle(el);
                   if (cs.visibility === "hidden" || cs.pointerEvents === "none") continue;
+                  // Skip a control a dialog or overlay is covering: a press would only hit the overlay.
+                  const x = Math.min(Math.max(r.left + r.width / 2, 0), innerWidth - 1), y = Math.min(Math.max(r.top + r.height / 2, 0), innerHeight - 1);
+                  const top = document.elementFromPoint(x, y);
+                  if (top && top !== el && !el.contains(top) && !top.contains(el)) continue;
                   el.setAttribute("data-factory-pick", String(k++));
                 }
                 return k;
               }, [s.selector, origin]);
               if (n === 0) { path.push("(nothing to press)"); break; }
               const pick = page.locator(`[data-factory-pick="${Math.floor(rand() * n)}"]`);
-              const info = await pick.evaluate((el) => ({ tag: el.tagName, label: (el.getAttribute("aria-label") || el.textContent || el.tagName).trim().replace(/\s+/g, " ").slice(0, 40), options: el.tagName === "SELECT" ? [...el.options].map((o) => o.value) : [] }));
+              const info = await pick.evaluate((el) => {
+                const name = (el.getAttribute("aria-label") || (el.labels?.[0]?.textContent) || (el.tagName === "SELECT" ? el.name || el.id || "select" : el.textContent) || el.tagName);
+                return { tag: el.tagName, label: String(name).trim().replace(/\s+/g, " ").slice(0, 40),
+                  options: el.tagName === "SELECT" ? [...el.options].filter((o) => !o.disabled).map((o) => ({ value: o.value, text: o.textContent.trim().slice(0, 30) })) : [] };
+              });
               try {
-                if (info.tag === "SELECT" && info.options.length) await pick.selectOption(info.options[Math.floor(rand() * info.options.length)], { timeout: 2000 });
-                else await pick.click({ timeout: 2000 });
-                path.push(info.label);
+                if (info.tag === "SELECT" && info.options.length) {
+                  const o = info.options[Math.floor(rand() * info.options.length)];
+                  await pick.selectOption(o.value, { timeout: 2000 });
+                  path.push(`${info.label} = ${o.text}`);
+                } else {
+                  await pick.click({ timeout: 2000 });
+                  path.push(info.label);
+                }
               } catch {
                 path.push(`(covered: ${info.label})`);
               }

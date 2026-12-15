@@ -74,8 +74,8 @@ Steps, one key each, with an optional `note` and `timeout`:
 - `expect` selector, or `{selector, text?, count?, visible?}`: `text` is a regex, `count` a number or matcher
 - `state {path: value | matcher}`: read `window.__factory.state()` once
 - `until {...}`: the same, polled until it holds or the step times out
-- `screenshot` name: saved as `<prefix>.<scenario>.<name>.png` beside the trace
-- `autopilot {actions, seed?, selector?, settle?}`: press seeded random controls; skips `[data-factory-skip]`, disabled and off-site links. It fails on the first error and names the path of presses that led there
+- `screenshot` name: saved as `<prefix>.<scenario>.<name>.png` beside the trace; give it a `timeout` when the app renders slowly in software WebGL (the default is 30 s)
+- `autopilot {actions, seed?, selector?, settle?}`: press seeded random controls; skips `[data-factory-skip]`, disabled controls, off-site links and controls an overlay covers; picks a random enabled option in a `select`. It fails on the first error and names the path of presses that led there
 
 Matchers: `eq`, `gt`, `gte`, `lt`, `lte`, `between [a,b]`, `match` (regex), `length`, `type`,
 `exists`, and `near [lon, lat]` with `within_m` (haversine; the error says when lat and lon look swapped).
