@@ -319,7 +319,7 @@ try {
     if (runs[0].blocked.length) evidence += `; blocked off-site: ${runs[0].blocked.slice(0, 4).join(", ")}${runs[0].blocked.length > 4 ? "..." : ""}`;
     evidence += `; trace ${traceFile}`;
     checks.push({ id: `${prefix}.${sc.name}`, kind: sc.kind, status: firstBad ? "fail" : "pass", value: passes, threshold: `${runs.length} of ${runs.length} runs pass`, evidence });
-    console.log(`${firstBad ? "FAIL" : "PASS"} ${prefix}.${sc.name}${firstBad ? `: ${firstBad.why}` : ""}`);
+    console.log(`${firstBad ? "FAIL" : "PASS"} ${prefix}.${sc.name}${firstBad ? `: ${firstBad.why}` : ""}${runs.length > 1 && !firstBad ? `; ${unstable.some((u) => u.startsWith(`${sc.name}: `)) ? "NOT the same" : "the same"} on ${runs.length} runs` : ""}`);
     for (const line of runs[0].trace) console.log(`  ${line}`);
   }
 } finally {
