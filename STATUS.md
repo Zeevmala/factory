@@ -1,19 +1,19 @@
 # Project status
 
-Generated 2026-12-14T19:06:46Z by `status/sweep.py`. 10 repositories, 12 open pull requests, 0 waiting for you.
+Generated 2026-12-15T22:59:42Z by `status/sweep.py`. 10 repositories, 16 open pull requests, 0 waiting for you.
 
 | Repository | Health | Scorecard | Audit | CI | PRs | Issues | Waiting | Commits 7d / 30d | Last push |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [3D-hydrology](https://github.com/Zeevmala/3D-hydrology) | failing | A (96) | – | failing | 1 | 0 | 0 | 4 / 4 | 2026-12-14 |
-| [3D](https://github.com/Zeevmala/3D) | ok | D (52) | – | passing | 0 | 0 | 0 | 3 / 3 | 2026-12-14 |
-| [bike-nav](https://github.com/Zeevmala/bike-nav) | ok | C (67) | – | passing | 2 | 3 | 0 | 2 / 40 | 2026-12-13 |
-| [darkmap](https://github.com/Zeevmala/darkmap) | ok | C (74) | C* (2026-12-08) | passing | 1 | 3 | 0 | 2 / 11 | 2026-12-13 |
-| [factory](https://github.com/Zeevmala/factory) | ok | C (67) | – | passing | 2 | 0 | 0 | 14 / 45 | 2026-12-13 |
-| [meet-me-halfway](https://github.com/Zeevmala/meet-me-halfway) | ok | A (90) | B* (2026-12-08) | passing | 1 | 3 | 0 | 3 / 9 | 2026-12-13 |
-| [solelot](https://github.com/Zeevmala/solelot) | ok | A (96) | B+* (2026-12-08) | passing | 1 | 3 | 0 | 4 / 97+ | 2026-12-13 |
-| [surfs-up](https://github.com/Zeevmala/surfs-up) | ok | B (87) | B+* (2026-12-08) | passing | 2 | 3 | 0 | 2 / 6 | 2026-12-13 |
-| [world-population-globe](https://github.com/Zeevmala/world-population-globe) | ok | B (82) | B* (2026-12-08) | passing | 2 | 3 | 0 | 2 / 38 | 2026-12-13 |
-| [Zeevmala](https://github.com/Zeevmala/Zeevmala) | ok | – | – | none | 0 | 0 | 0 | 0 / 2 | 2026-11-24 |
+| [3D-hydrology](https://github.com/Zeevmala/3D-hydrology) | failing | A (96) | – | failing | 1 | 0 | 0 | 6 / 6 | 2026-12-15 |
+| [3D](https://github.com/Zeevmala/3D) | ok | D (57) | – | passing | 2 | 0 | 0 | 8 / 8 | 2026-12-15 |
+| [bike-nav](https://github.com/Zeevmala/bike-nav) | ok | C (67) | – | passing | 2 | 3 | 0 | 4 / 42 | 2026-12-15 |
+| [darkmap](https://github.com/Zeevmala/darkmap) | ok | C (74) | C* (2026-12-08) | passing | 1 | 3 | 0 | 4 / 13 | 2026-12-15 |
+| [factory](https://github.com/Zeevmala/factory) | ok | C (67) | – | passing | 4 | 0 | 0 | 13 / 47 | 2026-12-15 |
+| [meet-me-halfway](https://github.com/Zeevmala/meet-me-halfway) | ok | A (90) | B* (2026-12-08) | passing | 1 | 3 | 0 | 4 / 10 | 2026-12-15 |
+| [solelot](https://github.com/Zeevmala/solelot) | ok | A (96) | B+* (2026-12-08) | passing | 1 | 3 | 0 | 5 / 99+ | 2026-12-15 |
+| [surfs-up](https://github.com/Zeevmala/surfs-up) | ok | B (87) | B+* (2026-12-08) | passing | 2 | 3 | 0 | 4 / 8 | 2026-12-15 |
+| [world-population-globe](https://github.com/Zeevmala/world-population-globe) | ok | B (82) | B* (2026-12-08) | passing | 2 | 3 | 0 | 4 / 40 | 2026-12-15 |
+| [Zeevmala](https://github.com/Zeevmala/Zeevmala) | ok | – | – | none | 0 | 0 | 0 | 4 / 6 | 2026-12-15 |
 
 ## Departments
 
@@ -30,7 +30,7 @@ Generated 2026-12-14T19:06:46Z by `status/sweep.py`. 10 repositories, 12 open pu
 - scorecard, factory: F (0): missing caller workflow, gate .factory/check.sh, setup and tool list, review checklist, project brain, design documents, CLAUDE.md
 - scorecard, delivery: B (80): missing dependency updates automated
 - scorecard, quality: B (80): missing tests
-- scorecard, momentum: B (75): missing 4 or more commits in 30 days
+- scorecard, momentum: A (100)
 - scorecard, design: F (25): missing Cartowolf tokens, web app manifest, icons
 
 **bike-nav**

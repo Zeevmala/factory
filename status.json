@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-14T19:06:46Z",
+  "generated_at": "2026-12-15T22:59:42Z",
   "owner": "Zeevmala",
   "source": "GitHub REST API, read by status/sweep.py",
   "rules": {
@@ -26,10 +26,10 @@
       "ok": 9,
       "unknown": 0
     },
-    "open_prs": 12,
+    "open_prs": 16,
     "open_issues": 18,
     "needs_owner": 0,
-    "commits_7d": 36
+    "commits_7d": 56
   },
   "repositories": [
     {
@@ -38,16 +38,16 @@
       "url": "https://github.com/Zeevmala/3D-hydrology",
       "visibility": "public",
       "default_branch": "main",
-      "pushed_at": "2026-12-14T17:07:42Z",
+      "pushed_at": "2026-12-15T20:37:15Z",
       "days_since_push": 0,
       "last_commit": {
-        "sha": "4ac76b8",
-        "date": "2026-12-14T13:33:41Z",
-        "message": "Record the owner's approval of the v1 design",
-        "url": "https://github.com/Zeevmala/3D-hydrology/commit/4ac76b8f9bdb13f6a1373c18cf49a3fafd9175a3"
+        "sha": "4c47257",
+        "date": "2026-12-15T20:37:15Z",
+        "message": "Merge pull request #2 from Zeevmala/readme-at-a-glance",
+        "url": "https://github.com/Zeevmala/3D-hydrology/commit/4c4725770733d00900d04aa1f30fb914b1a1faac"
       },
-      "commits_7d": 4,
-      "commits_30d": 4,
+      "commits_7d": 6,
+      "commits_30d": 6,
       "commits_30d_capped": false,
       "open_issues": 0,
       "open_prs": 1,
@@ -58,8 +58,8 @@
         {
           "name": "ci",
           "conclusion": "success",
-          "finished_at": "2026-12-14T13:40:10Z",
-          "url": "https://github.com/Zeevmala/3D-hydrology/actions/runs/49299562683"
+          "finished_at": "2026-12-15T20:37:18Z",
+          "url": "https://github.com/Zeevmala/3D-hydrology/actions/runs/49641640641"
         },
         {
           "name": "data",
@@ -68,10 +68,16 @@
           "url": "https://github.com/Zeevmala/3D-hydrology/actions/runs/49342954318"
         },
         {
+          "name": "Factory",
+          "conclusion": "success",
+          "finished_at": "2026-12-15T10:09:05Z",
+          "url": "https://github.com/Zeevmala/3D-hydrology/actions/runs/49515365092"
+        },
+        {
           "name": "pages",
           "conclusion": "success",
-          "finished_at": "2026-12-14T17:07:45Z",
-          "url": "https://github.com/Zeevmala/3D-hydrology/actions/runs/49343684947"
+          "finished_at": "2026-12-15T20:37:18Z",
+          "url": "https://github.com/Zeevmala/3D-hydrology/actions/runs/49641640214"
         },
         {
           "name": "uv in /pipeline - Update #1789505693",
@@ -90,12 +96,12 @@
       "homepage": null,
       "description": null,
       "live_url": "https://zeevmala.github.io/3D-hydrology/",
-      "oldest_pr_days": 0,
+      "oldest_pr_days": 1,
       "open_pr_list": [
         {
           "number": 1,
           "title": "Bump the web group in /web with 2 updates",
-          "age_days": 0,
+          "age_days": 1,
           "draft": false,
           "author": "dependabot[bot]",
           "url": "https://github.com/Zeevmala/3D-hydrology/pull/1"
@@ -109,16 +115,16 @@
         0,
         0,
         0,
-        4
+        6
       ],
       "delivery": {
         "window_days": 30,
-        "deploys": 1,
-        "last_deploy_at": "2026-12-14T17:07:45Z",
-        "runs": 6,
-        "run_fail_rate": 0.33,
-        "merged_prs": 0,
-        "median_lead_hours": null
+        "deploys": 2,
+        "last_deploy_at": "2026-12-15T20:37:18Z",
+        "runs": 9,
+        "run_fail_rate": 0.22,
+        "merged_prs": 1,
+        "median_lead_hours": 0.6
       },
       "scorecard": {
         "score": 96,
@@ -161,19 +167,19 @@
       "url": "https://github.com/Zeevmala/3D",
       "visibility": "public",
       "default_branch": "main",
-      "pushed_at": "2026-12-14T15:43:40Z",
+      "pushed_at": "2026-12-15T20:38:00Z",
       "days_since_push": 0,
       "last_commit": {
-        "sha": "d3cd4cd",
-        "date": "2026-12-14T15:43:40Z",
-        "message": "Merge pull request #1 from Zeevmala/claude/own-data",
-        "url": "https://github.com/Zeevmala/3D/commit/d3cd4cdb257f967cd52ede3946b037795b189cef"
+        "sha": "5d2e265",
+        "date": "2026-12-14T22:01:18Z",
+        "message": "Merge pull request #3 from Zeevmala/claude/ofek-imagery",
+        "url": "https://github.com/Zeevmala/3D/commit/5d2e2653869ebf095fda99592ca9343240da0f73"
       },
-      "commits_7d": 3,
-      "commits_30d": 3,
+      "commits_7d": 8,
+      "commits_30d": 8,
       "commits_30d_capped": false,
       "open_issues": 0,
-      "open_prs": 0,
+      "open_prs": 2,
       "factory_connected": false,
       "factory_labels": {},
       "needs_owner": [],
@@ -181,8 +187,8 @@
         {
           "name": "Deploy to GitHub Pages",
           "conclusion": "success",
-          "finished_at": "2026-12-14T15:43:43Z",
-          "url": "https://github.com/Zeevmala/3D/actions/runs/49325429394"
+          "finished_at": "2026-12-14T22:01:21Z",
+          "url": "https://github.com/Zeevmala/3D/actions/runs/49403727516"
         }
       ],
       "ci": "passing",
@@ -193,8 +199,25 @@
       "homepage": null,
       "description": null,
       "live_url": "https://zeevmala.github.io/3D/",
-      "oldest_pr_days": null,
-      "open_pr_list": [],
+      "oldest_pr_days": 0,
+      "open_pr_list": [
+        {
+          "number": 5,
+          "title": "Speed foundation: lighter scale bar, buildings on demand, startup budget",
+          "age_days": 0,
+          "draft": false,
+          "author": "Zeevmala",
+          "url": "https://github.com/Zeevmala/3D/pull/5"
+        },
+        {
+          "number": 4,
+          "title": "Round terrain heights to 1 m to roughly halve the terrain tiles",
+          "age_days": 0,
+          "draft": false,
+          "author": "Zeevmala",
+          "url": "https://github.com/Zeevmala/3D/pull/4"
+        }
+      ],
       "commits_weekly": [
         0,
         0,
@@ -203,19 +226,19 @@
         0,
         0,
         0,
-        3
+        8
       ],
       "delivery": {
         "window_days": 30,
-        "deploys": 1,
-        "last_deploy_at": "2026-12-14T15:43:43Z",
-        "runs": 2,
-        "run_fail_rate": 0.5,
-        "merged_prs": 1,
+        "deploys": 3,
+        "last_deploy_at": "2026-12-14T22:01:21Z",
+        "runs": 4,
+        "run_fail_rate": 0.25,
+        "merged_prs": 3,
         "median_lead_hours": 0.1
       },
       "scorecard": {
-        "score": 52,
+        "score": 57,
         "grade": "D",
         "departments": {
           "factory": {
@@ -246,11 +269,9 @@
             ]
           },
           "momentum": {
-            "score": 75,
-            "grade": "B",
-            "missing": [
-              "4 or more commits in 30 days"
-            ]
+            "score": 100,
+            "grade": "A",
+            "missing": []
           },
           "design": {
             "score": 25,
@@ -271,16 +292,16 @@
       "url": "https://github.com/Zeevmala/bike-nav",
       "visibility": "public",
       "default_branch": "main",
-      "pushed_at": "2026-12-13T19:08:55Z",
+      "pushed_at": "2026-12-15T19:24:53Z",
       "days_since_push": 0,
       "last_commit": {
-        "sha": "dc3abea",
-        "date": "2026-12-11T20:10:37Z",
-        "message": "Merge pull request #11 from Zeevmala/factory/connect",
-        "url": "https://github.com/Zeevmala/bike-nav/commit/dc3abeac47d4eeffc6c86d531d11fed84f8e58b9"
+        "sha": "018ea13",
+        "date": "2026-12-14T22:01:58Z",
+        "message": "Merge pull request #12 from Zeevmala/factory/pm-evals",
+        "url": "https://github.com/Zeevmala/bike-nav/commit/018ea134e604662fecc71fad138b342b27704dcc"
       },
-      "commits_7d": 2,
-      "commits_30d": 40,
+      "commits_7d": 4,
+      "commits_30d": 42,
       "commits_30d_capped": false,
       "open_issues": 3,
       "open_prs": 2,
@@ -293,20 +314,20 @@
         {
           "name": "CI",
           "conclusion": "success",
-          "finished_at": "2026-12-11T20:10:44Z",
-          "url": "https://github.com/Zeevmala/bike-nav/actions/runs/48866031132"
+          "finished_at": "2026-12-14T22:02:02Z",
+          "url": "https://github.com/Zeevmala/bike-nav/actions/runs/49403857002"
         },
         {
           "name": "Deploy preview link",
           "conclusion": "success",
-          "finished_at": "2026-12-12T17:59:43Z",
-          "url": "https://github.com/Zeevmala/bike-nav/actions/runs/49007137727"
+          "finished_at": "2026-12-14T22:05:13Z",
+          "url": "https://github.com/Zeevmala/bike-nav/actions/runs/49404476595"
         },
         {
           "name": "Factory",
           "conclusion": "success",
-          "finished_at": "2026-12-14T13:59:07Z",
-          "url": "https://github.com/Zeevmala/bike-nav/actions/runs/49303236124"
+          "finished_at": "2026-12-15T12:40:04Z",
+          "url": "https://github.com/Zeevmala/bike-nav/actions/runs/49542101460"
         },
         {
           "name": "pages build and deployment",
@@ -329,20 +350,20 @@
       "homepage": null,
       "description": "Bicycle navigation map — Tel Aviv first",
       "live_url": "https://zeevmala.github.io/bike-nav/",
-      "oldest_pr_days": 18,
+      "oldest_pr_days": 19,
       "open_pr_list": [
         {
-          "number": 12,
-          "title": "Add the project manager and evals",
+          "number": 13,
+          "title": "Drive the built app with owner scenarios",
           "age_days": 0,
           "draft": false,
           "author": "Zeevmala",
-          "url": "https://github.com/Zeevmala/bike-nav/pull/12"
+          "url": "https://github.com/Zeevmala/bike-nav/pull/13"
         },
         {
           "number": 7,
           "title": "feat(factory): judge guard, route-quality ratchet and per-tick results ledger",
-          "age_days": 18,
+          "age_days": 19,
           "draft": false,
           "author": "Zeevmala",
           "url": "https://github.com/Zeevmala/bike-nav/pull/7"
@@ -353,19 +374,19 @@
         0,
         0,
         0,
-        15,
         20,
+        15,
         3,
-        2
+        4
       ],
       "delivery": {
         "window_days": 30,
-        "deploys": 2,
-        "last_deploy_at": "2026-12-12T17:59:43Z",
-        "runs": 21,
-        "run_fail_rate": 0.19,
-        "merged_prs": 7,
-        "median_lead_hours": 14.8
+        "deploys": 3,
+        "last_deploy_at": "2026-12-14T22:05:13Z",
+        "runs": 24,
+        "run_fail_rate": 0.17,
+        "merged_prs": 8,
+        "median_lead_hours": 20.8
       },
       "scorecard": {
         "score": 67,
@@ -417,16 +438,16 @@
       "url": "https://github.com/Zeevmala/darkmap",
       "visibility": "public",
       "default_branch": "main",
-      "pushed_at": "2026-12-13T19:08:53Z",
+      "pushed_at": "2026-12-15T19:21:31Z",
       "days_since_push": 0,
       "last_commit": {
-        "sha": "7b6e9fe",
-        "date": "2026-12-11T20:05:38Z",
-        "message": "Merge pull request #4 from Zeevmala/factory/align",
-        "url": "https://github.com/Zeevmala/darkmap/commit/7b6e9fe291b7978f3294f409db326d8a139df034"
+        "sha": "35b32f2",
+        "date": "2026-12-15T09:09:01Z",
+        "message": "Merge pull request #5 from Zeevmala/factory/pm-evals",
+        "url": "https://github.com/Zeevmala/darkmap/commit/35b32f28221d383977fae17a894cd69da32f7bc8"
       },
-      "commits_7d": 2,
-      "commits_30d": 11,
+      "commits_7d": 4,
+      "commits_30d": 13,
       "commits_30d_capped": false,
       "open_issues": 3,
       "open_prs": 1,
@@ -439,14 +460,14 @@
         {
           "name": "ci",
           "conclusion": "success",
-          "finished_at": "2026-12-11T20:05:41Z",
-          "url": "https://github.com/Zeevmala/darkmap/actions/runs/48865143431"
+          "finished_at": "2026-12-15T09:09:05Z",
+          "url": "https://github.com/Zeevmala/darkmap/actions/runs/49504576039"
         },
         {
           "name": "Factory",
           "conclusion": "success",
-          "finished_at": "2026-12-14T13:59:00Z",
-          "url": "https://github.com/Zeevmala/darkmap/actions/runs/49303215582"
+          "finished_at": "2026-12-15T12:40:03Z",
+          "url": "https://github.com/Zeevmala/darkmap/actions/runs/49542097845"
         }
       ],
       "ci": "passing",
@@ -460,12 +481,12 @@
       "oldest_pr_days": 0,
       "open_pr_list": [
         {
-          "number": 5,
-          "title": "Add the project manager and evals",
+          "number": 6,
+          "title": "Drive the built map with fixed-clock scenarios",
           "age_days": 0,
           "draft": false,
           "author": "Zeevmala",
-          "url": "https://github.com/Zeevmala/darkmap/pull/5"
+          "url": "https://github.com/Zeevmala/darkmap/pull/6"
         }
       ],
       "commits_weekly": [
@@ -476,16 +497,16 @@
         0,
         0,
         9,
-        2
+        4
       ],
       "delivery": {
         "window_days": 30,
         "deploys": null,
         "last_deploy_at": null,
-        "runs": 9,
+        "runs": 11,
         "run_fail_rate": 0.0,
-        "merged_prs": 1,
-        "median_lead_hours": 0.6
+        "merged_prs": 2,
+        "median_lead_hours": 19.3
       },
       "scorecard": {
         "score": 74,
@@ -586,19 +607,19 @@
       "url": "https://github.com/Zeevmala/factory",
       "visibility": "public",
       "default_branch": "main",
-      "pushed_at": "2026-12-13T19:25:14Z",
+      "pushed_at": "2026-12-15T19:45:15Z",
       "days_since_push": 0,
       "last_commit": {
-        "sha": "fcbb085",
-        "date": "2026-12-12T18:39:56Z",
-        "message": "List bike-nav in brain/projects.txt now that it is public",
-        "url": "https://github.com/Zeevmala/factory/commit/fcbb0850b964d6e60db5da658caca6bbdb9b808b"
+        "sha": "93f56a7",
+        "date": "2026-12-14T21:48:00Z",
+        "message": "Merge pull request #13 from Zeevmala/factory/pm-evals-design",
+        "url": "https://github.com/Zeevmala/factory/commit/93f56a7a10075c31138c325e08d5ba9a0df6a2d3"
       },
-      "commits_7d": 14,
-      "commits_30d": 45,
+      "commits_7d": 13,
+      "commits_30d": 47,
       "commits_30d_capped": false,
       "open_issues": 0,
-      "open_prs": 2,
+      "open_prs": 4,
       "factory_connected": false,
       "factory_labels": {},
       "needs_owner": [],
@@ -622,6 +643,12 @@
           "url": "https://github.com/Zeevmala/factory/actions/runs/47179987056"
         },
         {
+          "name": "evals-tools",
+          "conclusion": "success",
+          "finished_at": "2026-12-14T21:48:03Z",
+          "url": "https://github.com/Zeevmala/factory/actions/runs/49401161578"
+        },
+        {
           "name": "lab",
           "conclusion": "success",
           "finished_at": "2026-12-09T00:19:14Z",
@@ -630,8 +657,8 @@
         {
           "name": "status",
           "conclusion": "success",
-          "finished_at": "2026-12-13T17:34:22Z",
-          "url": "https://github.com/Zeevmala/factory/actions/runs/49141270380"
+          "finished_at": "2026-12-14T19:06:36Z",
+          "url": "https://github.com/Zeevmala/factory/actions/runs/49368427916"
         }
       ],
       "ci": "passing",
@@ -642,20 +669,36 @@
       "homepage": null,
       "description": null,
       "live_url": null,
-      "oldest_pr_days": 1,
+      "oldest_pr_days": 2,
       "open_pr_list": [
         {
-          "number": 13,
-          "title": "Add a project manager, evals and a design craft skill",
-          "age_days": 1,
+          "number": 16,
+          "title": "Add a design skeptic and guidance for checking state machines",
+          "age_days": 0,
           "draft": false,
           "author": "Zeevmala",
-          "url": "https://github.com/Zeevmala/factory/pull/13"
+          "url": "https://github.com/Zeevmala/factory/pull/16"
+        },
+        {
+          "number": 15,
+          "title": "Build runs drive the app, show evals in the PR, and say what they were missing",
+          "age_days": 0,
+          "draft": false,
+          "author": "Zeevmala",
+          "url": "https://github.com/Zeevmala/factory/pull/15"
+        },
+        {
+          "number": 14,
+          "title": "Let agents run the app: seeded, clock-controlled scenarios and autopilot",
+          "age_days": 0,
+          "draft": false,
+          "author": "Zeevmala",
+          "url": "https://github.com/Zeevmala/factory/pull/14"
         },
         {
           "number": 12,
           "title": "Skip review quietly when a repo has no review token",
-          "age_days": 1,
+          "age_days": 2,
           "draft": false,
           "author": "Zeevmala",
           "url": "https://github.com/Zeevmala/factory/pull/12"
@@ -666,19 +709,19 @@
         0,
         0,
         6,
-        0,
-        10,
-        17,
-        14
+        4,
+        11,
+        16,
+        13
       ],
       "delivery": {
         "window_days": 30,
         "deploys": null,
         "last_deploy_at": null,
-        "runs": 21,
-        "run_fail_rate": 0.05,
-        "merged_prs": 11,
-        "median_lead_hours": 28.8
+        "runs": 23,
+        "run_fail_rate": 0.04,
+        "merged_prs": 12,
+        "median_lead_hours": 27.8
       },
       "scorecard": {
         "score": 67,
@@ -716,16 +759,16 @@
       "url": "https://github.com/Zeevmala/meet-me-halfway",
       "visibility": "public",
       "default_branch": "main",
-      "pushed_at": "2026-12-13T19:11:57Z",
+      "pushed_at": "2026-12-15T19:22:47Z",
       "days_since_push": 0,
       "last_commit": {
-        "sha": "ecb71a8",
-        "date": "2026-12-12T18:43:03Z",
-        "message": "chore(deps): Bump the npm group across 1 directory with 12 updates (#127)",
-        "url": "https://github.com/Zeevmala/meet-me-halfway/commit/ecb71a81302ad91dddc3f01ab7c7f5f28979f31e"
+        "sha": "dc1aa32",
+        "date": "2026-12-15T09:08:51Z",
+        "message": "Add the project manager and evals (#128)",
+        "url": "https://github.com/Zeevmala/meet-me-halfway/commit/dc1aa327b7488ecdeccae0055b24b285e9762a06"
       },
-      "commits_7d": 3,
-      "commits_30d": 9,
+      "commits_7d": 4,
+      "commits_30d": 10,
       "commits_30d_capped": false,
       "open_issues": 3,
       "open_prs": 1,
@@ -738,8 +781,8 @@
         {
           "name": "Factory",
           "conclusion": "success",
-          "finished_at": "2026-12-14T13:58:27Z",
-          "url": "https://github.com/Zeevmala/meet-me-halfway/actions/runs/49303110844"
+          "finished_at": "2026-12-15T12:40:09Z",
+          "url": "https://github.com/Zeevmala/meet-me-halfway/actions/runs/49542115508"
         },
         {
           "name": "npm_and_yarn in /apps/web for @sentry/react, i18next, mapbox-gl, @playwright/test, @types/node, @types/react, @typescript-eslint/eslint-plugin, @typescript-eslint/parser, autoprefixer, postcss, prettier, vitest - Update #1782391847",
@@ -765,32 +808,32 @@
       "oldest_pr_days": 0,
       "open_pr_list": [
         {
-          "number": 128,
-          "title": "Add the project manager and evals",
+          "number": 129,
+          "title": "Drive the app with owner scenarios (factory-drive/1)",
           "age_days": 0,
           "draft": false,
           "author": "Zeevmala",
-          "url": "https://github.com/Zeevmala/meet-me-halfway/pull/128"
+          "url": "https://github.com/Zeevmala/meet-me-halfway/pull/129"
         }
       ],
       "commits_weekly": [
-        7,
-        9,
-        3,
-        0,
+        5,
+        10,
+        2,
         1,
+        0,
         4,
         1,
-        3
+        4
       ],
       "delivery": {
         "window_days": 30,
         "deploys": null,
         "last_deploy_at": null,
-        "runs": 22,
-        "run_fail_rate": 0.05,
-        "merged_prs": 9,
-        "median_lead_hours": 61.9
+        "runs": 23,
+        "run_fail_rate": 0.04,
+        "merged_prs": 10,
+        "median_lead_hours": 49.9
       },
       "scorecard": {
         "score": 90,
@@ -882,16 +925,16 @@
       "url": "https://github.com/Zeevmala/solelot",
       "visibility": "public",
       "default_branch": "master",
-      "pushed_at": "2026-12-13T19:08:14Z",
+      "pushed_at": "2026-12-15T19:22:41Z",
       "days_since_push": 0,
       "last_commit": {
-        "sha": "60a21a4",
-        "date": "2026-12-11T19:48:17Z",
-        "message": "Merge pull request #32 from Zeevmala/factory/align",
-        "url": "https://github.com/Zeevmala/solelot/commit/60a21a4eeab295dcc71479950c0e8a9d31f0c0a7"
+        "sha": "31fc75e",
+        "date": "2026-12-15T09:08:58Z",
+        "message": "Merge pull request #33 from Zeevmala/factory/pm-evals",
+        "url": "https://github.com/Zeevmala/solelot/commit/31fc75e6b086450f47aa9b47054bc5cc375b11eb"
       },
-      "commits_7d": 4,
-      "commits_30d": 97,
+      "commits_7d": 5,
+      "commits_30d": 99,
       "commits_30d_capped": true,
       "open_issues": 3,
       "open_prs": 1,
@@ -904,20 +947,20 @@
         {
           "name": "CI",
           "conclusion": "success",
-          "finished_at": "2026-12-11T19:48:21Z",
-          "url": "https://github.com/Zeevmala/solelot/actions/runs/48862068288"
+          "finished_at": "2026-12-15T09:09:01Z",
+          "url": "https://github.com/Zeevmala/solelot/actions/runs/49504566591"
         },
         {
           "name": "Factory",
           "conclusion": "success",
-          "finished_at": "2026-12-14T06:24:46Z",
-          "url": "https://github.com/Zeevmala/solelot/actions/runs/49226777153"
+          "finished_at": "2026-12-15T05:01:03Z",
+          "url": "https://github.com/Zeevmala/solelot/actions/runs/49467569406"
         },
         {
           "name": "pages build and deployment",
           "conclusion": "success",
-          "finished_at": "2026-12-11T19:48:20Z",
-          "url": "https://github.com/Zeevmala/solelot/actions/runs/48862066149"
+          "finished_at": "2026-12-15T09:09:00Z",
+          "url": "https://github.com/Zeevmala/solelot/actions/runs/49504564431"
         }
       ],
       "ci": "passing",
@@ -931,32 +974,32 @@
       "oldest_pr_days": 0,
       "open_pr_list": [
         {
-          "number": 33,
-          "title": "Add the project manager and evals",
+          "number": 34,
+          "title": "Drive the app in CI: first screen, nearest point, empty search, autopilot",
           "age_days": 0,
           "draft": false,
           "author": "Zeevmala",
-          "url": "https://github.com/Zeevmala/solelot/pull/33"
+          "url": "https://github.com/Zeevmala/solelot/pull/34"
         }
       ],
       "commits_weekly": [
+        0,
+        1,
+        0,
+        0,
+        5,
+        87,
         2,
-        0,
-        1,
-        0,
-        1,
-        91,
-        1,
-        4
+        5
       ],
       "delivery": {
         "window_days": 30,
-        "deploys": 6,
-        "last_deploy_at": "2026-12-11T19:48:20Z",
-        "runs": 14,
-        "run_fail_rate": 0.07,
-        "merged_prs": 7,
-        "median_lead_hours": 21.1
+        "deploys": 7,
+        "last_deploy_at": "2026-12-15T09:09:00Z",
+        "runs": 17,
+        "run_fail_rate": 0.06,
+        "merged_prs": 8,
+        "median_lead_hours": 23.8
       },
       "scorecard": {
         "score": 96,
@@ -1049,16 +1092,16 @@
       "url": "https://github.com/Zeevmala/surfs-up",
       "visibility": "public",
       "default_branch": "main",
-      "pushed_at": "2026-12-13T19:07:57Z",
+      "pushed_at": "2026-12-15T19:25:40Z",
       "days_since_push": 0,
       "last_commit": {
-        "sha": "209ba14",
-        "date": "2026-12-11T19:48:15Z",
-        "message": "Merge pull request #6 from Zeevmala/factory/align",
-        "url": "https://github.com/Zeevmala/surfs-up/commit/209ba14b8b6c2a6b196b41fbbd6e39d46178fb53"
+        "sha": "6e6f5d1",
+        "date": "2026-12-15T09:08:54Z",
+        "message": "Merge pull request #7 from Zeevmala/factory/pm-evals",
+        "url": "https://github.com/Zeevmala/surfs-up/commit/6e6f5d1970d998620e0a0dfe69e5674fe325f47b"
       },
-      "commits_7d": 2,
-      "commits_30d": 6,
+      "commits_7d": 4,
+      "commits_30d": 8,
       "commits_30d_capped": false,
       "open_issues": 3,
       "open_prs": 2,
@@ -1071,14 +1114,14 @@
         {
           "name": "Factory",
           "conclusion": "success",
-          "finished_at": "2026-12-14T06:24:32Z",
-          "url": "https://github.com/Zeevmala/surfs-up/actions/runs/49226745821"
+          "finished_at": "2026-12-15T05:00:23Z",
+          "url": "https://github.com/Zeevmala/surfs-up/actions/runs/49467479847"
         },
         {
           "name": "Pages",
           "conclusion": "success",
-          "finished_at": "2026-12-11T19:48:19Z",
-          "url": "https://github.com/Zeevmala/surfs-up/actions/runs/48862061171"
+          "finished_at": "2026-12-15T09:08:58Z",
+          "url": "https://github.com/Zeevmala/surfs-up/actions/runs/49504558149"
         }
       ],
       "ci": "passing",
@@ -1089,20 +1132,20 @@
       "homepage": null,
       "description": "Surfing locations",
       "live_url": "https://zeevmala.github.io/surfs-up/",
-      "oldest_pr_days": 6,
+      "oldest_pr_days": 7,
       "open_pr_list": [
         {
-          "number": 7,
-          "title": "Add the project manager and evals",
+          "number": 8,
+          "title": "Drive the app in CI: first screen, find a break, empty search, autopilot",
           "age_days": 0,
           "draft": false,
           "author": "Zeevmala",
-          "url": "https://github.com/Zeevmala/surfs-up/pull/7"
+          "url": "https://github.com/Zeevmala/surfs-up/pull/8"
         },
         {
           "number": 2,
           "title": "Factory review: site link, property tests, tested documents, MIT licence",
-          "age_days": 6,
+          "age_days": 7,
           "draft": false,
           "author": "Zeevmala",
           "url": "https://github.com/Zeevmala/surfs-up/pull/2"
@@ -1116,16 +1159,16 @@
         0,
         0,
         4,
-        2
+        4
       ],
       "delivery": {
         "window_days": 30,
-        "deploys": 3,
-        "last_deploy_at": "2026-12-11T19:48:19Z",
-        "runs": 26,
+        "deploys": 4,
+        "last_deploy_at": "2026-12-15T09:08:58Z",
+        "runs": 28,
         "run_fail_rate": 0.04,
-        "merged_prs": 2,
-        "median_lead_hours": 0.6
+        "merged_prs": 3,
+        "median_lead_hours": 0.9
       },
       "scorecard": {
         "score": 87,
@@ -1222,16 +1265,16 @@
       "url": "https://github.com/Zeevmala/world-population-globe",
       "visibility": "public",
       "default_branch": "main",
-      "pushed_at": "2026-12-13T19:24:41Z",
+      "pushed_at": "2026-12-15T19:30:58Z",
       "days_since_push": 0,
       "last_commit": {
-        "sha": "d061708",
-        "date": "2026-12-11T20:07:06Z",
-        "message": "Merge pull request #8 from Zeevmala/factory/connect",
-        "url": "https://github.com/Zeevmala/world-population-globe/commit/d061708907b774f11f77381cf4852264484b6f62"
+        "sha": "c4f4454",
+        "date": "2026-12-15T09:09:04Z",
+        "message": "Merge pull request #9 from Zeevmala/factory/pm-evals",
+        "url": "https://github.com/Zeevmala/world-population-globe/commit/c4f4454a741c134d903dbf382ad75cea1369c028"
       },
-      "commits_7d": 2,
-      "commits_30d": 38,
+      "commits_7d": 4,
+      "commits_30d": 40,
       "commits_30d_capped": false,
       "open_issues": 3,
       "open_prs": 2,
@@ -1244,20 +1287,20 @@
         {
           "name": "CI",
           "conclusion": "success",
-          "finished_at": "2026-12-11T20:07:09Z",
-          "url": "https://github.com/Zeevmala/world-population-globe/actions/runs/48865403201"
+          "finished_at": "2026-12-15T09:09:10Z",
+          "url": "https://github.com/Zeevmala/world-population-globe/actions/runs/49504591908"
         },
         {
           "name": "Deploy to GitHub Pages",
           "conclusion": "success",
-          "finished_at": "2026-12-11T20:07:09Z",
-          "url": "https://github.com/Zeevmala/world-population-globe/actions/runs/48865403135"
+          "finished_at": "2026-12-15T09:09:10Z",
+          "url": "https://github.com/Zeevmala/world-population-globe/actions/runs/49504591994"
         },
         {
           "name": "Factory",
           "conclusion": "success",
-          "finished_at": "2026-12-14T14:08:48Z",
-          "url": "https://github.com/Zeevmala/world-population-globe/actions/runs/49305199981"
+          "finished_at": "2026-12-15T12:41:27Z",
+          "url": "https://github.com/Zeevmala/world-population-globe/actions/runs/49542355656"
         }
       ],
       "ci": "passing",
@@ -1268,20 +1311,20 @@
       "homepage": null,
       "description": "Interactive 3D globe of world population — ~8 billion people as extruded H3 columns (deck.gl GlobeView + Kontur Population). https://zeevmala.github.io/world-population-globe/",
       "live_url": "https://zeevmala.github.io/world-population-globe/",
-      "oldest_pr_days": 10,
+      "oldest_pr_days": 12,
       "open_pr_list": [
         {
-          "number": 9,
-          "title": "Add the project manager and evals",
+          "number": 10,
+          "title": "Drive the built globe with owner scenarios",
           "age_days": 0,
           "draft": false,
           "author": "Zeevmala",
-          "url": "https://github.com/Zeevmala/world-population-globe/pull/9"
+          "url": "https://github.com/Zeevmala/world-population-globe/pull/10"
         },
         {
           "number": 4,
           "title": "Sprint 11: terrain-like globe, truthful density, smoother streaming, eval scorecard",
-          "age_days": 10,
+          "age_days": 12,
           "draft": false,
           "author": "Zeevmala",
           "url": "https://github.com/Zeevmala/world-population-globe/pull/4"
@@ -1291,20 +1334,20 @@
         0,
         0,
         0,
+        13,
+        18,
+        5,
         0,
-        24,
-        12,
-        0,
-        2
+        4
       ],
       "delivery": {
         "window_days": 30,
-        "deploys": 3,
-        "last_deploy_at": "2026-12-11T20:07:09Z",
-        "runs": 11,
+        "deploys": 4,
+        "last_deploy_at": "2026-12-15T09:09:10Z",
+        "runs": 14,
         "run_fail_rate": 0.0,
-        "merged_prs": 3,
-        "median_lead_hours": 3.3
+        "merged_prs": 4,
+        "median_lead_hours": 11.0
       },
       "scorecard": {
         "score": 82,
@@ -1401,16 +1444,16 @@
       "url": "https://github.com/Zeevmala/Zeevmala",
       "visibility": "public",
       "default_branch": "claude/context-minimizer-5xt7zc",
-      "pushed_at": "2026-11-24T17:14:04Z",
-      "days_since_push": 20,
+      "pushed_at": "2026-12-15T20:37:43Z",
+      "days_since_push": 0,
       "last_commit": {
-        "sha": "2aac76c",
-        "date": "2026-11-24T17:14:02Z",
-        "message": "Revert the kNN edit: it was a net regression and the finding had evaporated",
-        "url": "https://github.com/Zeevmala/Zeevmala/commit/2aac76c662ecb5d82215840e7fac197041b78cd4"
+        "sha": "56eb8dd",
+        "date": "2026-12-15T20:37:43Z",
+        "message": "Merge pull request #2 from Zeevmala/readme-degree-wording",
+        "url": "https://github.com/Zeevmala/Zeevmala/commit/56eb8ddba26e7579a9fea1ca4fc3dacbf5b35079"
       },
-      "commits_7d": 0,
-      "commits_30d": 2,
+      "commits_7d": 4,
+      "commits_30d": 6,
       "commits_30d_capped": false,
       "open_issues": 0,
       "open_prs": 0,
@@ -1433,10 +1476,10 @@
         0,
         0,
         0,
-        0,
         2,
         0,
-        0
+        0,
+        4
       ],
       "delivery": {
         "window_days": 30,
@@ -1444,8 +1487,8 @@
         "last_deploy_at": null,
         "runs": 0,
         "run_fail_rate": null,
-        "merged_prs": 0,
-        "median_lead_hours": null
+        "merged_prs": 2,
+        "median_lead_hours": 0.3
       },
       "scorecard": null,
       "audit": null
