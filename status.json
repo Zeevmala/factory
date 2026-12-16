@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-15T22:59:42Z",
+  "generated_at": "2026-12-16T14:18:44Z",
   "owner": "Zeevmala",
   "source": "GitHub REST API, read by status/sweep.py",
   "rules": {
@@ -38,7 +38,7 @@
       "url": "https://github.com/Zeevmala/3D-hydrology",
       "visibility": "public",
       "default_branch": "main",
-      "pushed_at": "2026-12-15T20:37:15Z",
+      "pushed_at": "2026-12-15T23:05:57Z",
       "days_since_push": 0,
       "last_commit": {
         "sha": "4c47257",
@@ -70,8 +70,8 @@
         {
           "name": "Factory",
           "conclusion": "success",
-          "finished_at": "2026-12-15T10:09:05Z",
-          "url": "https://github.com/Zeevmala/3D-hydrology/actions/runs/49515365092"
+          "finished_at": "2026-12-16T05:59:43Z",
+          "url": "https://github.com/Zeevmala/3D-hydrology/actions/runs/49730947412"
         },
         {
           "name": "pages",
@@ -121,8 +121,8 @@
         "window_days": 30,
         "deploys": 2,
         "last_deploy_at": "2026-12-15T20:37:18Z",
-        "runs": 9,
-        "run_fail_rate": 0.22,
+        "runs": 10,
+        "run_fail_rate": 0.2,
         "merged_prs": 1,
         "median_lead_hours": 0.6
       },
@@ -326,8 +326,8 @@
         {
           "name": "Factory",
           "conclusion": "success",
-          "finished_at": "2026-12-15T12:40:04Z",
-          "url": "https://github.com/Zeevmala/bike-nav/actions/runs/49542101460"
+          "finished_at": "2026-12-16T07:42:06Z",
+          "url": "https://github.com/Zeevmala/bike-nav/actions/runs/49746127893"
         },
         {
           "name": "pages build and deployment",
@@ -374,8 +374,8 @@
         0,
         0,
         0,
-        20,
-        15,
+        23,
+        12,
         3,
         4
       ],
@@ -383,8 +383,8 @@
         "window_days": 30,
         "deploys": 3,
         "last_deploy_at": "2026-12-14T22:05:13Z",
-        "runs": 24,
-        "run_fail_rate": 0.17,
+        "runs": 26,
+        "run_fail_rate": 0.15,
         "merged_prs": 8,
         "median_lead_hours": 20.8
       },
@@ -466,8 +466,8 @@
         {
           "name": "Factory",
           "conclusion": "success",
-          "finished_at": "2026-12-15T12:40:03Z",
-          "url": "https://github.com/Zeevmala/darkmap/actions/runs/49542097845"
+          "finished_at": "2026-12-16T07:42:06Z",
+          "url": "https://github.com/Zeevmala/darkmap/actions/runs/49746127665"
         }
       ],
       "ci": "passing",
@@ -503,7 +503,7 @@
         "window_days": 30,
         "deploys": null,
         "last_deploy_at": null,
-        "runs": 11,
+        "runs": 12,
         "run_fail_rate": 0.0,
         "merged_prs": 2,
         "median_lead_hours": 19.3
@@ -607,7 +607,7 @@
       "url": "https://github.com/Zeevmala/factory",
       "visibility": "public",
       "default_branch": "main",
-      "pushed_at": "2026-12-15T19:45:15Z",
+      "pushed_at": "2026-12-15T22:59:56Z",
       "days_since_push": 0,
       "last_commit": {
         "sha": "93f56a7",
@@ -616,7 +616,7 @@
         "url": "https://github.com/Zeevmala/factory/commit/93f56a7a10075c31138c325e08d5ba9a0df6a2d3"
       },
       "commits_7d": 13,
-      "commits_30d": 47,
+      "commits_30d": 44,
       "commits_30d_capped": false,
       "open_issues": 0,
       "open_prs": 4,
@@ -651,14 +651,14 @@
         {
           "name": "lab",
           "conclusion": "success",
-          "finished_at": "2026-12-09T00:19:14Z",
-          "url": "https://github.com/Zeevmala/factory/actions/runs/48194935264"
+          "finished_at": "2026-12-16T06:46:59Z",
+          "url": "https://github.com/Zeevmala/factory/actions/runs/49737859742"
         },
         {
           "name": "status",
           "conclusion": "success",
-          "finished_at": "2026-12-14T19:06:36Z",
-          "url": "https://github.com/Zeevmala/factory/actions/runs/49368427916"
+          "finished_at": "2026-12-15T22:59:27Z",
+          "url": "https://github.com/Zeevmala/factory/actions/runs/49669025697"
         }
       ],
       "ci": "passing",
@@ -718,7 +718,7 @@
         "window_days": 30,
         "deploys": null,
         "last_deploy_at": null,
-        "runs": 23,
+        "runs": 25,
         "run_fail_rate": 0.04,
         "merged_prs": 12,
         "median_lead_hours": 27.8
@@ -781,8 +781,8 @@
         {
           "name": "Factory",
           "conclusion": "success",
-          "finished_at": "2026-12-15T12:40:09Z",
-          "url": "https://github.com/Zeevmala/meet-me-halfway/actions/runs/49542115508"
+          "finished_at": "2026-12-16T07:42:01Z",
+          "url": "https://github.com/Zeevmala/meet-me-halfway/actions/runs/49746116717"
         },
         {
           "name": "npm_and_yarn in /apps/web for @sentry/react, i18next, mapbox-gl, @playwright/test, @types/node, @types/react, @typescript-eslint/eslint-plugin, @typescript-eslint/parser, autoprefixer, postcss, prettier, vitest - Update #1782391847",
@@ -822,15 +822,15 @@
         2,
         1,
         0,
-        4,
-        1,
+        5,
+        0,
         4
       ],
       "delivery": {
         "window_days": 30,
         "deploys": null,
         "last_deploy_at": null,
-        "runs": 23,
+        "runs": 24,
         "run_fail_rate": 0.04,
         "merged_prs": 10,
         "median_lead_hours": 49.9
@@ -953,8 +953,8 @@
         {
           "name": "Factory",
           "conclusion": "success",
-          "finished_at": "2026-12-15T05:01:03Z",
-          "url": "https://github.com/Zeevmala/solelot/actions/runs/49467569406"
+          "finished_at": "2026-12-16T03:42:03Z",
+          "url": "https://github.com/Zeevmala/solelot/actions/runs/49712174583"
         },
         {
           "name": "pages build and deployment",
@@ -996,7 +996,7 @@
         "window_days": 30,
         "deploys": 7,
         "last_deploy_at": "2026-12-15T09:09:00Z",
-        "runs": 17,
+        "runs": 18,
         "run_fail_rate": 0.06,
         "merged_prs": 8,
         "median_lead_hours": 23.8
@@ -1114,8 +1114,8 @@
         {
           "name": "Factory",
           "conclusion": "success",
-          "finished_at": "2026-12-15T05:00:23Z",
-          "url": "https://github.com/Zeevmala/surfs-up/actions/runs/49467479847"
+          "finished_at": "2026-12-16T03:42:04Z",
+          "url": "https://github.com/Zeevmala/surfs-up/actions/runs/49712176662"
         },
         {
           "name": "Pages",
@@ -1132,7 +1132,7 @@
       "homepage": null,
       "description": "Surfing locations",
       "live_url": "https://zeevmala.github.io/surfs-up/",
-      "oldest_pr_days": 7,
+      "oldest_pr_days": 8,
       "open_pr_list": [
         {
           "number": 8,
@@ -1145,7 +1145,7 @@
         {
           "number": 2,
           "title": "Factory review: site link, property tests, tested documents, MIT licence",
-          "age_days": 7,
+          "age_days": 8,
           "draft": false,
           "author": "Zeevmala",
           "url": "https://github.com/Zeevmala/surfs-up/pull/2"
@@ -1165,8 +1165,8 @@
         "window_days": 30,
         "deploys": 4,
         "last_deploy_at": "2026-12-15T09:08:58Z",
-        "runs": 28,
-        "run_fail_rate": 0.04,
+        "runs": 29,
+        "run_fail_rate": 0.03,
         "merged_prs": 3,
         "median_lead_hours": 0.9
       },
@@ -1299,8 +1299,8 @@
         {
           "name": "Factory",
           "conclusion": "success",
-          "finished_at": "2026-12-15T12:41:27Z",
-          "url": "https://github.com/Zeevmala/world-population-globe/actions/runs/49542355656"
+          "finished_at": "2026-12-16T07:42:13Z",
+          "url": "https://github.com/Zeevmala/world-population-globe/actions/runs/49746148628"
         }
       ],
       "ci": "passing",
@@ -1334,8 +1334,8 @@
         0,
         0,
         0,
-        13,
-        18,
+        14,
+        17,
         5,
         0,
         4
@@ -1344,7 +1344,7 @@
         "window_days": 30,
         "deploys": 4,
         "last_deploy_at": "2026-12-15T09:09:10Z",
-        "runs": 14,
+        "runs": 15,
         "run_fail_rate": 0.0,
         "merged_prs": 4,
         "median_lead_hours": 11.0
