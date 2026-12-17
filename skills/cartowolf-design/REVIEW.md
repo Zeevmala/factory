@@ -39,3 +39,10 @@ For a reviewer (human or agent) looking at a change to what a person sees. Each 
 ## Words
 
 20. Sentence case, buttons name the action, headings name the answer, units on every number, no emoji.
+
+## Flow and references
+
+21. New screens and states are named by function and state, the same in code, tests and the PR, and listed in `docs/designs/SCREENS.md`.
+22. The main flow is written as steps and reviewed as a sequence of phone frames; the sheet height, the camera and the primary action hold steady between steps, and going back restores the earlier view.
+23. An active filter is visible without opening anything and can be cleared in one press; map controls sit above the sheet and move with it.
+24. A new pattern cites what was learned from shipping products as a rule in the author's words. Nothing of another product (screenshot, icon, illustration, wording, brand colour) is in the diff.
