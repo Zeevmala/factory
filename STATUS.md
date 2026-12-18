@@ -1,6 +1,6 @@
 # Project status
 
-Generated 2026-12-17T09:44:51Z by `status/sweep.py`. 10 repositories, 16 open pull requests, 0 waiting for you.
+Generated 2026-12-18T09:30:58Z by `status/sweep.py`. 10 repositories, 17 open pull requests, 0 waiting for you.
 
 | Repository | Health | Scorecard | Audit | CI | PRs | Issues | Waiting | Commits 7d / 30d | Last push |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -12,7 +12,7 @@ Generated 2026-12-17T09:44:51Z by `status/sweep.py`. 10 repositories, 16 open pu
 | [meet-me-halfway](https://github.com/Zeevmala/meet-me-halfway) | ok | A (90) | B* (2026-12-08) | passing | 1 | 3 | 0 | 4 / 9 | 2026-12-15 |
 | [solelot](https://github.com/Zeevmala/solelot) | ok | A (96) | B+* (2026-12-08) | passing | 1 | 3 | 0 | 5 / 99+ | 2026-12-15 |
 | [surfs-up](https://github.com/Zeevmala/surfs-up) | ok | B (87) | B+* (2026-12-08) | passing | 2 | 3 | 0 | 4 / 8 | 2026-12-15 |
-| [world-population-globe](https://github.com/Zeevmala/world-population-globe) | ok | B (82) | B* (2026-12-08) | passing | 2 | 3 | 0 | 4 / 40 | 2026-12-15 |
+| [world-population-globe](https://github.com/Zeevmala/world-population-globe) | ok | B (82) | B* (2026-12-08) | passing | 3 | 3 | 0 | 4 / 26 | 2026-12-17 |
 | [Zeevmala](https://github.com/Zeevmala/Zeevmala) | ok | – | – | none | 0 | 0 | 0 | 4 / 6 | 2026-12-15 |
 
 ## Departments
