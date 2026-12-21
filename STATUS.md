@@ -1,18 +1,18 @@
 # Project status
 
-Generated 2026-12-20T09:19:10Z by `status/sweep.py`. 10 repositories, 18 open pull requests, 0 waiting for you.
+Generated 2026-12-21T10:29:08Z by `status/sweep.py`. 10 repositories, 18 open pull requests, 0 waiting for you.
 
 | Repository | Health | Scorecard | Audit | CI | PRs | Issues | Waiting | Commits 7d / 30d | Last push |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | [3D-hydrology](https://github.com/Zeevmala/3D-hydrology) | failing | A (96) | – | failing | 1 | 0 | 0 | 6 / 6 | 2026-12-15 |
 | [3D](https://github.com/Zeevmala/3D) | ok | D (57) | – | passing | 1 | 0 | 0 | 8 / 10 | 2026-12-18 |
-| [bike-nav](https://github.com/Zeevmala/bike-nav) | ok | C (67) | – | passing | 2 | 3 | 0 | 2 / 33 | 2026-12-15 |
-| [darkmap](https://github.com/Zeevmala/darkmap) | ok | C (74) | C* (2026-12-08) | passing | 1 | 3 | 0 | 2 / 13 | 2026-12-15 |
-| [factory](https://github.com/Zeevmala/factory) | ok | C (67) | – | passing | 5 | 0 | 0 | 5 / 46 | 2026-12-19 |
+| [bike-nav](https://github.com/Zeevmala/bike-nav) | ok | C (67) | – | passing | 2 | 3 | 0 | 1 / 27 | 2026-12-15 |
+| [darkmap](https://github.com/Zeevmala/darkmap) | ok | C (74) | C* (2026-12-08) | passing | 1 | 3 | 0 | 1 / 13 | 2026-12-15 |
+| [factory](https://github.com/Zeevmala/factory) | ok | C (67) | – | passing | 5 | 0 | 0 | 3 / 46 | 2026-12-20 |
 | [meet-me-halfway](https://github.com/Zeevmala/meet-me-halfway) | ok | A (90) | B* (2026-12-08) | passing | 2 | 3 | 0 | 1 / 9 | 2026-12-19 |
-| [solelot](https://github.com/Zeevmala/solelot) | ok | A (96) | B+* (2026-12-08) | passing | 1 | 3 | 0 | 2 / 99+ | 2026-12-15 |
-| [surfs-up](https://github.com/Zeevmala/surfs-up) | ok | B (87) | B+* (2026-12-08) | passing | 2 | 3 | 0 | 2 / 8 | 2026-12-15 |
-| [world-population-globe](https://github.com/Zeevmala/world-population-globe) | ok | B (77) | B* (2026-12-08) | passing | 3 | 3 | 0 | 2 / 16 | 2026-12-17 |
+| [solelot](https://github.com/Zeevmala/solelot) | ok | A (96) | B+* (2026-12-08) | passing | 1 | 3 | 0 | 1 / 99+ | 2026-12-15 |
+| [surfs-up](https://github.com/Zeevmala/surfs-up) | ok | B (87) | B+* (2026-12-08) | passing | 2 | 3 | 0 | 1 / 8 | 2026-12-15 |
+| [world-population-globe](https://github.com/Zeevmala/world-population-globe) | ok | B (77) | B* (2026-12-08) | passing | 3 | 3 | 0 | 1 / 16 | 2026-12-17 |
 | [Zeevmala](https://github.com/Zeevmala/Zeevmala) | ok | – | – | none | 0 | 0 | 0 | 4 / 6 | 2026-12-15 |
 
 ## Departments
