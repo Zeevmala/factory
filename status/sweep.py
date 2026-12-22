@@ -1,9 +1,10 @@
 """Sweep every repository an owner has on GitHub and write one status file.
 
-Reads only: repository metadata, the latest commit, open issues and pull requests,
-open milestones the latest finished workflow run per workflow on the default branch,
-and the file list of the default branch (names only, for the scorecard). Writes ``status.json`` (for dashboards) and ``STATUS.md`` (readable on
-GitHub itself) into an output folder. Runs no project code.
+Reads only: repository metadata and topics, the latest commit, open issues and pull
+requests (the project manager's "Road to production" report among them), open milestones,
+the latest finished workflow run per workflow on the default branch, and the file list of
+the default branch (names only, for the pieces). Writes ``status.json`` (for dashboards)
+and ``STATUS.md`` (readable on GitHub itself) into an output folder. Runs no project code.
 
 All GitHub access goes through the ``gh`` CLI, so the token comes from ``GH_TOKEN``
 and only public repositories are listed, because the output is published.
@@ -12,13 +13,13 @@ Usage::
 
     python status/sweep.py --owner Zeevmala --out out/
     python status/sweep.py --owner Zeevmala --out out/ --repo factory --repo solelot
-    python status/sweep.py --owner Zeevmala --out out/ --audits status/audits
 
-Two kinds of grade, kept apart on purpose. The **scorecard** is arithmetic: which
-pieces a repository has and whether its numbers move, computed here every run. An
-**audit** is a judgement an orchestrator run made after reading the code, stored as
-``status/audits/<repo>.json`` with the commit it read; the sweep copies it in and
-marks it stale once the default branch has moved on.
+The sweep counts and never judges. **Pieces** are arithmetic: which parts a repository
+has and whether its numbers move, filed under the department that owns them. The one
+judgement of a project is its project manager's release gate; the sweep copies that
+report's verdict and gate table in as **release**, so the roll-up needs no second grader.
+A project's **tier** comes from its topics: ``factory-active`` marks the few projects
+where scheduled agents run, and ``brain/portfolio.json`` caps how many there may be.
 """
 
 from __future__ import annotations
@@ -35,7 +36,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 STALE_AFTER_DAYS = 45
 COMMIT_PAGE_CAP = 100
 OLD_PR_AFTER_DAYS = 14
@@ -43,10 +44,16 @@ TREND_WEEKS = 8
 DELIVERY_WINDOW_DAYS = 30
 DEPLOY_WORDS: tuple[str, ...] = ("pages", "deploy", "release")
 QUIET_AFTER_DAYS = 14
-GRADE_FLOORS: tuple[tuple[int, str], ...] = ((90, "A"), (75, "B"), (60, "C"), (40, "D"), (0, "F"))
-AUDIT_GRADES: frozenset[str] = frozenset(
-    {letter + mark for letter in "ABCD" for mark in ("", "+", "-")} | {"F", "n/a"}
-)
+FACTORY_ROOT = Path(__file__).resolve().parent.parent
+DEPARTMENTS_FILE = FACTORY_ROOT / "evals" / "lib" / "departments.json"
+PORTFOLIO_FILE = FACTORY_ROOT / "brain" / "portfolio.json"
+DEFAULT_MAX_ACTIVE = 3
+ACTIVE_TOPIC = "factory-active"
+TIERS: tuple[str, ...] = ("active", "resting")
+PM_REPORT_LABEL = "pm-report"
+GATE_RESULTS: tuple[str, ...] = ("fail", "unknown", "pass", "n/a")
+VERDICT_LINE = re.compile(r"^RELEASE: (READY|BLOCKED)\s*$")
+EVIDENCE_LIMIT = 300
 
 FACTORY_CALLER_PATH = ".github/workflows/factory.yml"
 FACTORY_LABELS: tuple[str, ...] = (
@@ -126,8 +133,9 @@ class RepoStatus:
     open_pr_list: list[dict[str, Any]] = field(default_factory=list)
     commits_weekly: list[int] = field(default_factory=list)
     delivery: dict[str, Any] = field(default_factory=dict)
-    scorecard: dict[str, Any] | None = None
-    audit: dict[str, Any] | None = None
+    pieces: dict[str, Any] | None = None
+    tier: str = "resting"
+    release: dict[str, Any] | None = None
 
 
 def gh_api(endpoint: str, *, paginate: bool = False) -> Any:
@@ -302,9 +310,74 @@ def derive_health(status: RepoStatus) -> tuple[str, list[str]]:
     return level, reasons
 
 
-def grade_for(score: int) -> str:
-    """Letter for a 0-100 score."""
-    return next(letter for floor, letter in GRADE_FLOORS if score >= floor)
+def load_departments(path: Path = DEPARTMENTS_FILE) -> dict[str, str]:
+    """Department ids and their names, from the one list every part of the factory reads."""
+    listed = json.loads(path.read_text(encoding="utf-8"))["departments"]
+    return {str(d["id"]): str(d["name"]) for d in listed}
+
+
+def load_max_active(path: Path = PORTFOLIO_FILE) -> int:
+    """How many projects may be active at once. The default when the file is missing or says nothing usable."""
+    try:
+        value = json.loads(path.read_text(encoding="utf-8")).get("max_active")
+    except (OSError, ValueError, AttributeError):
+        return DEFAULT_MAX_ACTIVE
+    return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else DEFAULT_MAX_ACTIVE
+
+
+def tier_of(topics: list[str] | None) -> str:
+    """``active`` for a repository that carries the active topic, ``resting`` for every other."""
+    return "active" if ACTIVE_TOPIC in (topics or []) else "resting"
+
+
+def parse_pm_report(body: str, departments: dict[str, str]) -> dict[str, Any] | None:
+    """The verdict and the gate table of a project manager's report, or None when it has no verdict line.
+
+    The report is written by an agent, so nothing here trusts its shape: a row that does not
+    have the four columns is skipped, a department that is not in the list is kept as None,
+    and a result that is not one of the four words counts as ``unknown``.
+    """
+    lines = body.replace("\r\n", "\n").split("\n")
+    verdict = VERDICT_LINE.match(lines[0]) if lines else None
+    if verdict is None:
+        return None
+    by_name = {name.lower(): dept for dept, name in departments.items()} | {dept: dept for dept in departments}
+    gate: list[dict[str, Any]] = []
+    in_gate = False
+    for line in lines[1:]:
+        if line.startswith("## "):
+            in_gate = line[3:].strip().lower() == "release gate"
+            continue
+        if not in_gate or not line.lstrip().startswith("|"):
+            continue
+        cells = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
+        if len(cells) >= 5 and cells[0].rstrip(".").isdigit():
+            cells = cells[1:]
+        if len(cells) < 4 or not cells[0].strip("-: ") or cells[0].lower() in {"item", "#"}:
+            continue
+        result = cells[2].lower().strip("*`_ ")
+        gate.append(
+            {
+                "item": cells[0].strip("*`_ ")[:80],
+                "department": by_name.get(cells[1].lower().strip("*`_ ")),
+                "result": result if result in GATE_RESULTS else "unknown",
+                "evidence": " | ".join(cells[3:])[:EVIDENCE_LIMIT],
+            }
+        )
+    return {"verdict": verdict[1].lower(), "gate": gate}
+
+
+def release_from_issue(issue: dict[str, Any], departments: dict[str, str], now: datetime) -> dict[str, Any]:
+    """What the roll-up keeps of a "Road to production" issue: verdict, age, link and gate rows."""
+    parsed = parse_pm_report(str(issue.get("body") or ""), departments)
+    updated = issue.get("updated_at")
+    return {
+        "verdict": parsed["verdict"] if parsed else "unreadable",
+        "updated_at": updated,
+        "age_days": (now - parse_time(str(updated))).days if updated else None,
+        "url": str(issue.get("html_url") or ""),
+        "gate": parsed["gate"] if parsed else [],
+    }
 
 
 def _has(paths: frozenset[str], *suffixes: str) -> bool:
@@ -325,14 +398,15 @@ def _is_test(path: str) -> bool:
     )
 
 
-def build_scorecard(status: RepoStatus, paths: frozenset[str], *, uses_factory: bool = True) -> dict[str, Any]:
-    """Grade what can be counted: one department per kind of evidence, each a list of yes/no checks.
+def build_pieces(status: RepoStatus, paths: frozenset[str], *, uses_factory: bool = True) -> dict[str, Any]:
+    """Count what can be counted: yes/no checks, filed under the department that owns each piece.
 
-    A check that does not apply to the repository (a design check where there is no
-    page) is left out, not failed. The score of a department is the share of its
-    checks that pass; the overall score is the mean of the departments. This says a
-    ``uses_factory`` is False for the factory repository itself, which has no caller to
-    install. This says a piece exists and a number moves. It does not say the piece is good: that is the audit.
+    A check that does not apply to the repository (a design piece where there is no page)
+    is left out, not failed, and a department with nothing countable is absent. The score
+    of a department is the share of its pieces that are there; the overall score is the
+    mean of the departments. ``uses_factory`` is False for the factory repository itself,
+    which has no caller to install. This says a piece exists and a number moves. It does
+    not say the piece is good: that is the project manager's release gate.
     """
     workflows = {p for p in paths if p.startswith(".github/workflows/") and p.endswith((".yml", ".yaml"))}
     own_workflows = workflows - {FACTORY_CALLER_PATH}
@@ -342,37 +416,46 @@ def build_scorecard(status: RepoStatus, paths: frozenset[str], *, uses_factory: 
         word in w.rsplit("/", 1)[-1].lower() for w in own_workflows for word in ("pages", "deploy", "release")
     ) or _has(paths, "vercel.json", "firebase.json", "netlify.toml", ".nojekyll")
 
-    departments: dict[str, list[tuple[str, bool]]] = {
-        "factory": [
+    factory_pieces: dict[str, list[tuple[str, bool]]] = {
+        "qa": [
             ("caller workflow", FACTORY_CALLER_PATH in paths),
             ("gate .factory/check.sh", ".factory/check.sh" in paths),
             ("setup and tool list", {".factory/setup.sh", ".factory/allowed-tools.txt"} <= paths),
             ("review checklist", ".factory/review-checklist.md" in paths),
+            ("evals .factory/evals.sh", ".factory/evals.sh" in paths),
+        ],
+        "pm": [
             ("project brain", "docs/brain/DECISIONS.md" in paths),
             ("design documents", any(p.startswith("docs/designs/") for p in paths)),
             ("CLAUDE.md", "CLAUDE.md" in paths),
         ],
-        "delivery": [
+    }
+    departments: dict[str, list[tuple[str, bool]]] = {
+        "pm": [
+            ("README", "README.md" in paths),
+            ("licence", _has(paths, "LICENSE", "LICENSE.md", "LICENSE.txt")),
+            (f"pushed within {QUIET_AFTER_DAYS} days", status.days_since_push is not None and status.days_since_push <= QUIET_AFTER_DAYS),
+            ("4 or more commits in 30 days", (status.commits_30d or 0) >= 4),
+            (f"no pull request open over {OLD_PR_AFTER_DAYS} days", (status.oldest_pr_days or 0) <= OLD_PR_AFTER_DAYS),
+            ("nothing waiting for the owner", not status.needs_owner),
+        ],
+        "dev": [
+            ("tests", any(_is_test(p) for p in paths)),
+        ],
+        "qa": [],
+        "site": [
             ("own CI workflow", bool(own_workflows)),
             ("CI passing on the default branch", status.ci == "passing"),
             ("deploy target configured", deploy),
             ("live URL on the repository", bool(status.live_url)),
             ("dependency updates automated", _has(paths, "dependabot.yml", "renovate.json")),
         ],
-        "quality": [
-            ("tests", any(_is_test(p) for p in paths)),
-            ("README", "README.md" in paths),
-            ("licence", _has(paths, "LICENSE", "LICENSE.md", "LICENSE.txt")),
-        ],
-        "momentum": [
-            (f"pushed within {QUIET_AFTER_DAYS} days", status.days_since_push is not None and status.days_since_push <= QUIET_AFTER_DAYS),
-            ("4 or more commits in 30 days", (status.commits_30d or 0) >= 4),
-            (f"no pull request open over {OLD_PR_AFTER_DAYS} days", (status.oldest_pr_days or 0) <= OLD_PR_AFTER_DAYS),
-            ("nothing waiting for the owner", not status.needs_owner),
-        ],
     }
+    if uses_factory:
+        for name, checks in factory_pieces.items():
+            departments[name] = checks + departments[name]
     if has_manifest:
-        departments["quality"] += [
+        departments["dev"] += [
             ("lockfile", _has(paths, "package-lock.json", "pnpm-lock.yaml", "yarn.lock", "uv.lock", "poetry.lock")),
             ("lint or type configuration", any(
                 p.rsplit("/", 1)[-1].startswith(("eslint.config", ".eslintrc", "tsconfig", "ruff.toml", "mypy.ini", "pyproject.toml"))
@@ -387,51 +470,18 @@ def build_scorecard(status: RepoStatus, paths: frozenset[str], *, uses_factory: 
             ("self-hosted fonts", any(p.endswith((".woff2", ".pbf")) for p in paths)),
         ]
 
-    if not uses_factory:
-        del departments["factory"]
-
     result: dict[str, Any] = {}
     for name, checks in departments.items():
-        score = round(100 * sum(ok for _, ok in checks) / len(checks))
+        if not checks:
+            continue
         result[name] = {
-            "score": score,
-            "grade": grade_for(score),
+            "score": round(100 * sum(ok for _, ok in checks) / len(checks)),
+            "have": sum(ok for _, ok in checks),
+            "of": len(checks),
             "missing": [label for label, ok in checks if not ok],
         }
     overall = round(sum(d["score"] for d in result.values()) / len(result))
-    return {"score": overall, "grade": grade_for(overall), "departments": result}
-
-
-def load_audits(folder: Path | None) -> dict[str, dict[str, Any]]:
-    """Read ``<repo>.json`` audit files. A file that is not a well-formed audit is skipped with a warning."""
-    audits: dict[str, dict[str, Any]] = {}
-    if folder is None or not folder.is_dir():
-        return audits
-    for path in sorted(folder.glob("*.json")):
-        try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-            departments = data["departments"]
-            if data["overall"] not in AUDIT_GRADES or not isinstance(departments, dict):
-                raise ValueError("overall grade or departments malformed")
-            for name, entry in departments.items():
-                if entry["grade"] not in AUDIT_GRADES or not isinstance(entry["evidence"], str):
-                    raise ValueError(f"department {name} malformed")
-            parse_time(str(data["audited_at"]))
-            str(data["audited_sha"])
-        except (OSError, ValueError, KeyError, TypeError) as exc:
-            print(f"warning: audit {path.name} skipped: {exc}", file=sys.stderr)
-            continue
-        audits[path.stem.lower()] = data
-    return audits
-
-
-def attach_audit(status: RepoStatus, audit: dict[str, Any] | None) -> None:
-    """Copy the stored audit in and say whether the default branch has moved since it was made."""
-    if audit is None:
-        return
-    head = (status.last_commit or {}).get("sha")
-    sha = str(audit["audited_sha"])
-    status.audit = {**audit, "stale": bool(head) and not sha.startswith(str(head)) and not str(head).startswith(sha)}
+    return {"score": overall, "departments": result}
 
 
 URL_IN_TEXT = re.compile(r"https?://[^\s<>()\[\]\"']+")
@@ -448,7 +498,9 @@ def live_url_of(homepage: str | None, description: str | None, pages_url: str | 
     return pages_url or None
 
 
-def sweep_repository(repo: dict[str, Any], now: datetime, hub: str = "") -> RepoStatus:
+def sweep_repository(
+    repo: dict[str, Any], now: datetime, hub: str = "", departments: dict[str, str] | None = None
+) -> RepoStatus:
     """Collect one repository. A failed call is recorded in ``errors``; the rest still runs."""
     full_name = str(repo["full_name"])
     branch = str(repo["default_branch"])
@@ -474,6 +526,14 @@ def sweep_repository(repo: dict[str, Any], now: datetime, hub: str = "") -> Repo
         except GitHubError:
             pages_url = f"https://{owner.lower()}.github.io/{name}/"
     status.live_url = live_url_of(status.homepage, status.description, pages_url)
+
+    topics = repo.get("topics")
+    if topics is None:
+        try:
+            topics = gh_api(f"repos/{full_name}").get("topics")
+        except GitHubError as exc:
+            status.errors.append(f"topics: {exc}")
+    status.tier = tier_of(topics)
 
     try:
         since = (now - timedelta(days=7 * TREND_WEEKS)).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -533,6 +593,16 @@ def sweep_repository(repo: dict[str, Any], now: datetime, hub: str = "") -> Repo
                     }
                 )
         status.factory_labels = {label: n for label, n in counts.items() if n}
+        report = next(
+            (
+                i
+                for i in items
+                if "pull_request" not in i and PM_REPORT_LABEL in {str(label["name"]) for label in i.get("labels", [])}
+            ),
+            None,
+        )
+        if report is not None:
+            status.release = release_from_issue(report, departments if departments is not None else load_departments(), now)
     except GitHubError as exc:
         status.errors.append(f"issues: {exc}")
 
@@ -575,11 +645,11 @@ def sweep_repository(repo: dict[str, Any], now: datetime, hub: str = "") -> Repo
     try:
         tree = gh_api(f"repos/{full_name}/git/trees/{branch}?recursive=1")
         paths = frozenset(str(e["path"]) for e in tree.get("tree", []) if e.get("type") == "blob")
-        # The profile repository (owner/owner) is a README, not a project: no scorecard.
+        # The profile repository (owner/owner) is a README, not a project: no pieces.
         if status.name.lower() != full_name.split("/")[0].lower():
-            status.scorecard = build_scorecard(status, paths, uses_factory=full_name.lower() != hub.lower())
+            status.pieces = build_pieces(status, paths, uses_factory=full_name.lower() != hub.lower())
         if tree.get("truncated"):
-            status.errors.append("tree: file list truncated by GitHub; scorecard may undercount")
+            status.errors.append("tree: file list truncated by GitHub; pieces may undercount")
     except GitHubError as exc:
         status.errors.append(f"tree: {exc}")
 
@@ -587,9 +657,12 @@ def sweep_repository(repo: dict[str, Any], now: datetime, hub: str = "") -> Repo
     return status
 
 
-def build_report(owner: str, statuses: list[RepoStatus], now: datetime) -> dict[str, Any]:
+def build_report(
+    owner: str, statuses: list[RepoStatus], now: datetime, max_active: int = DEFAULT_MAX_ACTIVE
+) -> dict[str, Any]:
     """Assemble the JSON document: metadata, totals, then repositories worst-first."""
     ordered = sorted(statuses, key=lambda s: (HEALTH_ORDER.index(s.health), s.name.lower()))
+    active = sum(1 for s in ordered if s.tier == "active")
     return {
         "schema_version": SCHEMA_VERSION,
         "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -599,6 +672,8 @@ def build_report(owner: str, statuses: list[RepoStatus], now: datetime) -> dict[
             "stale_after_days": STALE_AFTER_DAYS,
             "needs_owner_labels": list(NEEDS_OWNER_LABELS),
             "failed_conclusions": sorted(FAILED_CONCLUSIONS),
+            "active_topic": ACTIVE_TOPIC,
+            "max_active": max_active,
         },
         "totals": {
             "repositories": len(ordered),
@@ -607,6 +682,8 @@ def build_report(owner: str, statuses: list[RepoStatus], now: datetime) -> dict[
             "open_issues": sum(s.open_issues or 0 for s in ordered),
             "needs_owner": sum(len(s.needs_owner) for s in ordered),
             "commits_7d": sum(s.commits_7d or 0 for s in ordered),
+            "active": active,
+            "over_cap": active > max_active,
         },
         "repositories": [asdict(s) for s in ordered],
     }
@@ -617,28 +694,33 @@ def _cell(value: Any) -> str:
     return "–" if value is None else str(value).replace("|", "\\|")
 
 
-def _scorecard_cell(card: dict[str, Any] | None) -> str | None:
-    return f"{card['grade']} ({card['score']})" if card else None
+def _pieces_cell(pieces: dict[str, Any] | None) -> str | None:
+    return f"{pieces['score']}%" if pieces else None
 
 
-def _audit_cell(audit: dict[str, Any] | None) -> str | None:
-    if not audit:
-        return None
-    return f"{audit['overall']}{'*' if audit.get('stale') else ''} ({str(audit['audited_at'])[:10]})"
+def _release_cell(release: dict[str, Any] | None) -> str:
+    if not release:
+        return "no report"
+    return f"{release['verdict']} ({str(release.get('updated_at') or '')[:10] or 'undated'})"
 
 
 def render_markdown(report: dict[str, Any]) -> str:
     """Render the report as a Markdown page that reads well on GitHub mobile."""
     totals = report["totals"]
+    cap = report["rules"]["max_active"]
+    if totals["over_cap"]:
+        active = f"**{totals['active']} projects are active and the cap is {cap}.** Rest one before anything new is proposed."
+    else:
+        active = f"{totals['active']} active of at most {cap}."
     lines = [
         "# Project status",
         "",
         f"Generated {report['generated_at']} by `status/sweep.py`. "
         f"{totals['repositories']} repositories, {totals['open_prs']} open pull requests, "
-        f"{totals['needs_owner']} waiting for you.",
+        f"{totals['needs_owner']} waiting for you. {active}",
         "",
-        "| Repository | Health | Scorecard | Audit | CI | PRs | Issues | Waiting | Commits 7d / 30d | Last push |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| Repository | Tier | Health | Release | Pieces | CI | PRs | Issues | Waiting | Commits 7d / 30d | Last push |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for repo in report["repositories"]:
         commits_30d = repo["commits_30d"]
@@ -649,9 +731,10 @@ def render_markdown(report: dict[str, Any]) -> str:
             + " | ".join(
                 [
                     f"[{_cell(repo['name'])}]({repo['url']})",
+                    _cell(repo["tier"]),
                     _cell(repo["health"]),
-                    _cell(_scorecard_cell(repo.get("scorecard"))),
-                    _cell(_audit_cell(repo.get("audit"))),
+                    _cell(_release_cell(repo.get("release"))),
+                    _cell(_pieces_cell(repo.get("pieces"))),
                     _cell(repo["ci"]),
                     _cell(repo["open_prs"]),
                     _cell(repo["open_issues"]),
@@ -662,25 +745,26 @@ def render_markdown(report: dict[str, Any]) -> str:
             )
             + " |"
         )
-    graded = [r for r in report["repositories"] if r.get("scorecard") or r.get("audit")]
-    if graded:
-        lines += ["", "## Departments"]
-        for repo in graded:
+    judged = [r for r in report["repositories"] if r.get("release")]
+    if judged:
+        lines += ["", "## Release gate", "", "What each project manager's latest report says, copied, not judged again."]
+        for repo in judged:
+            release = repo["release"]
+            open_rows = [row for row in release["gate"] if row["result"] in ("fail", "unknown")]
+            passed = sum(1 for row in release["gate"] if row["result"] == "pass")
+            lines += ["", f"**{repo['name']}**: [{release['verdict']}]({release['url']}), {passed} of {len(release['gate'])} items pass", ""]
+            lines += [
+                f"- {_cell(row['item'])} ({row['department'] or 'no department'}): {row['result']}. {_cell(row['evidence'])}"
+                for row in open_rows
+            ] or ["- nothing failing or unknown"]
+    counted = [r for r in report["repositories"] if r.get("pieces")]
+    if counted:
+        lines += ["", "## Pieces"]
+        for repo in counted:
             lines += ["", f"**{repo['name']}**", ""]
-            card = repo.get("scorecard")
-            if card:
-                for name, dept in card["departments"].items():
-                    missing = f": missing {', '.join(dept['missing'])}" if dept["missing"] else ""
-                    lines.append(f"- scorecard, {name}: {dept['grade']} ({dept['score']}){missing}")
-            audit = repo.get("audit")
-            if audit:
-                when = str(audit["audited_at"])[:10]
-                stale = ", the branch has moved since" if audit.get("stale") else ""
-                lines.append(f"- audit of {when} at `{str(audit['audited_sha'])[:7]}`{stale}:")
-                for name, dept in audit["departments"].items():
-                    lines.append(f"  - {name}: {dept['grade']}. {_cell(dept['evidence'])}")
-                for ticket in audit.get("next", []):
-                    lines.append(f"  - next: {_cell(ticket)}")
+            for name, dept in repo["pieces"]["departments"].items():
+                missing = f": missing {', '.join(dept['missing'])}" if dept["missing"] else ""
+                lines.append(f"- {name}: {dept['have']} of {dept['of']}{missing}")
     flagged = [r for r in report["repositories"] if r["reasons"]]
     if flagged:
         lines += ["", "## Why"]
@@ -693,8 +777,10 @@ def render_markdown(report: dict[str, Any]) -> str:
         "Health: `failing` = a workflow's latest run on the default branch failed; "
         "`attention` = something carries a label that waits for you; "
         f"`stale` = no push for more than {report['rules']['stale_after_days']} days. "
-        "Scorecard: counted by the sweep (pieces present, numbers moving), A to F. "
-        "Audit: judged by an orchestrator run that read the code; `*` means the branch has moved since. "
+        f"Tier: `active` = the repository carries the topic `{report['rules']['active_topic']}`, so scheduled agents run there; "
+        "`resting` = every other, where only what you start runs. "
+        "Release: the verdict of the project manager's latest report, with its date; the only judgement on this page. "
+        "Pieces: counted by the sweep (parts present, numbers moving), by department; it says a piece exists, not that it is good. "
         "Public repositories only; private ones are left out on purpose.",
         "",
     ]
@@ -717,9 +803,8 @@ def main(argv: list[str] | None = None) -> int:
         "--hub",
         default=os.environ.get("GITHUB_REPOSITORY", ""),
         metavar="OWNER/NAME",
-        help="the factory repository itself, which is not graded on factory adoption (default: $GITHUB_REPOSITORY)",
+        help="the factory repository itself, which has no caller to install (default: $GITHUB_REPOSITORY)",
     )
-    parser.add_argument("--audits", type=Path, default=None, help="folder of <repo>.json audit files to copy in")
     args = parser.parse_args(argv)
 
     now = datetime.now(timezone.utc)
@@ -735,13 +820,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: no readable repositories for {args.owner}", file=sys.stderr)
         return 1
 
-    audits = load_audits(args.audits)
+    departments = load_departments()
     # Each repository is a handful of independent API calls; four at a time keeps a run short
     # and well inside GitHub's secondary rate limits.
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-        statuses = list(pool.map(lambda repo: sweep_repository(repo, now, args.hub), repos))
-    for status in statuses:
-        attach_audit(status, audits.get(status.name.lower()))
+        statuses = list(pool.map(lambda repo: sweep_repository(repo, now, args.hub, departments), repos))
     for status in statuses:
         note = f" ({'; '.join(status.errors)})" if status.errors else ""
         print(f"{status.full_name}: {status.health}{note}")
@@ -749,7 +832,7 @@ def main(argv: list[str] | None = None) -> int:
         print("error: every repository failed to sweep", file=sys.stderr)
         return 1
 
-    report = build_report(args.owner, statuses, now)
+    report = build_report(args.owner, statuses, now, load_max_active())
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "status.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (args.out / "STATUS.md").write_text(render_markdown(report), encoding="utf-8")

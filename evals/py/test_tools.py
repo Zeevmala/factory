@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import copy
 import json
-import re
 import shutil
 import subprocess
 import tempfile
@@ -82,12 +81,10 @@ class ResultsContract(unittest.TestCase):
         with self.assertRaises(ValueError):
             results.make_check("ml.result", "pass", kind="sometimes")
 
-    def test_the_departments_are_the_ones_the_node_tools_accept(self) -> None:
-        source = (HERE.parent / "lib" / "results.mjs").read_text(encoding="utf-8")
-        listed = re.search(r"DEPARTMENTS = Object\.freeze\(\[(.*?)\]\)", source)
-        if listed is None:
-            self.skipTest("results.mjs no longer lists the departments inline")
-        self.assertEqual(tuple(re.findall(r'"([a-z]+)"', listed.group(1))), results.DEPARTMENTS)
+    def test_the_departments_come_from_the_one_list(self) -> None:
+        listed = json.loads((HERE.parent / "lib" / "departments.json").read_text(encoding="utf-8"))["departments"]
+        self.assertEqual(tuple(d["id"] for d in listed), results.DEPARTMENTS)
+        self.assertIn("ml", results.DEPARTMENTS)
 
     def test_record_replaces_a_check_with_the_same_id(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
