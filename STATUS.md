@@ -1,29 +1,21 @@
 # Project status
 
-Generated 2026-12-21T10:29:08Z by `status/sweep.py`. 10 repositories, 18 open pull requests, 0 waiting for you.
+Generated 2026-12-22T10:08:09Z by `status/sweep.py`. 10 repositories, 19 open pull requests, 0 waiting for you.
 
 | Repository | Health | Scorecard | Audit | CI | PRs | Issues | Waiting | Commits 7d / 30d | Last push |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [3D-hydrology](https://github.com/Zeevmala/3D-hydrology) | failing | A (96) | – | failing | 1 | 0 | 0 | 6 / 6 | 2026-12-15 |
-| [3D](https://github.com/Zeevmala/3D) | ok | D (57) | – | passing | 1 | 0 | 0 | 8 / 10 | 2026-12-18 |
-| [bike-nav](https://github.com/Zeevmala/bike-nav) | ok | C (67) | – | passing | 2 | 3 | 0 | 1 / 27 | 2026-12-15 |
-| [darkmap](https://github.com/Zeevmala/darkmap) | ok | C (74) | C* (2026-12-08) | passing | 1 | 3 | 0 | 1 / 13 | 2026-12-15 |
-| [factory](https://github.com/Zeevmala/factory) | ok | C (67) | – | passing | 5 | 0 | 0 | 3 / 46 | 2026-12-20 |
-| [meet-me-halfway](https://github.com/Zeevmala/meet-me-halfway) | ok | A (90) | B* (2026-12-08) | passing | 2 | 3 | 0 | 1 / 9 | 2026-12-19 |
-| [solelot](https://github.com/Zeevmala/solelot) | ok | A (96) | B+* (2026-12-08) | passing | 1 | 3 | 0 | 1 / 99+ | 2026-12-15 |
-| [surfs-up](https://github.com/Zeevmala/surfs-up) | ok | B (87) | B+* (2026-12-08) | passing | 2 | 3 | 0 | 1 / 8 | 2026-12-15 |
-| [world-population-globe](https://github.com/Zeevmala/world-population-globe) | ok | B (77) | B* (2026-12-08) | passing | 3 | 3 | 0 | 1 / 16 | 2026-12-17 |
+| [3D](https://github.com/Zeevmala/3D) | ok | D (57) | – | passing | 1 | 0 | 0 | 2 / 10 | 2026-12-18 |
+| [3D-hydrology](https://github.com/Zeevmala/3D-hydrology) | ok | A (100) | – | passing | 2 | 0 | 0 | 2 / 6 | 2026-12-21 |
+| [bike-nav](https://github.com/Zeevmala/bike-nav) | ok | C (67) | – | passing | 2 | 3 | 0 | 0 / 27 | 2026-12-15 |
+| [darkmap](https://github.com/Zeevmala/darkmap) | ok | C (74) | C* (2026-12-08) | passing | 1 | 3 | 0 | 0 / 13 | 2026-12-15 |
+| [factory](https://github.com/Zeevmala/factory) | ok | C (67) | – | passing | 5 | 0 | 0 | 2 / 46 | 2026-12-21 |
+| [meet-me-halfway](https://github.com/Zeevmala/meet-me-halfway) | ok | A (90) | B* (2026-12-08) | passing | 2 | 3 | 0 | 0 / 9 | 2026-12-19 |
+| [solelot](https://github.com/Zeevmala/solelot) | ok | A (96) | B+* (2026-12-08) | passing | 1 | 3 | 0 | 0 / 98+ | 2026-12-15 |
+| [surfs-up](https://github.com/Zeevmala/surfs-up) | ok | B (87) | B+* (2026-12-08) | passing | 2 | 3 | 0 | 0 / 8 | 2026-12-15 |
+| [world-population-globe](https://github.com/Zeevmala/world-population-globe) | ok | B (77) | B* (2026-12-08) | passing | 3 | 3 | 0 | 0 / 16 | 2026-12-17 |
 | [Zeevmala](https://github.com/Zeevmala/Zeevmala) | ok | – | – | none | 0 | 0 | 0 | 4 / 6 | 2026-12-15 |
 
 ## Departments
-
-**3D-hydrology**
-
-- scorecard, factory: A (100)
-- scorecard, delivery: B (80): missing CI passing on the default branch
-- scorecard, quality: A (100)
-- scorecard, momentum: A (100)
-- scorecard, design: A (100)
 
 **3D**
 
@@ -32,6 +24,14 @@ Generated 2026-12-21T10:29:08Z by `status/sweep.py`. 10 repositories, 18 open pu
 - scorecard, quality: B (80): missing tests
 - scorecard, momentum: A (100)
 - scorecard, design: F (25): missing Cartowolf tokens, web app manifest, icons
+
+**3D-hydrology**
+
+- scorecard, factory: A (100)
+- scorecard, delivery: A (100)
+- scorecard, quality: A (100)
+- scorecard, momentum: A (100)
+- scorecard, design: A (100)
 
 **bike-nav**
 
@@ -151,11 +151,5 @@ Generated 2026-12-21T10:29:08Z by `status/sweep.py`. 10 repositories, 18 open pu
   - next: Adopt the factory caller and retire the separate loop
   - next: LICENSE, OSM credit, CSP, npm audit fix
   - next: Scheduled freshness check
-
-## Why
-
-**3D-hydrology** (failing)
-
-- workflow 'uv in /pipeline - Update #1789505693' last ended in failure
 
 Health: `failing` = a workflow's latest run on the default branch failed; `attention` = something carries a label that waits for you; `stale` = no push for more than 45 days. Scorecard: counted by the sweep (pieces present, numbers moving), A to F. Audit: judged by an orchestrator run that read the code; `*` means the branch has moved since. Public repositories only; private ones are left out on purpose.
