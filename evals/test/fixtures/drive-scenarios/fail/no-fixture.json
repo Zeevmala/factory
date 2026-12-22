@@ -1,0 +1,1 @@
+{ "name": "no-fixture", "steps": [ { "until": { "phase": "ready" } }, { "click": "#load" }, { "until": { "data.count": 3 }, "timeout": 2000 } ] }
