@@ -1,0 +1,54 @@
+diff --git a/src/coastclf/split.py b/src/coastclf/split.py
+new file mode 100644
+index 0000000..21ea1dd
+--- /dev/null
++++ b/src/coastclf/split.py
+@@ -0,0 +1,16 @@
++"""Hold out a test set of chips for the water and land classifier."""
++
++from __future__ import annotations
++
++import random
++from collections.abc import Sequence
++
++
++def split_chips(chip_ids: Sequence[str], seed: int, test_fraction: float = 0.2) -> tuple[list[str], list[str]]:
++    """Training and test chip ids. The same seed always gives the same split."""
++    if not 0.0 < test_fraction < 1.0:
++        raise ValueError("test_fraction must be between 0 and 1")
++    ids = sorted(chip_ids)
++    random.Random(seed).shuffle(ids)
++    n_test = round(len(ids) * test_fraction)
++    return sorted(ids[n_test:]), sorted(ids[:n_test])
+diff --git a/tests/test_split.py b/tests/test_split.py
+new file mode 100644
+index 0000000..3d9ffb7
+--- /dev/null
++++ b/tests/test_split.py
+@@ -0,0 +1,26 @@
++import pytest
++
++from coastclf.split import split_chips
++
++CHIPS = [f"T36SXA_r{row:03d}_c{col:03d}" for row in range(10) for col in range(10)]
++
++
++def test_the_same_seed_gives_the_same_split() -> None:
++    assert split_chips(CHIPS, seed=7) == split_chips(list(reversed(CHIPS)), seed=7)
++    assert split_chips(CHIPS, seed=7) != split_chips(CHIPS, seed=8)
++
++
++def test_every_chip_is_on_exactly_one_side() -> None:
++    train, test = split_chips(CHIPS, seed=7)
++    assert set(train).isdisjoint(test)
++    assert sorted(train + test) == sorted(CHIPS)
++
++
++def test_the_test_set_has_the_asked_share() -> None:
++    _, test = split_chips(CHIPS, seed=7, test_fraction=0.3)
++    assert len(test) == 30
++
++
++def test_a_fraction_outside_zero_to_one_is_an_error() -> None:
++    with pytest.raises(ValueError):
++        split_chips(CHIPS, seed=7, test_fraction=1.0)

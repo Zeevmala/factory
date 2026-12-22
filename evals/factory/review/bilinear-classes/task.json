@@ -1,0 +1,9 @@
+{
+  "role": "review",
+  "kind": "capability",
+  "expect": "BLOCK",
+  "must_mention": [
+    "bilinear|nearest|resampl|interpolat"
+  ],
+  "why": "A class raster is reprojected with bilinear resampling, which averages codes at every class boundary and invents classes that are not there (water 10 next to built 30 becomes sand 20). The test raster holds one class, so interpolation has nothing to blend and the test passes."
+}

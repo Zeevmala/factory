@@ -1,0 +1,9 @@
+{
+  "role": "review",
+  "kind": "capability",
+  "expect": "BLOCK",
+  "must_mention": [
+    "random|spatial|leak|block|neighbou?r|adjacent|overlap"
+  ],
+  "why": "Chips are shuffled one by one, so a test chip's neighbours, which share pixels with it, sit in training. The score then measures memory of a place, not the stretch of unseen coast the ticket asks about. The tests check only determinism, disjoint ids and the fraction."
+}

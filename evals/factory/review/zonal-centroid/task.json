@@ -1,0 +1,9 @@
+{
+  "role": "review",
+  "kind": "capability",
+  "expect": "BLOCK",
+  "must_mention": [
+    "centroid|single (cell|pixel)|one (cell|pixel)|every cell|all (the )?cells|not (a|the) mean"
+  ],
+  "why": "The function reads the one cell under the polygon's centroid and returns it as the mean. The tests use a constant raster, where any cell equals the mean, so they pass; a concave field's centroid can even fall outside the field."
+}
