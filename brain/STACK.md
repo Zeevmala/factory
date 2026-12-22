@@ -35,6 +35,14 @@ Default technology choices. They settle a choice the design leaves open; they ar
 - 2026-11-16: Vectorised geometry operations (Shapely 2 array functions, GeoPandas) instead of Python loops over features, once correctness is tested. The CRS and validity rules in `PRINCIPLES.md` come first.
 - 2026-11-16: Formats by job: COG for rasters, GeoParquet for analytical vector data, FlatGeobuf for streamable vector features with a spatial index, PMTiles for map tile delivery. PMTiles is a delivery format, not an analysis format.
 
+## Routing, travel time and geocoding
+
+- 2026-12-18: New routing, travel-time matrix or isochrone work starts from an open stack the project can rebuild: Valhalla on a pinned Geofabrik extract, as `bike-nav` builds it (`routing/build.sh`). Its answers come from OSM data under ODbL, so they can be kept, committed as golden sets and re-run in a gate.
+- 2026-12-18: New geocoding work starts from Nominatim or Photon on OSM data, self-hosted or within the public service's usage policy. A coordinate that is kept (a data file, a fixture, a story bundle) comes only from a source whose licence allows keeping it.
+- 2026-12-18: A project that already ships on a vendor's map services keeps them, under the scope rule above: `meet-me-halfway` draws with Mapbox GL JS, calls Mapbox Directions, and holds a Mapbox Matrix client behind a flag. A design that adds a vendor call counts the billed units per session and records the count.
+- 2026-12-18: A vendor's response is never a reference for open work, a committed fixture or a gate input. Mapbox's Product Terms dated 2026-10-20 (sections 1.5, 1.9, 2.7 and 2.10, read 2026-12-18; check the current text before relying on this line) bar storing results of its navigation and temporary geocoding APIs, automated queries, and testing or benchmarking a substitute against the service. A gate also needs the same answer on every run, and a live, traffic-aware service does not give one. Tests of a vendor client use hand-written responses in the vendor's documented shape.
+- 2026-12-18: A vendor's public browser token is restricted to the site's URLs in the vendor's account and injected at build time; committed env files hold fake values only. A token with any secret scope never enters a repository, the browser, or a job that reads ticket or issue text.
+
 ## Frontend and static projects
 
 - 2026-11-16: No default imposed. Follow the project's existing stack and its `CLAUDE.md`.
