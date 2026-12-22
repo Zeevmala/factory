@@ -92,7 +92,9 @@ Every project has a project manager whose only job is to get it to production wi
 
 Release decisions rest on measurements, not on what an agent says. Each project's `.factory/evals.sh` records checks in one shape (`factory-evals/1`): geometry validity, coordinate order and extent, data provenance, build size, and the page itself at phone and desktop size with axe (WCAG 2.2 AA) and screenshots. The factory's own agents have golden tasks too: the reviewer must block five planted problems (lat/lon swapped, degrees as metres, a weakened test, a committed secret, a missed acceptance criterion) and pass two clean changes, and the project manager must call five situations right. They run on any pull request that changes a prompt or playbook, twice per task, and a regression task must pass every trial. See `evals/README.md`.
 
-Interface work loads the `cartowolf-design` skill: decide the one job and the first glance before drawing, the map as the hero, phone first with a bottom sheet, every state designed (loading, empty, error, offline, partial, long content), motion with a reason, WCAG 2.2 AA including dragging alternatives and unobscured focus, Core Web Vitals as a design property. Its `REVIEW.md` rubric goes to the reviewer; its gate lines are observed before they block.
+Runs check their own work by using the app. A project's `.factory/scenarios/*.json` describe what a person does (open the map, locate, load the depots, press around) and what must then be true, and `evals/bin/drive.mjs` plays them in headless Chromium with `Math.random` seeded, the clock fixed or stepped by hand, a fixed position, and no network but fixtures, so the same scenario sees the same app every run. An app can expose its state to the checks with `window.__factory.state()`. Build runs get the browser and the driver, add scenarios of their own under `scenarios/`, and look at the screenshots; after the gate the factory runs the project's evals on the change and puts the table in the pull request (report only; the gate still decides). When a run lacked something (a tool, a fixture, a state hook, a doc, access) it says so in `MISSING.md`; the note on the ticket carries it, and the Friday digest groups these across projects and proposes the fixes. See `evals/DRIVE.md`.
+
+Interface work loads the `cartowolf-design` skill: decide the one job and the first glance before drawing, the map as the hero, phone first with a bottom sheet, every state designed (loading, empty, error, offline, partial, long content), screens named and flows walked step by step, motion with a reason, WCAG 2.2 AA including dragging alternatives and unobscured focus, Core Web Vitals as a design property. Its `REVIEW.md` rubric goes to the reviewer; its gate lines are observed before they block.
 
 ## Status of every project
 
@@ -179,6 +181,7 @@ Which pieces each repository has, and which it lacks, is no longer kept by hand 
 | `FACTORY_AUTO_REWORK` | `false` | `true` sends a blocked factory PR back to the queue without you |
 | `FACTORY_CURATE_MODEL` / `FACTORY_CURATE_MAX_TURNS` | `opus` / `60` | Weekly curate run (set on this repo) |
 | `FACTORY_PM_MODEL` / `FACTORY_PM_MAX_TURNS` | `opus` / `40` | Daily project manager |
+| `FACTORY_BUILD_EVALS` | `true` | `false` skips the browser and the evals run on the change in build runs |
 | `FACTORY_EVAL_TRIALS` | `2` | Trials per golden task in `evals.yml` (set on this repo, 1 to 5) |
 
 ## What protects your default branch
@@ -233,4 +236,5 @@ Edit this repository, then run `./Deploy-Factory.ps1` again. It pushes `main` an
 | Golden tasks, code graders, pass@k and pass^k, regression versus capability evals | Anthropic, [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) |
 | Commit to an aesthetic direction; no generic defaults | Anthropic's [frontend-design skill](https://github.com/anthropics/skills), adapted to Cartowolf |
 | A reviewer that argues the other side, recorded in the design doc; TLA+ for protocols, model-based tests for reducers | Agent practices the owner shared in December 2026; [fast-check model-based testing](https://fast-check.dev/docs/advanced/model-based-testing/), [Hypothesis stateful testing](https://hypothesis.readthedocs.io/en/latest/stateful.html), [TLA+](https://lamport.azurewebsites.net/tla/tla.html) |
+| An app the agent can run and check itself (seeded randomness, a steppable clock, autopilot); ask a run what it was missing and fix that | Agent practices the owner shared in December 2026; clock control from [Playwright's clock API](https://playwright.dev/docs/clock) |
 | Accessibility gate | [WCAG 2.2](https://www.w3.org/TR/WCAG22/) AA, checked with [axe-core](https://github.com/dequelabs/axe-core) in Playwright |

@@ -17,6 +17,15 @@ Before writing markup, write three lines in the PR or the plan:
 2. **The first glance.** What they must understand in one second without reading. Usually: where am I, what is the answer, what can I press.
 3. **The character.** One sentence on how it should feel (calm and exact; playful and quick; dense and expert). Pick from the project's `docs/designs/` or its brand notes; do not invent a new one per screen.
 
+### Study what ships before inventing a pattern
+
+When the change introduces a pattern the project does not have yet (a new kind of sheet, a filter bar, a route summary, a first-run prompt), look at how two or three shipping products solve the same job before drawing it. Map products first, because a pattern proven on a feed or a form often fails over a map: the big map apps, the national and outdoor map apps people in the project's audience already use, and the platform guidelines. A screen library is a fair place to look for general patterns such as sheets, chips, search and empty states.
+
+- Write down what you learned as a rule in your own words, in the PR or the plan: "the active filter sits inside the search field as a chip with its own clear button", not "like app X".
+- Bring back the pattern, never the artefact. No screenshot, icon, illustration, wording or brand colour of another product goes into the repo, an issue or a PR. The brand book still owns every token.
+- Popular or high-earning is not the same as right for this screen. A reference earns its place by doing this screen's one job well, on a phone, with a map behind it.
+- Patterns built to sell or retain (splash screens, tours, sign-up walls, paywalls, streaks, review prompts) are out of scope for these apps unless the ticket asks for one by name.
+
 A screen designed without these drifts toward a generic dashboard. That is the most common failure in generated interfaces: the same centred card, the same purple gradient, the same Inter at one weight, the same emoji in buttons. Cartowolf already rules most of it out (Plex type, one accent, no emoji, tokens only). Do not reintroduce it through layout.
 
 ## 2. The map is the hero
@@ -26,6 +35,9 @@ A screen designed without these drifts toward a generic dashboard. That is the m
 - Frame the camera to what is visible: pass the space covered by sheets and panels as camera padding, so `fitBounds` centres on the open part of the map. Re-fit when a sheet changes height.
 - Default to the muted basemap whenever data is drawn. Default emphasis only when the map itself is the content.
 - Never leave a blank map. While tiles or data load, the basemap shows at once and data fades in; if data fails, the map still works and says what is missing.
+- Map controls live in two stacks at the lower corners, just above the sheet, and ride up with it to the half height; at full height they hide. View controls (compass, 2D or 3D, layers) at inline-start, position controls (locate, mode) at inline-end, at most three in a stack. The compass appears only when the map is rotated or tilted.
+- A filter that is on is visible without opening anything: a chip inside or beside the search field, naming the filter in the person's words ("Within 1 hour") with its own clear button. The map never shows a filtered answer that looks unfiltered.
+- Filter chips carry their count when the count is known ("Sandy 12"). A choice that would return nothing stays in place, disabled, instead of vanishing, so the row does not reshuffle.
 
 ## 3. Phone first, then wider
 
@@ -61,14 +73,25 @@ A screen is not done until each of these is designed and reachable in a test or 
 | Long content | The longest real name, in Hebrew and English, in every slot. Truncate with an ellipsis and a full value on focus or in the card, never by clipping. |
 | Permission denied | Location refused: the app still works from a default view or search. |
 
-## 6. Motion with a reason
+## 6. Name the screens, walk the flow
+
+A person does not meet screens; they meet a path through them. Design and review the path.
+
+- Give every screen and state a name made of its function and its state, and use the same name in code, tests, screenshots and the PR: `map-first-visit`, `search-typing`, `search-no-results`, `place-selected-peek`, `place-selected-full`, `route-loading`, `location-denied`. The project keeps the list in `docs/designs/SCREENS.md`; a change that adds a screen or a state adds its line.
+- Use one vocabulary for the parts, so two agents never build the same thing twice under two names: sheet, place card, search field, filter chip, control stack, legend, callout, toast, banner. Before adding a part, check whether one of these already does the job.
+- Write the main flow as numbered steps before building, for example: open, find (search, locate or pan), select, read, act, go back. Each step names the screen it lands on and the one thing pressed to leave it.
+- Count the steps. If the one job takes more than three presses from a cold open, remove a step before polishing any of them.
+- Going back always works and always lands where the person was: closing a place card restores the earlier camera and sheet height, and the browser's back button closes the topmost sheet before it leaves the page.
+- Review the flow as a sequence. Capture each named step at 390 x 844, lay the frames side by side and look at the joins: does the sheet keep its height, does the camera hold still when nothing was asked of it, does the primary action stay in one place, does anything flash or jump between frames. Most defects live between two screens that each look fine alone.
+
+## 7. Motion with a reason
 
 - Motion explains a change of place or state: a sheet rising from where it was pressed, the camera flying to a selection. If it explains nothing, remove it.
 - Use the brand book's durations and its one easing. Camera moves of more than a few hundred kilometres jump instead of flying.
 - One orchestrated moment beats ten small ones: on first load, data can fade in once, staggered by 20 to 40 ms per group. Nothing loops except a live indicator.
 - `prefers-reduced-motion: reduce` turns off camera animation and transitions entirely, not only shortens them.
 
-## 7. Accessibility is part of the look (WCAG 2.2 AA)
+## 8. Accessibility is part of the look (WCAG 2.2 AA)
 
 - Contrast: text 4.5:1, large text and non-text indicators 3:1. The tokens hold this on their own surfaces; check anything over the map on `--cw-overlay`.
 - Targets: at least 24 × 24 CSS px with spacing (2.5.8), and 44 px on touch per the brand book. Map markers that are tappable get an invisible 44 px hit area.
@@ -79,7 +102,7 @@ A screen is not done until each of these is designed and reachable in a test or 
 - Colour is never the only cue (the brand book's rule), in states, legends and validation.
 - `axe` reports no serious or critical violation at phone and desktop sizes: `page-check.mjs` records this as `design.*.a11y`.
 
-## 8. Fast is a design property
+## 9. Fast is a design property
 
 - Core Web Vitals at the 75th percentile on a mid-range phone: LCP under 2.5 s, INP under 200 ms, CLS under 0.1.
 - The interface shell and the basemap paint before data. Data loads by viewport and zoom, not all at once.
@@ -87,13 +110,13 @@ A screen is not done until each of these is designed and reachable in a test or 
 - Keep the gzip budget the project's `evals.sh` sets (`site.bundle-budget`). A map library is large; everything else must be small.
 - Interactions answer within 100 ms visually even when the work takes longer: press state at once, then a skeleton.
 
-## 9. Words
+## 10. Words
 
 - The brand book's writing rules apply. In addition: the interface speaks to one person, in the second person or imperative, in under 12 words per line of UI text.
 - Labels name the thing, buttons name the action, headings name the answer ("Waves 1.2 m at Gordon Beach", not "Results").
 - Units always; precision only as far as the data supports it.
 
-## 10. Before you call it done
+## 11. Before you call it done
 
 Run the project's evals and look at the result, not only the numbers:
 
@@ -101,4 +124,4 @@ Run the project's evals and look at the result, not only the numbers:
 FACTORY_EVALS=../factory/evals bash .factory/evals.sh && node ../factory/evals/bin/evals-report.mjs
 ```
 
-Then open the screenshots in `.factory-run/evals/screens/` (phone and desktop) and walk `REVIEW.md` beside this file. Fix what fails before opening the PR. Say in the PR which states you checked and attach or describe the screenshots. A design change with no screenshot and no state list is not finished.
+Then open the screenshots in `.factory-run/evals/screens/` (phone and desktop) and walk `REVIEW.md` beside this file. Fix what fails before opening the PR. Say in the PR which named screens and states you checked, and which flow you walked, and attach or describe the screenshots. A design change with no screenshot and no state list is not finished.
