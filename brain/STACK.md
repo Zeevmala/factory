@@ -35,6 +35,11 @@ Default technology choices. They settle a choice the design leaves open; they ar
 - 2026-11-16: Vectorised geometry operations (Shapely 2 array functions, GeoPandas) instead of Python loops over features, once correctness is tested. The CRS and validity rules in `PRINCIPLES.md` come first.
 - 2026-11-16: Formats by job: COG for rasters, GeoParquet for analytical vector data, FlatGeobuf for streamable vector features with a spatial index, PMTiles for map tile delivery. PMTiles is a delivery format, not an analysis format.
 
+## Models and training
+
+- 2026-12-22: Plan for CPU. The default is embeddings from a published foundation model plus a small classifier (logistic regression, gradient boosting), trained in an Actions job or at the desk. GitHub's standard runners have no GPU; a design that needs one names where training runs and what it costs, and a run that meets the need without that asks in `BLOCKED.md`.
+- 2026-12-22: A model a project ships is described by a STAC Item with the Machine Learning Model extension: bands, value scaling, tasks, the artifact's address and checksum. An evaluation writes a result record (`factory-result/1`, see `evals/README.md`). Rasters are read with rasterio.
+
 ## Frontend and static projects
 
 - 2026-11-16: No default imposed. Follow the project's existing stack and its `CLAUDE.md`.

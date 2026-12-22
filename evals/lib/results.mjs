@@ -11,7 +11,7 @@ import { dirname } from "node:path";
 export const SCHEMA = "factory-evals/1";
 
 /** Departments a check id may start with, matching brain/playbooks/pm.md. */
-export const DEPARTMENTS = Object.freeze(["pm", "dev", "qa", "data", "geo", "design", "site"]);
+export const DEPARTMENTS = Object.freeze(["pm", "dev", "qa", "data", "geo", "design", "site", "ml"]);
 export const KINDS = Object.freeze(["regression", "capability"]);
 export const STATUSES = Object.freeze(["pass", "fail", "skip"]);
 
