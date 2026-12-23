@@ -6,6 +6,10 @@ name: pm
 # current, labelled release-ready or release-blocked. It may file up to three proposals,
 # which wait for the owner's ready-for-agent like any other.
 #
+# It runs on a schedule only where the repository carries the topic factory-active, and files
+# proposals only while no more projects are active than brain/portfolio.json allows
+# (scripts/tier.sh decides). A run the owner starts by hand goes ahead in any project.
+#
 # Two jobs, as in build.yml: the job that runs project code and the agent holds a read-only
 # token; the job that writes issues runs no project code and only reads the report.
 
@@ -42,19 +46,34 @@ jobs:
       actions: read
     outputs:
       ran: ${{ steps.token.outputs.ok }}
+      proposals: ${{ steps.token.outputs.proposals }}
     steps:
-      - name: Check for an agent token
+      - name: Decide whether to run
         id: token
         env:
           OAUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          TIER_JSON: ${{ runner.temp }}/tier.json
         run: |
-          if [ -n "$OAUTH" ] || [ -n "$API_KEY" ]; then
-            echo "ok=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "ok=false" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          if [ -z "$OAUTH" ] && [ -z "$API_KEY" ]; then
+            { echo "ok=false"; echo "proposals=false"; } >> "$GITHUB_OUTPUT"
             echo "::notice::No CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY secret in this repository; project manager skipped."
+            exit 0
           fi
+          src="$RUNNER_TEMP/factory-src"
+          git -c advice.detachedHead=false clone -q --depth 1 --branch "$FACTORY_REF" "https://github.com/$FACTORY_REPO.git" "$src"
+          # The cap is brain content: read from main like the rest of the brain, with this release's copy as the fallback.
+          export PORTFOLIO="$RUNNER_TEMP/portfolio.json"
+          if ! { git -C "$src" fetch -q --depth 1 origin "$FACTORY_BRAIN_REF" 2>/dev/null \
+                 && git -C "$src" show FETCH_HEAD:brain/portfolio.json > "$PORTFOLIO" 2>/dev/null; }; then
+            cp "$src/brain/portfolio.json" "$PORTFOLIO" 2>/dev/null || echo '{}' > "$PORTFOLIO"
+          fi
+          bash "$src/scripts/tier.sh"
+          echo "ok=$(sed -n 's/^run=//p' "$GITHUB_OUTPUT" | tail -n 1)" >> "$GITHUB_OUTPUT"
 
       - name: Checkout
         if: steps.token.outputs.ok == 'true'
@@ -91,8 +110,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p .factory-run/pm
-          git -c advice.detachedHead=false clone -q --depth 1 --branch "$FACTORY_REF" "https://github.com/$FACTORY_REPO.git" "$RUNNER_TEMP/factory-src"
           cp "$RUNNER_TEMP/factory-src/prompts/pm.md" .factory-run/prompt.md
+          cp "$RUNNER_TEMP/tier.json" .factory-run/pm/tier.json
           if ! { git -C "$RUNNER_TEMP/factory-src" fetch -q --depth 1 origin "$FACTORY_BRAIN_REF" 2>/dev/null \
                  && git -C "$RUNNER_TEMP/factory-src" archive FETCH_HEAD brain | tar -x -C .factory-run; }; then
             rm -rf .factory-run/brain
@@ -275,6 +294,7 @@ jobs:
           echo "$verdict" >> "$GITHUB_STEP_SUMMARY"
 
       - name: File proposals
+        if: needs.judge.outputs.proposals == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}

@@ -76,6 +76,7 @@ test("parseBBox refuses an inverted or out-of-range box", () => {
 
 test("check ids must name a known department", () => {
   assert.equal(makeCheck({ id: "geo.locations", status: "pass" }).department, "geo");
+  assert.equal(makeCheck({ id: "ml.result", status: "fail" }).department, "ml");
   assert.throws(() => makeCheck({ id: "Geo.locations", status: "pass" }));
   assert.throws(() => makeCheck({ id: "maps.locations", status: "pass" }));
   assert.throws(() => makeCheck({ id: "geo.locations", status: "ok" }));

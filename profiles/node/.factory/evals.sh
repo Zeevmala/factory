@@ -6,7 +6,7 @@
 #
 # Run it yourself:  FACTORY_EVALS=../factory/evals bash .factory/evals.sh && node ../factory/evals/bin/evals-report.mjs
 #
-# Check ids start with a department: dev, qa, data, geo, design, site, pm.
+# Check ids start with a department: dev, qa, data, geo, design, site, ml, pm.
 # --kind regression (default) must keep passing; --kind capability is a target you are climbing.
 set -uo pipefail
 E="${FACTORY_EVALS:-../factory/evals}/bin"

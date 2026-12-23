@@ -29,6 +29,29 @@ jobs:
       - name: Eval templates parse
         run: for f in profiles/*/.factory/evals.sh; do bash -n "$f"; done
 
+  # The Python tools: rasters, a model's result and a model record. The raster tests write small GeoTIFFs.
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - name: Install rasterio
+        run: python -m pip install --quiet "rasterio>=1.4,<2" numpy
+      - name: Python eval tool tests
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s evals/py -p 'test_*.py' 2> "$RUNNER_TEMP/py-tests.log" || { cat "$RUNNER_TEMP/py-tests.log"; exit 1; }
+          tail -n 3 "$RUNNER_TEMP/py-tests.log"
+          if grep -q "skipped" "$RUNNER_TEMP/py-tests.log"; then echo "::error::A Python eval tool test was skipped; rasterio or node is missing."; exit 1; fi
+
   # The browser half: the driver and the page check against a small fixture app in headless Chromium.
   browser:
     runs-on: ubuntu-latest
