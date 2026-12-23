@@ -1,6 +1,6 @@
 {
-  "schema_version": 3,
-  "generated_at": "2026-12-22T10:08:09Z",
+  "schema_version": 4,
+  "generated_at": "2026-12-23T09:55:34Z",
   "owner": "Zeevmala",
   "source": "GitHub REST API, read by status/sweep.py",
   "rules": {
@@ -15,21 +15,25 @@
       "failure",
       "startup_failure",
       "timed_out"
-    ]
+    ],
+    "active_topic": "factory-active",
+    "max_active": 3
   },
   "totals": {
-    "repositories": 10,
+    "repositories": 11,
     "by_health": {
       "failing": 0,
       "attention": 0,
       "stale": 0,
-      "ok": 10,
+      "ok": 11,
       "unknown": 0
     },
-    "open_prs": 19,
-    "open_issues": 18,
+    "open_prs": 11,
+    "open_issues": 22,
     "needs_owner": 0,
-    "commits_7d": 10
+    "commits_7d": 29,
+    "active": 0,
+    "over_cap": false
   },
   "repositories": [
     {
@@ -38,19 +42,19 @@
       "url": "https://github.com/Zeevmala/3D",
       "visibility": "public",
       "default_branch": "main",
-      "pushed_at": "2026-12-18T23:43:36Z",
-      "days_since_push": 3,
+      "pushed_at": "2026-12-23T07:05:51Z",
+      "days_since_push": 0,
       "last_commit": {
-        "sha": "178ddd1",
-        "date": "2026-12-16T23:27:36Z",
-        "message": "Merge pull request #4 from Zeevmala/claude/terrain-1m",
-        "url": "https://github.com/Zeevmala/3D/commit/178ddd18eb3f3a02580a4159d244b9d0f9955bd6"
+        "sha": "3d9e539",
+        "date": "2026-12-22T16:31:27Z",
+        "message": "Merge pull request #5 from Zeevmala/claude/speed-foundation",
+        "url": "https://github.com/Zeevmala/3D/commit/3d9e5398f47b3ea4ed56f9963c48d0c4ae755492"
       },
       "commits_7d": 2,
-      "commits_30d": 10,
+      "commits_30d": 12,
       "commits_30d_capped": false,
       "open_issues": 0,
-      "open_prs": 1,
+      "open_prs": 2,
       "factory_connected": false,
       "factory_labels": {},
       "needs_owner": [],
@@ -58,8 +62,8 @@
         {
           "name": "Deploy to GitHub Pages",
           "conclusion": "success",
-          "finished_at": "2026-12-16T23:27:39Z",
-          "url": "https://github.com/Zeevmala/3D/actions/runs/49931703236"
+          "finished_at": "2026-12-22T16:31:30Z",
+          "url": "https://github.com/Zeevmala/3D/actions/runs/51110462626"
         }
       ],
       "ci": "passing",
@@ -70,15 +74,23 @@
       "homepage": null,
       "description": null,
       "live_url": "https://zeevmala.github.io/3D/",
-      "oldest_pr_days": 6,
+      "oldest_pr_days": 0,
       "open_pr_list": [
         {
-          "number": 5,
-          "title": "Speed foundation: lighter scale bar, buildings on demand, startup budget",
-          "age_days": 6,
+          "number": 7,
+          "title": "Step 2: one base data file, stream lines and bike tracks, and the pipeline for measured building heights",
+          "age_days": 0,
           "draft": false,
           "author": "Zeevmala",
-          "url": "https://github.com/Zeevmala/3D/pull/5"
+          "url": "https://github.com/Zeevmala/3D/pull/7"
+        },
+        {
+          "number": 6,
+          "title": "Document the terrain's vertical references, the survey/SRTM seam and the data terms",
+          "age_days": 0,
+          "draft": false,
+          "author": "Zeevmala",
+          "url": "https://github.com/Zeevmala/3D/pull/6"
         }
       ],
       "commits_weekly": [
@@ -88,57 +100,61 @@
         0,
         0,
         0,
-        8,
+        10,
         2
       ],
       "delivery": {
         "window_days": 30,
-        "deploys": 5,
-        "last_deploy_at": "2026-12-16T23:27:39Z",
-        "runs": 6,
-        "run_fail_rate": 0.17,
-        "merged_prs": 4,
-        "median_lead_hours": 0.7
+        "deploys": 6,
+        "last_deploy_at": "2026-12-22T16:31:30Z",
+        "runs": 7,
+        "run_fail_rate": 0.14,
+        "merged_prs": 5,
+        "median_lead_hours": 1.2
       },
-      "scorecard": {
-        "score": 57,
-        "grade": "D",
+      "pieces": {
+        "score": 54,
         "departments": {
-          "factory": {
-            "score": 0,
-            "grade": "F",
+          "pm": {
+            "score": 67,
+            "have": 6,
+            "of": 9,
             "missing": [
-              "caller workflow",
-              "gate .factory/check.sh",
-              "setup and tool list",
-              "review checklist",
               "project brain",
               "design documents",
               "CLAUDE.md"
             ]
           },
-          "delivery": {
+          "dev": {
+            "score": 100,
+            "have": 3,
+            "of": 3,
+            "missing": []
+          },
+          "qa": {
+            "score": 0,
+            "have": 0,
+            "of": 5,
+            "missing": [
+              "caller workflow",
+              "gate .factory/check.sh",
+              "setup and tool list",
+              "review checklist",
+              "evals .factory/evals.sh"
+            ]
+          },
+          "site": {
             "score": 80,
-            "grade": "B",
+            "have": 4,
+            "of": 5,
             "missing": [
               "dependency updates automated"
             ]
           },
-          "quality": {
-            "score": 80,
-            "grade": "B",
-            "missing": [
-              "tests"
-            ]
-          },
-          "momentum": {
-            "score": 100,
-            "grade": "A",
-            "missing": []
-          },
           "design": {
             "score": 25,
-            "grade": "F",
+            "have": 1,
+            "of": 4,
             "missing": [
               "Cartowolf tokens",
               "web app manifest",
@@ -147,7 +163,8 @@
           }
         }
       },
-      "audit": null
+      "tier": "resting",
+      "release": null
     },
     {
       "name": "3D-hydrology",
@@ -156,14 +173,14 @@
       "visibility": "public",
       "default_branch": "main",
       "pushed_at": "2026-12-21T15:37:59Z",
-      "days_since_push": 0,
+      "days_since_push": 1,
       "last_commit": {
         "sha": "4c47257",
         "date": "2026-12-15T20:37:15Z",
         "message": "Merge pull request #2 from Zeevmala/readme-at-a-glance",
         "url": "https://github.com/Zeevmala/3D-hydrology/commit/4c4725770733d00900d04aa1f30fb914b1a1faac"
       },
-      "commits_7d": 2,
+      "commits_7d": 0,
       "commits_30d": 6,
       "commits_30d_capped": false,
       "open_issues": 0,
@@ -187,8 +204,8 @@
         {
           "name": "Factory",
           "conclusion": "success",
-          "finished_at": "2026-12-22T02:12:33Z",
-          "url": "https://github.com/Zeevmala/3D-hydrology/actions/runs/50951741930"
+          "finished_at": "2026-12-23T00:32:54Z",
+          "url": "https://github.com/Zeevmala/3D-hydrology/actions/runs/51209265216"
         },
         {
           "name": "npm_and_yarn in /web for @types/node, playwright-core - Update #1808159651",
@@ -211,12 +228,12 @@
       "homepage": null,
       "description": null,
       "live_url": "https://zeevmala.github.io/3D-hydrology/",
-      "oldest_pr_days": 0,
+      "oldest_pr_days": 1,
       "open_pr_list": [
         {
           "number": 4,
           "title": "Bump the pipeline group in /pipeline with 3 updates",
-          "age_days": 0,
+          "age_days": 1,
           "draft": false,
           "author": "dependabot[bot]",
           "url": "https://github.com/Zeevmala/3D-hydrology/pull/4"
@@ -224,7 +241,7 @@
         {
           "number": 3,
           "title": "Bump the web group across 1 directory with 6 updates",
-          "age_days": 0,
+          "age_days": 1,
           "draft": false,
           "author": "dependabot[bot]",
           "url": "https://github.com/Zeevmala/3D-hydrology/pull/3"
@@ -237,50 +254,57 @@
         0,
         0,
         0,
-        4,
-        2
+        6,
+        0
       ],
       "delivery": {
         "window_days": 30,
         "deploys": 2,
         "last_deploy_at": "2026-12-15T20:37:18Z",
-        "runs": 33,
-        "run_fail_rate": 0.09,
+        "runs": 36,
+        "run_fail_rate": 0.08,
         "merged_prs": 1,
         "median_lead_hours": 0.6
       },
-      "scorecard": {
-        "score": 100,
-        "grade": "A",
+      "pieces": {
+        "score": 96,
         "departments": {
-          "factory": {
+          "pm": {
             "score": 100,
-            "grade": "A",
+            "have": 9,
+            "of": 9,
             "missing": []
           },
-          "delivery": {
+          "dev": {
             "score": 100,
-            "grade": "A",
+            "have": 3,
+            "of": 3,
             "missing": []
           },
-          "quality": {
-            "score": 100,
-            "grade": "A",
-            "missing": []
+          "qa": {
+            "score": 80,
+            "have": 4,
+            "of": 5,
+            "missing": [
+              "evals .factory/evals.sh"
+            ]
           },
-          "momentum": {
+          "site": {
             "score": 100,
-            "grade": "A",
+            "have": 5,
+            "of": 5,
             "missing": []
           },
           "design": {
             "score": 100,
-            "grade": "A",
+            "have": 4,
+            "of": 4,
             "missing": []
           }
         }
       },
-      "audit": null
+      "tier": "resting",
+      "release": null
     },
     {
       "name": "bike-nav",
@@ -288,19 +312,19 @@
       "url": "https://github.com/Zeevmala/bike-nav",
       "visibility": "public",
       "default_branch": "main",
-      "pushed_at": "2026-12-15T19:24:53Z",
-      "days_since_push": 6,
+      "pushed_at": "2026-12-23T06:41:34Z",
+      "days_since_push": 0,
       "last_commit": {
-        "sha": "018ea13",
-        "date": "2026-12-14T22:01:58Z",
-        "message": "Merge pull request #12 from Zeevmala/factory/pm-evals",
-        "url": "https://github.com/Zeevmala/bike-nav/commit/018ea134e604662fecc71fad138b342b27704dcc"
+        "sha": "64b03c9",
+        "date": "2026-12-23T06:41:13Z",
+        "message": "Merge pull request #14 from Zeevmala/claude/ride-3d",
+        "url": "https://github.com/Zeevmala/bike-nav/commit/64b03c9d1075bda4d14ab9d5eb1cb443572c35c1"
       },
-      "commits_7d": 0,
-      "commits_30d": 27,
+      "commits_7d": 5,
+      "commits_30d": 33,
       "commits_30d_capped": false,
       "open_issues": 3,
-      "open_prs": 2,
+      "open_prs": 1,
       "factory_connected": true,
       "factory_labels": {
         "proposal": 3
@@ -308,22 +332,28 @@
       "needs_owner": [],
       "workflows": [
         {
+          "name": "3D ride",
+          "conclusion": "success",
+          "finished_at": "2026-12-23T06:41:16Z",
+          "url": "https://github.com/Zeevmala/bike-nav/actions/runs/51268257404"
+        },
+        {
           "name": "CI",
           "conclusion": "success",
-          "finished_at": "2026-12-14T22:02:02Z",
-          "url": "https://github.com/Zeevmala/bike-nav/actions/runs/49403857002"
+          "finished_at": "2026-12-23T06:41:16Z",
+          "url": "https://github.com/Zeevmala/bike-nav/actions/runs/51268257338"
         },
         {
           "name": "Deploy preview link",
           "conclusion": "success",
-          "finished_at": "2026-12-14T22:05:13Z",
-          "url": "https://github.com/Zeevmala/bike-nav/actions/runs/49404476595"
+          "finished_at": "2026-12-23T06:44:20Z",
+          "url": "https://github.com/Zeevmala/bike-nav/actions/runs/51268770497"
         },
         {
           "name": "Factory",
           "conclusion": "success",
-          "finished_at": "2026-12-22T02:07:59Z",
-          "url": "https://github.com/Zeevmala/bike-nav/actions/runs/50951031750"
+          "finished_at": "2026-12-23T00:27:43Z",
+          "url": "https://github.com/Zeevmala/bike-nav/actions/runs/51208342707"
         },
         {
           "name": "pages build and deployment",
@@ -336,6 +366,12 @@
           "conclusion": "success",
           "finished_at": "2026-12-02T20:42:42Z",
           "url": "https://github.com/Zeevmala/bike-nav/actions/runs/46966360853"
+        },
+        {
+          "name": "scenarios",
+          "conclusion": "success",
+          "finished_at": "2026-12-23T06:41:16Z",
+          "url": "https://github.com/Zeevmala/bike-nav/actions/runs/51268257485"
         }
       ],
       "ci": "passing",
@@ -346,20 +382,12 @@
       "homepage": null,
       "description": "Bicycle navigation map — Tel Aviv first",
       "live_url": "https://zeevmala.github.io/bike-nav/",
-      "oldest_pr_days": 25,
+      "oldest_pr_days": 26,
       "open_pr_list": [
-        {
-          "number": 13,
-          "title": "Drive the built app with owner scenarios",
-          "age_days": 6,
-          "draft": false,
-          "author": "Zeevmala",
-          "url": "https://github.com/Zeevmala/bike-nav/pull/13"
-        },
         {
           "number": 7,
           "title": "feat(factory): judge guard, route-quality ratchet and per-tick results ledger",
-          "age_days": 25,
+          "age_days": 26,
           "draft": false,
           "author": "Zeevmala",
           "url": "https://github.com/Zeevmala/bike-nav/pull/7"
@@ -369,54 +397,57 @@
         0,
         0,
         0,
-        17,
-        18,
+        21,
+        14,
         3,
-        4,
-        0
+        5,
+        5
       ],
       "delivery": {
         "window_days": 30,
-        "deploys": 3,
-        "last_deploy_at": "2026-12-14T22:05:13Z",
-        "runs": 50,
-        "run_fail_rate": 0.08,
-        "merged_prs": 8,
+        "deploys": 5,
+        "last_deploy_at": "2026-12-23T06:44:20Z",
+        "runs": 61,
+        "run_fail_rate": 0.07,
+        "merged_prs": 10,
         "median_lead_hours": 20.8
       },
-      "scorecard": {
-        "score": 67,
-        "grade": "C",
+      "pieces": {
+        "score": 72,
         "departments": {
-          "factory": {
+          "pm": {
+            "score": 78,
+            "have": 7,
+            "of": 9,
+            "missing": [
+              "licence",
+              "no pull request open over 14 days"
+            ]
+          },
+          "dev": {
             "score": 100,
-            "grade": "A",
+            "have": 3,
+            "of": 3,
             "missing": []
           },
-          "delivery": {
+          "qa": {
+            "score": 100,
+            "have": 5,
+            "of": 5,
+            "missing": []
+          },
+          "site": {
             "score": 80,
-            "grade": "B",
+            "have": 4,
+            "of": 5,
             "missing": [
               "dependency updates automated"
             ]
           },
-          "quality": {
-            "score": 80,
-            "grade": "B",
-            "missing": [
-              "licence"
-            ]
-          },
-          "momentum": {
-            "score": 75,
-            "grade": "B",
-            "missing": [
-              "no pull request open over 14 days"
-            ]
-          },
           "design": {
             "score": 0,
-            "grade": "F",
+            "have": 0,
+            "of": 4,
             "missing": [
               "Cartowolf tokens",
               "web app manifest",
@@ -426,7 +457,8 @@
           }
         }
       },
-      "audit": null
+      "tier": "resting",
+      "release": null
     },
     {
       "name": "darkmap",
@@ -434,19 +466,19 @@
       "url": "https://github.com/Zeevmala/darkmap",
       "visibility": "public",
       "default_branch": "main",
-      "pushed_at": "2026-12-15T19:21:31Z",
-      "days_since_push": 6,
+      "pushed_at": "2026-12-22T20:35:14Z",
+      "days_since_push": 0,
       "last_commit": {
-        "sha": "35b32f2",
-        "date": "2026-12-15T09:09:01Z",
-        "message": "Merge pull request #5 from Zeevmala/factory/pm-evals",
-        "url": "https://github.com/Zeevmala/darkmap/commit/35b32f28221d383977fae17a894cd69da32f7bc8"
+        "sha": "3029038",
+        "date": "2026-12-22T20:35:14Z",
+        "message": "Merge pull request #6 from Zeevmala/claude/drive-scenarios",
+        "url": "https://github.com/Zeevmala/darkmap/commit/30290382fb1094e1f1426af5adc76f960b4b76b9"
       },
-      "commits_7d": 0,
-      "commits_30d": 13,
+      "commits_7d": 1,
+      "commits_30d": 15,
       "commits_30d_capped": false,
       "open_issues": 3,
-      "open_prs": 1,
+      "open_prs": 0,
       "factory_connected": true,
       "factory_labels": {
         "proposal": 3
@@ -456,14 +488,20 @@
         {
           "name": "ci",
           "conclusion": "success",
-          "finished_at": "2026-12-15T09:09:05Z",
-          "url": "https://github.com/Zeevmala/darkmap/actions/runs/49504576039"
+          "finished_at": "2026-12-22T20:35:18Z",
+          "url": "https://github.com/Zeevmala/darkmap/actions/runs/51163398442"
         },
         {
           "name": "Factory",
           "conclusion": "success",
-          "finished_at": "2026-12-22T02:08:07Z",
-          "url": "https://github.com/Zeevmala/darkmap/actions/runs/50951051836"
+          "finished_at": "2026-12-23T00:27:41Z",
+          "url": "https://github.com/Zeevmala/darkmap/actions/runs/51208337700"
+        },
+        {
+          "name": "scenarios",
+          "conclusion": "success",
+          "finished_at": "2026-12-22T20:35:18Z",
+          "url": "https://github.com/Zeevmala/darkmap/actions/runs/51163398325"
         }
       ],
       "ci": "passing",
@@ -474,17 +512,8 @@
       "homepage": null,
       "description": null,
       "live_url": null,
-      "oldest_pr_days": 6,
-      "open_pr_list": [
-        {
-          "number": 6,
-          "title": "Drive the built map with fixed-clock scenarios",
-          "age_days": 6,
-          "draft": false,
-          "author": "Zeevmala",
-          "url": "https://github.com/Zeevmala/darkmap/pull/6"
-        }
-      ],
+      "oldest_pr_days": null,
+      "open_pr_list": [],
       "commits_weekly": [
         0,
         0,
@@ -492,51 +521,55 @@
         0,
         0,
         9,
-        4,
-        0
+        5,
+        1
       ],
       "delivery": {
         "window_days": 30,
         "deploys": null,
         "last_deploy_at": null,
-        "runs": 38,
+        "runs": 44,
         "run_fail_rate": 0.0,
-        "merged_prs": 2,
-        "median_lead_hours": 19.3
+        "merged_prs": 3,
+        "median_lead_hours": 38.0
       },
-      "scorecard": {
-        "score": 74,
-        "grade": "C",
+      "pieces": {
+        "score": 76,
         "departments": {
-          "factory": {
+          "pm": {
+            "score": 89,
+            "have": 8,
+            "of": 9,
+            "missing": [
+              "licence"
+            ]
+          },
+          "dev": {
             "score": 100,
-            "grade": "A",
+            "have": 3,
+            "of": 3,
             "missing": []
           },
-          "delivery": {
+          "qa": {
+            "score": 100,
+            "have": 5,
+            "of": 5,
+            "missing": []
+          },
+          "site": {
             "score": 40,
-            "grade": "D",
+            "have": 2,
+            "of": 5,
             "missing": [
               "deploy target configured",
               "live URL on the repository",
               "dependency updates automated"
             ]
           },
-          "quality": {
-            "score": 80,
-            "grade": "B",
-            "missing": [
-              "licence"
-            ]
-          },
-          "momentum": {
-            "score": 100,
-            "grade": "A",
-            "missing": []
-          },
           "design": {
             "score": 50,
-            "grade": "D",
+            "have": 2,
+            "of": 4,
             "missing": [
               "web app manifest",
               "icons"
@@ -544,58 +577,8 @@
           }
         }
       },
-      "audit": {
-        "audited_at": "2026-12-08T21:45:00Z",
-        "audited_sha": "4e72d45",
-        "overall": "C",
-        "departments": {
-          "cartography_ux": {
-            "grade": "B-",
-            "evidence": "Token-only night basemap and a legend with units; web/src/design is copied from an unmerged factory branch; style.css has no @media rule."
-          },
-          "web_app": {
-            "grade": "B",
-            "evidence": "ruff, strict mypy, 37 pytest and 20 vitest tests and the build pass; no ESLint, no render test."
-          },
-          "platform_delivery": {
-            "grade": "D",
-            "evidence": "Only ci.yml; no deploy workflow, CSP, favicon or LICENSE; one 1.2 MB chunk."
-          },
-          "data_pipeline": {
-            "grade": "D",
-            "evidence": "A typed model library and a synthetic fixture; no VNP46A4 reader, CLI, calibration or validation code."
-          },
-          "spatial_quality": {
-            "grade": "B+",
-            "evidence": "Great-circle distances, true pixel areas, antimeridian and polar rows tested; no property tests."
-          },
-          "factory_adoption": {
-            "grade": "D",
-            "evidence": "check.sh, designs and brain present; caller, setup.sh, allowed-tools.txt and review-checklist.md missing."
-          },
-          "project_mgmt": {
-            "grade": "C",
-            "evidence": "Milestones M0 to M5 written; M0 done; blocked on an Earthdata token and the Cartowolf branch merge."
-          }
-        },
-        "release": {
-          "verdict": "not-ready",
-          "blockers": [
-            "No real sky archive; the repo forbids deploying synthetic data",
-            "Model uncalibrated and unvalidated",
-            "No deploy workflow",
-            "No mobile layout"
-          ]
-        },
-        "next": [
-          "VNP46A4 reader, mosaic and masking for one region",
-          "Calibration and validation report against SQM data",
-          "Connect the factory caller; merge the night flavor into the factory",
-          "Pages deploy that refuses a synthetic archive",
-          "Mobile layout, ESLint, one render test"
-        ],
-        "stale": true
-      }
+      "tier": "resting",
+      "release": null
     },
     {
       "name": "factory",
@@ -603,19 +586,19 @@
       "url": "https://github.com/Zeevmala/factory",
       "visibility": "public",
       "default_branch": "main",
-      "pushed_at": "2026-12-21T10:29:21Z",
+      "pushed_at": "2026-12-23T06:49:00Z",
       "days_since_push": 0,
       "last_commit": {
-        "sha": "d78540e",
-        "date": "2026-12-19T00:07:04Z",
-        "message": "Merge pull request #17 from Zeevmala/claude/design-flows-and-references",
-        "url": "https://github.com/Zeevmala/factory/commit/d78540e2e0386a6ee5da8008a828b677be96bba2"
+        "sha": "1e98a1e",
+        "date": "2026-12-23T06:46:54Z",
+        "message": "Merge pull request #21 from Zeevmala/claude/one-grader-and-active-cap",
+        "url": "https://github.com/Zeevmala/factory/commit/1e98a1e1f8916489c9d44d3e9e059e546b2fa398"
       },
-      "commits_7d": 2,
-      "commits_30d": 46,
+      "commits_7d": 12,
+      "commits_30d": 65,
       "commits_30d_capped": false,
       "open_issues": 0,
-      "open_prs": 5,
+      "open_prs": 2,
       "factory_connected": false,
       "factory_labels": {},
       "needs_owner": [],
@@ -623,8 +606,8 @@
         {
           "name": "brain",
           "conclusion": "success",
-          "finished_at": "2026-12-06T19:16:49Z",
-          "url": "https://github.com/Zeevmala/factory/actions/runs/47690451180"
+          "finished_at": "2026-12-23T06:46:57Z",
+          "url": "https://github.com/Zeevmala/factory/actions/runs/51269213818"
         },
         {
           "name": "curate",
@@ -647,20 +630,20 @@
         {
           "name": "evals-tools",
           "conclusion": "success",
-          "finished_at": "2026-12-14T21:48:03Z",
-          "url": "https://github.com/Zeevmala/factory/actions/runs/49401161578"
+          "finished_at": "2026-12-23T06:46:57Z",
+          "url": "https://github.com/Zeevmala/factory/actions/runs/51269213803"
         },
         {
           "name": "lab",
           "conclusion": "success",
-          "finished_at": "2026-12-16T06:46:59Z",
-          "url": "https://github.com/Zeevmala/factory/actions/runs/49737859742"
+          "finished_at": "2026-12-22T20:01:20Z",
+          "url": "https://github.com/Zeevmala/factory/actions/runs/51156165575"
         },
         {
           "name": "status",
           "conclusion": "success",
-          "finished_at": "2026-12-21T10:28:49Z",
-          "url": "https://github.com/Zeevmala/factory/actions/runs/50780552480"
+          "finished_at": "2026-12-22T10:07:49Z",
+          "url": "https://github.com/Zeevmala/factory/actions/runs/51030096809"
         }
       ],
       "ci": "passing",
@@ -671,97 +654,181 @@
       "homepage": null,
       "description": null,
       "live_url": null,
-      "oldest_pr_days": 8,
+      "oldest_pr_days": 4,
       "open_pr_list": [
+        {
+          "number": 19,
+          "title": "Harder golden tasks for the reviewer: six geospatial Python changes",
+          "age_days": 0,
+          "draft": false,
+          "author": "Zeevmala",
+          "url": "https://github.com/Zeevmala/factory/pull/19"
+        },
         {
           "number": 18,
           "title": "Keep Mapbox's connector to design time; default routing and geocoding to the open stack",
-          "age_days": 3,
+          "age_days": 4,
           "draft": false,
           "author": "Zeevmala",
           "url": "https://github.com/Zeevmala/factory/pull/18"
-        },
-        {
-          "number": 16,
-          "title": "Add a design skeptic and guidance for checking state machines",
-          "age_days": 6,
-          "draft": false,
-          "author": "Zeevmala",
-          "url": "https://github.com/Zeevmala/factory/pull/16"
-        },
-        {
-          "number": 15,
-          "title": "Build runs drive the app, show evals in the PR, and say what they were missing",
-          "age_days": 6,
-          "draft": false,
-          "author": "Zeevmala",
-          "url": "https://github.com/Zeevmala/factory/pull/15"
-        },
-        {
-          "number": 14,
-          "title": "Let agents run the app: seeded, clock-controlled scenarios and autopilot",
-          "age_days": 6,
-          "draft": false,
-          "author": "Zeevmala",
-          "url": "https://github.com/Zeevmala/factory/pull/14"
-        },
-        {
-          "number": 12,
-          "title": "Skip review quietly when a repo has no review token",
-          "age_days": 8,
-          "draft": false,
-          "author": "Zeevmala",
-          "url": "https://github.com/Zeevmala/factory/pull/12"
         }
       ],
       "commits_weekly": [
         0,
         0,
         6,
-        0,
-        13,
-        14,
-        17,
-        2
+        4,
+        11,
+        16,
+        22,
+        12
       ],
       "delivery": {
         "window_days": 30,
         "deploys": null,
         "last_deploy_at": null,
-        "runs": 33,
+        "runs": 40,
         "run_fail_rate": 0.03,
-        "merged_prs": 13,
-        "median_lead_hours": 28.8
+        "merged_prs": 19,
+        "median_lead_hours": 47.4
       },
-      "scorecard": {
-        "score": 67,
-        "grade": "C",
+      "pieces": {
+        "score": 63,
         "departments": {
-          "delivery": {
+          "pm": {
+            "score": 83,
+            "have": 5,
+            "of": 6,
+            "missing": [
+              "licence"
+            ]
+          },
+          "dev": {
+            "score": 67,
+            "have": 2,
+            "of": 3,
+            "missing": [
+              "lint or type configuration"
+            ]
+          },
+          "site": {
             "score": 40,
-            "grade": "D",
+            "have": 2,
+            "of": 5,
             "missing": [
               "deploy target configured",
               "live URL on the repository",
               "dependency updates automated"
             ]
-          },
-          "quality": {
-            "score": 60,
-            "grade": "C",
-            "missing": [
-              "licence",
-              "lint or type configuration"
-            ]
-          },
-          "momentum": {
-            "score": 100,
-            "grade": "A",
-            "missing": []
           }
         }
       },
-      "audit": null
+      "tier": "resting",
+      "release": null
+    },
+    {
+      "name": "Live-3D-transite-map-of-israel",
+      "full_name": "Zeevmala/Live-3D-transite-map-of-israel",
+      "url": "https://github.com/Zeevmala/Live-3D-transite-map-of-israel",
+      "visibility": "public",
+      "default_branch": "main",
+      "pushed_at": "2026-12-22T21:19:47Z",
+      "days_since_push": 0,
+      "last_commit": {
+        "sha": "b18ad80",
+        "date": "2026-12-22T21:19:45Z",
+        "message": "Add the project plan for the live transit map of Israel",
+        "url": "https://github.com/Zeevmala/Live-3D-transite-map-of-israel/commit/b18ad80ae9acd457c5fa6155cbd094281c6db1a7"
+      },
+      "commits_7d": 1,
+      "commits_30d": 1,
+      "commits_30d_capped": false,
+      "open_issues": 4,
+      "open_prs": 0,
+      "factory_connected": false,
+      "factory_labels": {},
+      "needs_owner": [],
+      "workflows": [],
+      "ci": "none",
+      "milestones": [],
+      "health": "ok",
+      "reasons": [],
+      "errors": [],
+      "homepage": null,
+      "description": null,
+      "live_url": null,
+      "oldest_pr_days": null,
+      "open_pr_list": [],
+      "commits_weekly": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "delivery": {
+        "window_days": 30,
+        "deploys": null,
+        "last_deploy_at": null,
+        "runs": 0,
+        "run_fail_rate": null,
+        "merged_prs": 0,
+        "median_lead_hours": null
+      },
+      "pieces": {
+        "score": 11,
+        "departments": {
+          "pm": {
+            "score": 44,
+            "have": 4,
+            "of": 9,
+            "missing": [
+              "project brain",
+              "CLAUDE.md",
+              "README",
+              "licence",
+              "4 or more commits in 30 days"
+            ]
+          },
+          "dev": {
+            "score": 0,
+            "have": 0,
+            "of": 1,
+            "missing": [
+              "tests"
+            ]
+          },
+          "qa": {
+            "score": 0,
+            "have": 0,
+            "of": 5,
+            "missing": [
+              "caller workflow",
+              "gate .factory/check.sh",
+              "setup and tool list",
+              "review checklist",
+              "evals .factory/evals.sh"
+            ]
+          },
+          "site": {
+            "score": 0,
+            "have": 0,
+            "of": 5,
+            "missing": [
+              "own CI workflow",
+              "CI passing on the default branch",
+              "deploy target configured",
+              "live URL on the repository",
+              "dependency updates automated"
+            ]
+          }
+        }
+      },
+      "tier": "resting",
+      "release": null
     },
     {
       "name": "meet-me-halfway",
@@ -769,16 +836,16 @@
       "url": "https://github.com/Zeevmala/meet-me-halfway",
       "visibility": "public",
       "default_branch": "main",
-      "pushed_at": "2026-12-19T06:33:35Z",
-      "days_since_push": 3,
+      "pushed_at": "2026-12-23T06:48:19Z",
+      "days_since_push": 0,
       "last_commit": {
-        "sha": "dc1aa32",
-        "date": "2026-12-15T09:08:51Z",
-        "message": "Add the project manager and evals (#128)",
-        "url": "https://github.com/Zeevmala/meet-me-halfway/commit/dc1aa327b7488ecdeccae0055b24b285e9762a06"
+        "sha": "2af7121",
+        "date": "2026-12-22T20:35:05Z",
+        "message": "Merge pull request #129 from Zeevmala/claude/drive-scenarios",
+        "url": "https://github.com/Zeevmala/meet-me-halfway/commit/2af71212bf6c3edc0a6ebac4479856448e74e813"
       },
-      "commits_7d": 0,
-      "commits_30d": 9,
+      "commits_7d": 1,
+      "commits_30d": 11,
       "commits_30d_capped": false,
       "open_issues": 3,
       "open_prs": 2,
@@ -791,8 +858,8 @@
         {
           "name": "Factory",
           "conclusion": "success",
-          "finished_at": "2026-12-22T02:07:47Z",
-          "url": "https://github.com/Zeevmala/meet-me-halfway/actions/runs/50951001335"
+          "finished_at": "2026-12-23T00:27:39Z",
+          "url": "https://github.com/Zeevmala/meet-me-halfway/actions/runs/51208332878"
         },
         {
           "name": "github_actions in /. - Update #1802541815",
@@ -801,10 +868,16 @@
           "url": "https://github.com/Zeevmala/meet-me-halfway/actions/runs/50454738918"
         },
         {
+          "name": "scenarios",
+          "conclusion": "success",
+          "finished_at": "2026-12-22T20:35:09Z",
+          "url": "https://github.com/Zeevmala/meet-me-halfway/actions/runs/51163368698"
+        },
+        {
           "name": "Web CI",
           "conclusion": "success",
-          "finished_at": "2026-12-12T18:43:07Z",
-          "url": "https://github.com/Zeevmala/meet-me-halfway/actions/runs/49011674479"
+          "finished_at": "2026-12-22T20:35:09Z",
+          "url": "https://github.com/Zeevmala/meet-me-halfway/actions/runs/51163368616"
         }
       ],
       "ci": "passing",
@@ -815,23 +888,23 @@
       "homepage": null,
       "description": "Real-time midpoint PWA — share a link, stream locations live, find nearby venues, meet in the middle https://meet-me-halfway-4ae79.web.app/",
       "live_url": "https://meet-me-halfway-4ae79.web.app/",
-      "oldest_pr_days": 6,
+      "oldest_pr_days": 4,
       "open_pr_list": [
+        {
+          "number": 131,
+          "title": "Phase 0: measure time to a fair meeting point and café data for the rebuild",
+          "age_days": 0,
+          "draft": true,
+          "author": "Zeevmala",
+          "url": "https://github.com/Zeevmala/meet-me-halfway/pull/131"
+        },
         {
           "number": 130,
           "title": "chore(deps): Bump the npm group in /apps/web with 13 updates",
-          "age_days": 3,
+          "age_days": 4,
           "draft": false,
           "author": "dependabot[bot]",
           "url": "https://github.com/Zeevmala/meet-me-halfway/pull/130"
-        },
-        {
-          "number": 129,
-          "title": "Drive the app with owner scenarios (factory-drive/1)",
-          "age_days": 6,
-          "draft": false,
-          "author": "Zeevmala",
-          "url": "https://github.com/Zeevmala/meet-me-halfway/pull/129"
         }
       ],
       "commits_weekly": [
@@ -841,45 +914,49 @@
         0,
         4,
         1,
-        4,
-        0
+        5,
+        1
       ],
       "delivery": {
         "window_days": 30,
         "deploys": null,
         "last_deploy_at": null,
-        "runs": 49,
+        "runs": 55,
         "run_fail_rate": 0.02,
-        "merged_prs": 9,
-        "median_lead_hours": 37.9
+        "merged_prs": 10,
+        "median_lead_hours": 49.9
       },
-      "scorecard": {
+      "pieces": {
         "score": 90,
-        "grade": "A",
         "departments": {
-          "factory": {
+          "pm": {
             "score": 100,
-            "grade": "A",
+            "have": 9,
+            "of": 9,
             "missing": []
           },
-          "delivery": {
+          "dev": {
             "score": 100,
-            "grade": "A",
+            "have": 3,
+            "of": 3,
             "missing": []
           },
-          "quality": {
+          "qa": {
             "score": 100,
-            "grade": "A",
+            "have": 5,
+            "of": 5,
             "missing": []
           },
-          "momentum": {
+          "site": {
             "score": 100,
-            "grade": "A",
+            "have": 5,
+            "of": 5,
             "missing": []
           },
           "design": {
             "score": 50,
-            "grade": "D",
+            "have": 2,
+            "of": 4,
             "missing": [
               "Cartowolf tokens",
               "self-hosted fonts"
@@ -887,55 +964,8 @@
           }
         }
       },
-      "audit": {
-        "audited_at": "2026-12-08T21:45:00Z",
-        "audited_sha": "19db6d9",
-        "overall": "B",
-        "departments": {
-          "cartography_ux": {
-            "grade": "B-",
-            "evidence": "en/he key parity 83/83 and jsx-a11y lint; no Cartowolf tokens, 60 hand-written colours by check-colors.mjs; legal pages English only."
-          },
-          "web_app": {
-            "grade": "A-",
-            "evidence": "eslint, prettier, tsc, 682 unit tests and the build pass; e2e and rules tests not run."
-          },
-          "platform_delivery": {
-            "grade": "B",
-            "evidence": "web.yml covers lint to deploy with CSP and HSTS in firebase.json; main red since 2026-12-02 on npm audit (websocket-driver 0.8.0), so no deploy can run."
-          },
-          "data_pipeline": {
-            "grade": "n/a",
-            "evidence": "No datasets; runtime GPS and live API calls."
-          },
-          "spatial_quality": {
-            "grade": "A-",
-            "evidence": "3D-vector centroid, haversine, antimeridian and pole tests; sphericalMidpoint returns lng 185 across the antimeridian (unused in production)."
-          },
-          "factory_adoption": {
-            "grade": "D",
-            "evidence": "Nothing on main; the caller and .factory sit in draft PR #115, open since 2026-11-12 and missing statuses: write."
-          },
-          "project_mgmt": {
-            "grade": "B",
-            "evidence": "Five merges 11-25 to 12-02 and a store design draft; no open issues; a green fix branch with no pull request."
-          }
-        },
-        "release": {
-          "verdict": "ready-with-fixes",
-          "blockers": [
-            "main CI red: npm audit fails on websocket-driver, every later job is skipped"
-          ]
-        },
-        "next": [
-          "Bump websocket-driver to 0.8.3 in apps/web/package-lock.json",
-          "Open a pull request for the green fix branch",
-          "Refresh and merge PR #115",
-          "Cartowolf tokens and the --live-gray contrast",
-          "Stored destination and wake lock (store-beta slices)"
-        ],
-        "stale": true
-      }
+      "tier": "resting",
+      "release": null
     },
     {
       "name": "solelot",
@@ -943,19 +973,19 @@
       "url": "https://github.com/Zeevmala/solelot",
       "visibility": "public",
       "default_branch": "master",
-      "pushed_at": "2026-12-15T19:22:41Z",
-      "days_since_push": 6,
+      "pushed_at": "2026-12-22T20:35:11Z",
+      "days_since_push": 0,
       "last_commit": {
-        "sha": "31fc75e",
-        "date": "2026-12-15T09:08:58Z",
-        "message": "Merge pull request #33 from Zeevmala/factory/pm-evals",
-        "url": "https://github.com/Zeevmala/solelot/commit/31fc75e6b086450f47aa9b47054bc5cc375b11eb"
+        "sha": "e52b218",
+        "date": "2026-12-22T20:35:11Z",
+        "message": "Merge pull request #34 from Zeevmala/claude/drive-scenarios",
+        "url": "https://github.com/Zeevmala/solelot/commit/e52b21890b04c2002c1ec832538e400baaba5e0c"
       },
-      "commits_7d": 0,
-      "commits_30d": 98,
+      "commits_7d": 1,
+      "commits_30d": 100,
       "commits_30d_capped": true,
       "open_issues": 3,
-      "open_prs": 1,
+      "open_prs": 0,
       "factory_connected": true,
       "factory_labels": {
         "proposal": 3
@@ -965,20 +995,26 @@
         {
           "name": "CI",
           "conclusion": "success",
-          "finished_at": "2026-12-15T09:09:01Z",
-          "url": "https://github.com/Zeevmala/solelot/actions/runs/49504566591"
+          "finished_at": "2026-12-22T20:35:15Z",
+          "url": "https://github.com/Zeevmala/solelot/actions/runs/51163388701"
         },
         {
           "name": "Factory",
           "conclusion": "success",
-          "finished_at": "2026-12-22T02:07:13Z",
-          "url": "https://github.com/Zeevmala/solelot/actions/runs/50950910790"
+          "finished_at": "2026-12-23T00:26:36Z",
+          "url": "https://github.com/Zeevmala/solelot/actions/runs/51208150599"
         },
         {
           "name": "pages build and deployment",
           "conclusion": "success",
-          "finished_at": "2026-12-15T09:09:00Z",
-          "url": "https://github.com/Zeevmala/solelot/actions/runs/49504564431"
+          "finished_at": "2026-12-22T20:35:14Z",
+          "url": "https://github.com/Zeevmala/solelot/actions/runs/51163383447"
+        },
+        {
+          "name": "scenarios",
+          "conclusion": "success",
+          "finished_at": "2026-12-22T20:35:15Z",
+          "url": "https://github.com/Zeevmala/solelot/actions/runs/51163388742"
         }
       ],
       "ci": "passing",
@@ -989,120 +1025,66 @@
       "homepage": null,
       "description": "Battery recycle map https://zeevmala.github.io/solelot/",
       "live_url": "https://zeevmala.github.io/solelot/",
-      "oldest_pr_days": 6,
-      "open_pr_list": [
-        {
-          "number": 34,
-          "title": "Drive the app in CI: first screen, nearest point, empty search, autopilot",
-          "age_days": 6,
-          "draft": false,
-          "author": "Zeevmala",
-          "url": "https://github.com/Zeevmala/solelot/pull/34"
-        }
-      ],
+      "oldest_pr_days": null,
+      "open_pr_list": [],
       "commits_weekly": [
         0,
-        1,
         0,
+        0,
+        4,
+        87,
         2,
-        90,
-        1,
         6,
-        0
+        1
       ],
       "delivery": {
         "window_days": 30,
-        "deploys": 7,
-        "last_deploy_at": "2026-12-15T09:09:00Z",
-        "runs": 44,
+        "deploys": 8,
+        "last_deploy_at": "2026-12-22T20:35:14Z",
+        "runs": 51,
         "run_fail_rate": 0.02,
-        "merged_prs": 8,
-        "median_lead_hours": 23.8
+        "merged_prs": 9,
+        "median_lead_hours": 26.6
       },
-      "scorecard": {
+      "pieces": {
         "score": 96,
-        "grade": "A",
         "departments": {
-          "factory": {
+          "pm": {
             "score": 100,
-            "grade": "A",
+            "have": 9,
+            "of": 9,
             "missing": []
           },
-          "delivery": {
+          "dev": {
+            "score": 100,
+            "have": 1,
+            "of": 1,
+            "missing": []
+          },
+          "qa": {
+            "score": 100,
+            "have": 5,
+            "of": 5,
+            "missing": []
+          },
+          "site": {
             "score": 80,
-            "grade": "B",
+            "have": 4,
+            "of": 5,
             "missing": [
               "dependency updates automated"
             ]
           },
-          "quality": {
-            "score": 100,
-            "grade": "A",
-            "missing": []
-          },
-          "momentum": {
-            "score": 100,
-            "grade": "A",
-            "missing": []
-          },
           "design": {
             "score": 100,
-            "grade": "A",
+            "have": 4,
+            "of": 4,
             "missing": []
           }
         }
       },
-      "audit": {
-        "audited_at": "2026-12-08T21:45:00Z",
-        "audited_sha": "f2222dd",
-        "overall": "B+",
-        "departments": {
-          "cartography_ux": {
-            "grade": "B+",
-            "evidence": "Hebrew RTL, skip link, ARIA, reduced motion and 44 px targets in style.css; cartowolf/tokens.css is 194 lines behind design/dist."
-          },
-          "web_app": {
-            "grade": "B+",
-            "evidence": "Gate passes in 12.7 s; 106 node tests, 224 and 121 browser checks, 3572 locations valid; app.js is one 1,752-line untyped script."
-          },
-          "platform_delivery": {
-            "grade": "C+",
-            "evidence": "Solid PWA, vendored Leaflet, tight meta CSP; no CI at all, so every push deploys ungated; no HTTP security headers, robots.txt or 404 page."
-          },
-          "data_pipeline": {
-            "grade": "B",
-            "evidence": "scraper.js has save guards, overrides and 32 validator checks; refresh is manual, data fetched 2026-11-28; a refresh fails gate step 9 on data_meta.json."
-          },
-          "spatial_quality": {
-            "grade": "B+",
-            "evidence": "Haversine checked (Tel Aviv to Jerusalem 53.89 km); bounds validated in scraper and app."
-          },
-          "factory_adoption": {
-            "grade": "C",
-            "evidence": ".factory, designs, brain and cartowolf present; no .github/workflows, so no caller, no factory labels and no gate in CI."
-          },
-          "project_mgmt": {
-            "grade": "B-",
-            "evidence": "Five pull requests merged 11-23 to 12-02; no open tickets and no written next milestone."
-          }
-        },
-        "release": {
-          "verdict": "ready-with-fixes",
-          "blockers": [
-            "Domain not chosen: og:url, og:image and canonical hard-code the Pages URL",
-            "No CI: deploys are not gated",
-            "Old Pages origin and its service worker need a retirement plan"
-          ]
-        },
-        "next": [
-          "Add CI for the gate and the factory caller",
-          "Vercel launch: vercel.json headers, .vercelignore, URLs, cache bump",
-          "Weekly data refresh by pull request",
-          "Retire the Pages origin with a redirect and a self-unregistering worker",
-          "Update the Cartowolf copy and remap the pin colour"
-        ],
-        "stale": true
-      }
+      "tier": "resting",
+      "release": null
     },
     {
       "name": "surfs-up",
@@ -1110,19 +1092,19 @@
       "url": "https://github.com/Zeevmala/surfs-up",
       "visibility": "public",
       "default_branch": "main",
-      "pushed_at": "2026-12-15T19:25:40Z",
-      "days_since_push": 6,
+      "pushed_at": "2026-12-22T20:35:08Z",
+      "days_since_push": 0,
       "last_commit": {
-        "sha": "6e6f5d1",
-        "date": "2026-12-15T09:08:54Z",
-        "message": "Merge pull request #7 from Zeevmala/factory/pm-evals",
-        "url": "https://github.com/Zeevmala/surfs-up/commit/6e6f5d1970d998620e0a0dfe69e5674fe325f47b"
+        "sha": "80e292d",
+        "date": "2026-12-22T20:35:08Z",
+        "message": "Merge pull request #8 from Zeevmala/claude/drive-scenarios",
+        "url": "https://github.com/Zeevmala/surfs-up/commit/80e292d3378fea863e487202b90a37e81727a440"
       },
-      "commits_7d": 0,
-      "commits_30d": 8,
+      "commits_7d": 1,
+      "commits_30d": 11,
       "commits_30d_capped": false,
       "open_issues": 3,
-      "open_prs": 2,
+      "open_prs": 1,
       "factory_connected": true,
       "factory_labels": {
         "proposal": 3
@@ -1132,14 +1114,20 @@
         {
           "name": "Factory",
           "conclusion": "success",
-          "finished_at": "2026-12-22T02:06:37Z",
-          "url": "https://github.com/Zeevmala/surfs-up/actions/runs/50950816217"
+          "finished_at": "2026-12-23T00:26:39Z",
+          "url": "https://github.com/Zeevmala/surfs-up/actions/runs/51208158092"
         },
         {
           "name": "Pages",
           "conclusion": "success",
-          "finished_at": "2026-12-15T09:08:58Z",
-          "url": "https://github.com/Zeevmala/surfs-up/actions/runs/49504558149"
+          "finished_at": "2026-12-22T20:35:12Z",
+          "url": "https://github.com/Zeevmala/surfs-up/actions/runs/51163376931"
+        },
+        {
+          "name": "scenarios",
+          "conclusion": "success",
+          "finished_at": "2026-12-22T20:35:12Z",
+          "url": "https://github.com/Zeevmala/surfs-up/actions/runs/51163376952"
         }
       ],
       "ci": "passing",
@@ -1150,20 +1138,12 @@
       "homepage": null,
       "description": "Surfing locations",
       "live_url": "https://zeevmala.github.io/surfs-up/",
-      "oldest_pr_days": 13,
+      "oldest_pr_days": 14,
       "open_pr_list": [
-        {
-          "number": 8,
-          "title": "Drive the app in CI: first screen, find a break, empty search, autopilot",
-          "age_days": 6,
-          "draft": false,
-          "author": "Zeevmala",
-          "url": "https://github.com/Zeevmala/surfs-up/pull/8"
-        },
         {
           "number": 2,
           "title": "Factory review: site link, property tests, tested documents, MIT licence",
-          "age_days": 13,
+          "age_days": 14,
           "draft": false,
           "author": "Zeevmala",
           "url": "https://github.com/Zeevmala/surfs-up/pull/2"
@@ -1176,106 +1156,61 @@
         0,
         0,
         4,
-        4,
-        0
+        6,
+        1
       ],
       "delivery": {
         "window_days": 30,
-        "deploys": 4,
-        "last_deploy_at": "2026-12-15T09:08:58Z",
-        "runs": 54,
+        "deploys": 5,
+        "last_deploy_at": "2026-12-22T20:35:12Z",
+        "runs": 60,
         "run_fail_rate": 0.02,
-        "merged_prs": 3,
-        "median_lead_hours": 0.9
+        "merged_prs": 4,
+        "median_lead_hours": 19.4
       },
-      "scorecard": {
-        "score": 87,
-        "grade": "B",
+      "pieces": {
+        "score": 89,
         "departments": {
-          "factory": {
-            "score": 100,
-            "grade": "A",
-            "missing": []
-          },
-          "delivery": {
-            "score": 80,
-            "grade": "B",
-            "missing": [
-              "dependency updates automated"
-            ]
-          },
-          "quality": {
-            "score": 80,
-            "grade": "B",
+          "pm": {
+            "score": 89,
+            "have": 8,
+            "of": 9,
             "missing": [
               "licence"
             ]
           },
-          "momentum": {
+          "dev": {
             "score": 100,
-            "grade": "A",
+            "have": 3,
+            "of": 3,
             "missing": []
+          },
+          "qa": {
+            "score": 100,
+            "have": 5,
+            "of": 5,
+            "missing": []
+          },
+          "site": {
+            "score": 80,
+            "have": 4,
+            "of": 5,
+            "missing": [
+              "dependency updates automated"
+            ]
           },
           "design": {
             "score": 75,
-            "grade": "B",
+            "have": 3,
+            "of": 4,
             "missing": [
               "web app manifest"
             ]
           }
         }
       },
-      "audit": {
-        "audited_at": "2026-12-08T21:45:00Z",
-        "audited_sha": "73cfceb",
-        "overall": "B+",
-        "departments": {
-          "cartography_ux": {
-            "grade": "B",
-            "evidence": "Basemap built from tokens with 16 passing contrast and colour-vision tests; English only; the Cartowolf copy is the v1 release, one major version behind main."
-          },
-          "web_app": {
-            "grade": "A-",
-            "evidence": "npm ci, typecheck, lint, 57 tests and build pass; strict TypeScript; no ESLint or DOM tests; src/main.ts ships window.__map."
-          },
-          "platform_delivery": {
-            "grade": "B",
-            "evidence": "pages.yml runs the gate then deploys; no CSP, no LICENSE file, og:image is relative; live URL not verified."
-          },
-          "data_pipeline": {
-            "grade": "B",
-            "evidence": "Every generated file has a script and a credited source; the network build scripts are manual."
-          },
-          "spatial_quality": {
-            "grade": "B+",
-            "evidence": "Great-circle maths holds to 1.3e-6 m over 200,000 seeded round trips; no property tests; 21 of 131 breaks have a sea share under 0.2 in data/windows.json."
-          },
-          "factory_adoption": {
-            "grade": "A-",
-            "evidence": "Caller and .factory match the v1 release; the caller lacks statuses: write, which the main review workflow needs."
-          },
-          "project_mgmt": {
-            "grade": "C",
-            "evidence": "One commit, no tickets or milestones; six follow-up slices exist only as prose in docs/designs/2026-12-02-surf-map.md."
-          }
-        },
-        "release": {
-          "verdict": "ready-with-fixes",
-          "blockers": [
-            "LICENSE file missing while package.json says MIT",
-            "og:image is relative",
-            "window.__map in the production build"
-          ]
-        },
-        "next": [
-          "File the six follow-up slices as tickets",
-          "Add statuses: write to the caller before v1 moves",
-          "LICENSE, absolute og:image, CSP, drop window.__map",
-          "Coast check against Natural Earth in the gate",
-          "fast-check property tests for the spherical maths"
-        ],
-        "stale": true
-      }
+      "tier": "resting",
+      "release": null
     },
     {
       "name": "world-population-globe",
@@ -1283,19 +1218,19 @@
       "url": "https://github.com/Zeevmala/world-population-globe",
       "visibility": "public",
       "default_branch": "main",
-      "pushed_at": "2026-12-17T22:24:13Z",
-      "days_since_push": 4,
+      "pushed_at": "2026-12-22T20:47:13Z",
+      "days_since_push": 0,
       "last_commit": {
-        "sha": "c4f4454",
-        "date": "2026-12-15T09:09:04Z",
-        "message": "Merge pull request #9 from Zeevmala/factory/pm-evals",
-        "url": "https://github.com/Zeevmala/world-population-globe/commit/c4f4454a741c134d903dbf382ad75cea1369c028"
+        "sha": "798489a",
+        "date": "2026-12-22T20:47:13Z",
+        "message": "Merge pull request #11 from Zeevmala/docs/ux-reference-where-we-live",
+        "url": "https://github.com/Zeevmala/world-population-globe/commit/798489accc429ae14486216adf5f0a79346ff806"
       },
-      "commits_7d": 0,
-      "commits_30d": 16,
+      "commits_7d": 5,
+      "commits_30d": 23,
       "commits_30d_capped": false,
       "open_issues": 3,
-      "open_prs": 3,
+      "open_prs": 1,
       "factory_connected": true,
       "factory_labels": {
         "proposal": 3
@@ -1305,20 +1240,26 @@
         {
           "name": "CI",
           "conclusion": "success",
-          "finished_at": "2026-12-15T09:09:10Z",
-          "url": "https://github.com/Zeevmala/world-population-globe/actions/runs/49504591908"
+          "finished_at": "2026-12-22T20:47:16Z",
+          "url": "https://github.com/Zeevmala/world-population-globe/actions/runs/51165877078"
         },
         {
           "name": "Deploy to GitHub Pages",
           "conclusion": "success",
-          "finished_at": "2026-12-15T09:09:10Z",
-          "url": "https://github.com/Zeevmala/world-population-globe/actions/runs/49504591994"
+          "finished_at": "2026-12-22T20:47:16Z",
+          "url": "https://github.com/Zeevmala/world-population-globe/actions/runs/51165877065"
         },
         {
           "name": "Factory",
           "conclusion": "success",
-          "finished_at": "2026-12-22T02:09:41Z",
-          "url": "https://github.com/Zeevmala/world-population-globe/actions/runs/50951289872"
+          "finished_at": "2026-12-23T00:30:07Z",
+          "url": "https://github.com/Zeevmala/world-population-globe/actions/runs/51208757835"
+        },
+        {
+          "name": "scenarios",
+          "conclusion": "success",
+          "finished_at": "2026-12-22T20:47:16Z",
+          "url": "https://github.com/Zeevmala/world-population-globe/actions/runs/51165877110"
         }
       ],
       "ci": "passing",
@@ -1329,28 +1270,12 @@
       "homepage": null,
       "description": "Interactive 3D globe of world population — ~8 billion people as extruded H3 columns (deck.gl GlobeView + Kontur Population). https://zeevmala.github.io/world-population-globe/",
       "live_url": "https://zeevmala.github.io/world-population-globe/",
-      "oldest_pr_days": 18,
+      "oldest_pr_days": 19,
       "open_pr_list": [
-        {
-          "number": 11,
-          "title": "docs(designs): Where We Live UI/UX reference for the project manager",
-          "age_days": 4,
-          "draft": false,
-          "author": "Zeevmala",
-          "url": "https://github.com/Zeevmala/world-population-globe/pull/11"
-        },
-        {
-          "number": 10,
-          "title": "Drive the built globe with owner scenarios",
-          "age_days": 6,
-          "draft": false,
-          "author": "Zeevmala",
-          "url": "https://github.com/Zeevmala/world-population-globe/pull/10"
-        },
         {
           "number": 4,
           "title": "Sprint 11: terrain-like globe, truthful density, smoother streaming, eval scorecard",
-          "age_days": 18,
+          "age_days": 19,
           "draft": false,
           "author": "Zeevmala",
           "url": "https://github.com/Zeevmala/world-population-globe/pull/4"
@@ -1359,55 +1284,58 @@
       "commits_weekly": [
         0,
         0,
+        14,
+        17,
+        5,
         0,
-        26,
-        10,
-        0,
-        4,
-        0
+        6,
+        5
       ],
       "delivery": {
         "window_days": 30,
-        "deploys": 4,
-        "last_deploy_at": "2026-12-15T09:09:10Z",
-        "runs": 41,
+        "deploys": 6,
+        "last_deploy_at": "2026-12-22T20:47:16Z",
+        "runs": 51,
         "run_fail_rate": 0.0,
-        "merged_prs": 4,
-        "median_lead_hours": 11.0
+        "merged_prs": 7,
+        "median_lead_hours": 18.7
       },
-      "scorecard": {
-        "score": 77,
-        "grade": "B",
+      "pieces": {
+        "score": 82,
         "departments": {
-          "factory": {
+          "pm": {
+            "score": 78,
+            "have": 7,
+            "of": 9,
+            "missing": [
+              "licence",
+              "no pull request open over 14 days"
+            ]
+          },
+          "dev": {
             "score": 100,
-            "grade": "A",
+            "have": 3,
+            "of": 3,
             "missing": []
           },
-          "delivery": {
+          "qa": {
+            "score": 100,
+            "have": 5,
+            "of": 5,
+            "missing": []
+          },
+          "site": {
             "score": 80,
-            "grade": "B",
+            "have": 4,
+            "of": 5,
             "missing": [
               "dependency updates automated"
             ]
           },
-          "quality": {
-            "score": 80,
-            "grade": "B",
-            "missing": [
-              "licence"
-            ]
-          },
-          "momentum": {
-            "score": 75,
-            "grade": "B",
-            "missing": [
-              "no pull request open over 14 days"
-            ]
-          },
           "design": {
             "score": 50,
-            "grade": "D",
+            "have": 2,
+            "of": 4,
             "missing": [
               "Cartowolf tokens",
               "self-hosted fonts"
@@ -1415,56 +1343,8 @@
           }
         }
       },
-      "audit": {
-        "audited_at": "2026-12-08T21:45:00Z",
-        "audited_sha": "fc1f0dc",
-        "overall": "B",
-        "departments": {
-          "cartography_ux": {
-            "grade": "B",
-            "evidence": "log1p density on one domain with a truthful legend, keyboard and mobile handled; no Cartowolf tokens; no OSM credit for Nominatim."
-          },
-          "web_app": {
-            "grade": "A",
-            "evidence": "typecheck, lint, 382 tests and build pass; render gate on every pull request."
-          },
-          "platform_delivery": {
-            "grade": "B",
-            "evidence": "CI and Pages deploy with a live check; no CSP, Dependabot or LICENSE file; npm audit shows 30 advisories."
-          },
-          "data_pipeline": {
-            "grade": "B",
-            "evidence": "Reproducible DuckDB scripts and a data gate that reads every tile; 686 MB of tiles committed to git; refresh is manual."
-          },
-          "spatial_quality": {
-            "grade": "B",
-            "evidence": "Global total conserved across H3 r4 to r8; 18 antimeridian cells in overview.parquet store a wrong longitude; density divides by nominal cell area."
-          },
-          "factory_adoption": {
-            "grade": "D",
-            "evidence": "No caller, .factory or project brain; a separate PROMPT.md and specs/TODO.md loop is in place."
-          },
-          "project_mgmt": {
-            "grade": "B",
-            "evidence": "Active, but only on PR #4 (39 commits ahead); main unchanged since 2026-11-25."
-          }
-        },
-        "release": {
-          "verdict": "ready-with-fixes",
-          "blockers": [
-            "PR #4 holds the antimeridian and true-area fixes",
-            "LICENSE file, OSM credit and data-modified note missing"
-          ]
-        },
-        "next": [
-          "Review and merge PR #4",
-          "Move the r7 and r8 tiles out of git",
-          "Adopt the factory caller and retire the separate loop",
-          "LICENSE, OSM credit, CSP, npm audit fix",
-          "Scheduled freshness check"
-        ],
-        "stale": true
-      }
+      "tier": "resting",
+      "release": null
     },
     {
       "name": "Zeevmala",
@@ -1473,14 +1353,14 @@
       "visibility": "public",
       "default_branch": "claude/context-minimizer-5xt7zc",
       "pushed_at": "2026-12-15T20:37:43Z",
-      "days_since_push": 6,
+      "days_since_push": 7,
       "last_commit": {
         "sha": "56eb8dd",
         "date": "2026-12-15T20:37:43Z",
         "message": "Merge pull request #2 from Zeevmala/readme-degree-wording",
         "url": "https://github.com/Zeevmala/Zeevmala/commit/56eb8ddba26e7579a9fea1ca4fc3dacbf5b35079"
       },
-      "commits_7d": 4,
+      "commits_7d": 0,
       "commits_30d": 6,
       "commits_30d_capped": false,
       "open_issues": 0,
@@ -1503,11 +1383,11 @@
         0,
         0,
         0,
-        0,
         2,
         0,
         0,
-        4
+        4,
+        0
       ],
       "delivery": {
         "window_days": 30,
@@ -1518,8 +1398,9 @@
         "merged_prs": 2,
         "median_lead_hours": 0.3
       },
-      "scorecard": null,
-      "audit": null
+      "pieces": null,
+      "tier": "resting",
+      "release": null
     }
   ]
 }
