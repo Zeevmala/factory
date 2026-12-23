@@ -19,6 +19,7 @@ Every project is run by the same departments. A project's `docs/teams.md` says w
 | Spatial | CRS, geometry validity, geodesic measures, reference checks | `spatial_quality` | `geo.` |
 | Design | the map and the interface: legibility, accessibility, phone layout | `cartography_ux` | `design.` |
 | Platform | CI, deploy, headers, dependencies, secrets | `platform_delivery` | `site.` |
+| Model and evaluation | models and the data products made with them: the question an evaluation answers, the split, the baseline, the repeats, the model record | (not graded) | `ml.` |
 
 ## The release gate
 
@@ -35,7 +36,8 @@ Every item is `pass`, `fail`, `unknown` or `n/a` (the project has no such area).
 | 7 | Live | Platform | The live address answers 200 over HTTPS and sends `X-Content-Type-Options` and a `Content-Security-Policy` or a reason in `docs/brain/DECISIONS.md` why not. `n/a` for a library. |
 | 8 | Review queue | Project management | No open pull request carries `review-block` without a newer push, and none has waited more than 14 days. |
 | 9 | Owner's blockers | Project management | No open issue carries `priority-1`. |
-| 10 | README | Project management | The README says what the project is, links the live site, and names its licence and data attributions. |
+| 10 | README | Project management | The README says what the project is, links the live site, and names its licence and data attributions. A project that ships a model also states its result, the method and the limits. |
+| 11 | Result | Model and evaluation | Every `ml.` eval passes: a metric that beats a stated baseline on held-out data, with the question, the split, the seeds and the test sample count recorded (`result_check.py`), and a model record for each model the project ships (`model_check.py`). `n/a` only for a project that ships no model and no product made with one. A project that ships one and has no `ml.` eval fails this item, and the first critical-path item is to measure it. |
 
 Capability evals (`kind: capability`) are reported with their numbers and never block: they are the hill to climb. When one has passed for four weeks running, propose moving it to `regression`.
 

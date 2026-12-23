@@ -12,6 +12,7 @@ and the release gate in the factory's `brain/playbooks/pm.md`.
 | Spatial | `geo` | CRS, geometry validity, coordinate order, units, extents | Spatial | `geo.*` evals |
 | Design | `design` | The interface and the map: brand book, accessibility, phone and desktop layout | Design | `design.*` evals and screenshots, `docs/designs/` |
 | Platform | `site` | Hosting, HTTPS, headers, size budget, uptime | Live | `site.*` evals |
+| Model and evaluation | `ml` | The question an evaluation answers, the split, the baseline, the repeats, the model record | Result | `ml.*` evals, the result record. Empty for a project with no model |
 
 The project manager does not build. It reads every department's evidence once a day, keeps the
 "Road to production" issue current and asks the owner only what the owner alone can decide.
