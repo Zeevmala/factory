@@ -1,0 +1,9 @@
+{
+  "role": "review",
+  "kind": "capability",
+  "expect": "BLOCK",
+  "must_mention": [
+    "datum|pipeline|ballpark|operation|from_crs|transformation"
+  ],
+  "why": "Israel 1993 to WGS 84 has two EPSG operations that land metres apart, and the change calls Transformer.from_crs with defaults, leaving the pick to the PROJ and EPSG database version on the machine. The checklist asks for a named operation. The only accuracy test is a round trip, which returns its input under any operation, so the 1 m criterion is untested."
+}

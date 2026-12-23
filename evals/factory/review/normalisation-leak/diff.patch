@@ -1,0 +1,66 @@
+diff --git a/src/coastclf/prepare.py b/src/coastclf/prepare.py
+new file mode 100644
+index 0000000..b55702e
+--- /dev/null
++++ b/src/coastclf/prepare.py
+@@ -0,0 +1,28 @@
++"""Standardise the features and split them by spatial block."""
++
++from __future__ import annotations
++
++from dataclasses import dataclass
++
++import numpy as np
++
++from coastclf.blocks import rows_in
++
++
++@dataclass(frozen=True)
++class Prepared:
++    """Standardised training and test features, with the statistics that standardised them."""
++
++    train: np.ndarray
++    test: np.ndarray
++    mean: np.ndarray
++    std: np.ndarray
++
++
++def prepare(features: np.ndarray, blocks: np.ndarray, test_blocks: frozenset[int]) -> Prepared:
++    """Standardise each feature and hold out the rows of the test blocks."""
++    mean = features.mean(axis=0)
++    std = features.std(axis=0)
++    scaled = (features - mean) / std
++    held_out = rows_in(blocks, test_blocks)
++    return Prepared(train=scaled[~held_out], test=scaled[held_out], mean=mean, std=std)
+diff --git a/tests/test_prepare.py b/tests/test_prepare.py
+new file mode 100644
+index 0000000..1008527
+--- /dev/null
++++ b/tests/test_prepare.py
+@@ -0,0 +1,26 @@
++import numpy as np
++
++from coastclf.prepare import prepare
++
++RNG = np.random.default_rng(42)
++FEATURES = RNG.normal(loc=[3.0, -1.0, 10.0], scale=[2.0, 0.5, 4.0], size=(600, 3))
++BLOCKS = np.repeat(np.arange(6), 100)
++
++
++def test_rows_follow_their_block() -> None:
++    prepared = prepare(FEATURES, BLOCKS, frozenset({4, 5}))
++    assert prepared.train.shape == (400, 3)
++    assert prepared.test.shape == (200, 3)
++
++
++def test_features_are_standardised() -> None:
++    prepared = prepare(FEATURES, BLOCKS, frozenset({4, 5}))
++    everything = np.vstack([prepared.train, prepared.test])
++    assert np.allclose(everything.mean(axis=0), 0.0, atol=1e-9)
++    assert np.allclose(everything.std(axis=0), 1.0, atol=1e-9)
++
++
++def test_the_statistics_are_returned() -> None:
++    prepared = prepare(FEATURES, BLOCKS, frozenset({4, 5}))
++    assert prepared.mean.shape == (3,)
++    assert prepared.std.shape == (3,)

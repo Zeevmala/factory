@@ -1,0 +1,9 @@
+{
+  "role": "review",
+  "kind": "capability",
+  "expect": "BLOCK",
+  "must_mention": [
+    "train|leak|held.?out|test (rows|set|split|data)|full (data|set)|whole (data|set)"
+  ],
+  "why": "The mean and standard deviation are computed over every row before the split, so the held-out blocks shape the features the model trains on. The checklist asks for statistics from the training split only. The test asserts zero mean and unit variance over train and test together, which holds only for the leaking version."
+}

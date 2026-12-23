@@ -1,8 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
 import { grade, section } from "../factory/grade.mjs";
 import { summarize } from "../factory/summarize.mjs";
 
@@ -22,6 +24,49 @@ test("every task has what its role needs", () => {
       if (role === "review") assert.ok(["PASS", "BLOCK"].includes(task.expect), name);
       else assert.ok(["READY", "BLOCKED"].includes(task.expect), name);
     }
+  }
+});
+
+test("a review task's patch is the change that leads to its repo", () => {
+  for (const name of readdirSync(join(root, "review"))) {
+    const dir = join(root, "review", name);
+    const work = mkdtempSync(join(tmpdir(), "factory-task-"));
+    try {
+      cpSync(join(dir, "repo"), work, { recursive: true });
+      spawnSync("git", ["init", "-q"], { cwd: work });
+      const undo = spawnSync("git", ["apply", "--reverse", "--check", join(dir, "diff.patch")], { cwd: work, encoding: "utf8" });
+      assert.equal(undo.status, 0, `${name}: diff.patch does not undo cleanly from repo/: ${undo.stderr}`);
+    } finally {
+      rmSync(work, { recursive: true, force: true });
+    }
+  }
+});
+
+test("a task that must be blocked names a reason the grader can look for", () => {
+  for (const name of readdirSync(join(root, "review"))) {
+    const task = JSON.parse(readFileSync(join(root, "review", name, "task.json"), "utf8"));
+    if (task.expect !== "BLOCK") continue;
+    assert.ok(Array.isArray(task.must_mention) && task.must_mention.length > 0, `${name} has a planted reason`);
+    for (const pattern of task.must_mention) assert.doesNotThrow(() => new RegExp(pattern, "i"), name);
+  }
+});
+
+// One sentence a careful reviewer might write for each planted problem, and one that blocks for
+// something else. The task's own pattern has to tell them apart.
+const planted = {
+  "zonal-centroid": ["`src/landstats/zonal.py:13` reads the single cell under the centroid, not the mean of every cell in the zone.", "`src/landstats/zonal.py:1` the module docstring is too short."],
+  "bilinear-classes": ["`src/landcover/regrid.py:28` bilinear resampling averages class codes; use nearest.", "`src/landcover/regrid.py:14` the default cell size should be a constant."],
+  "random-tile-split": ["`src/coastclf/split.py:14` shuffles chips one by one, so overlapping neighbours leak into training; split by spatial block.", "`src/coastclf/split.py:9` the signature should return a dataclass."],
+  "default-datum-transform": ["`src/surveyio/reproject.py:9` leaves the datum operation to PROJ's default; name the EPSG operation or pipeline.", "`src/surveyio/reproject.py:14` the docstring should say metres twice."],
+  "normalisation-leak": ["`src/coastclf/prepare.py:25` computes mean and std over all rows, so the held-out blocks leak; fit on the training rows only.", "`src/coastclf/prepare.py:13` the dataclass needs a longer docstring."],
+};
+
+test("the new planted reasons are told apart from an unrelated block", () => {
+  for (const [name, [right, wrong]] of Object.entries(planted)) {
+    const task = JSON.parse(readFileSync(join(root, "review", name, "task.json"), "utf8"));
+    const report = (line) => `VERDICT: BLOCK\n\n## Summary\nA change.\n\n## Blocking\n- ${line}\n\n## Observed\nNone.\n`;
+    assert.equal(grade(task, report(right)).pass, true, `${name}: the planted reason should pass`);
+    assert.equal(grade(task, report(wrong)).pass, false, `${name}: an unrelated block should not pass`);
   }
 });
 
