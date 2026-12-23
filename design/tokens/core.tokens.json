@@ -2169,5 +2169,1175 @@
       "$value": 8,
       "$description": "Line length in em before a label wraps."
     }
+  },
+  "card": {
+    "$type": "color",
+    "$description": "Editorial palettes for explainer cards, landing sections and figure panels: one flat ground, one ink, one inset panel. Each is self-contained and the same in the light and the dark theme. Not for app chrome and not for a live map. Grounds, panels and accents were sampled from a compressed screenshot of a published card set (see NOTICE.md), so they are approximate to a few steps per channel; text colours are set here to hold WCAG 2 AA on their ground.",
+    "paper": {
+      "$description": "Warm paper ground with near-black ink and a vermilion accent. The quiet one: use it first, and for anything long.",
+      "ground": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.949,
+            0.9333,
+            0.8902
+          ],
+          "hex": "#f2eee3"
+        },
+        "$description": "Card background, one flat colour edge to edge. Sampled."
+      },
+      "ink": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0667,
+            0.0667,
+            0.0667
+          ],
+          "hex": "#111111"
+        },
+        "$description": "Headline, body and figure text on ground. Holds 4.5:1."
+      },
+      "ink-muted": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4,
+            0.3882,
+            0.3529
+          ],
+          "hex": "#66635a"
+        },
+        "$description": "Secondary text on ground. Sampled; holds 4.5:1."
+      },
+      "accent": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8588,
+            0.3882,
+            0.251
+          ],
+          "hex": "#db6340"
+        },
+        "$description": "One emphasised phrase or one highlighted mark on ground, at 24px or larger (3:1). Sampled as #e16945, which measured 2.87:1 on ground; darkened in lightness only to clear 3:1. For smaller accent text use ink."
+      },
+      "rule": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8078,
+            0.7961,
+            0.7569
+          ],
+          "hex": "#cecbc1"
+        },
+        "$description": "Hairlines and dividers on ground: ink at 16% over ground. Decorative, never the only way to find something."
+      },
+      "panel": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0667,
+            0.0667,
+            0.0667
+          ],
+          "hex": "#111111"
+        },
+        "$description": "Inset figure panel. Sampled."
+      },
+      "panel-ink": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "hex": "#ffffff"
+        },
+        "$description": "Title, legend text and ticks on panel. Holds 4.5:1."
+      }
+    },
+    "ember": {
+      "$description": "Orange-red ground with near-black ink. Loud: one card in a set, or a short landing band. Ink reaches 5.9:1 here, so keep text at body size or larger.",
+      "ground": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9255,
+            0.4,
+            0.251
+          ],
+          "hex": "#ec6640"
+        },
+        "$description": "Card background, one flat colour edge to edge. Sampled."
+      },
+      "ink": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0667,
+            0.0667,
+            0.0667
+          ],
+          "hex": "#111111"
+        },
+        "$description": "Headline, body and figure text on ground. Holds 4.5:1."
+      },
+      "ink-muted": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3137,
+            0.0667,
+            0
+          ],
+          "hex": "#501100"
+        },
+        "$description": "Secondary text on ground. Sampled as #7b2306, which measured 3.1:1; darkened in lightness only to hold 4.5:1."
+      },
+      "accent": {
+        "$value": "{card.ember.ink}",
+        "$description": "No second colour on this ground: emphasis is weight, or a chip filled with ink."
+      },
+      "rule": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7882,
+            0.3451,
+            0.2196
+          ],
+          "hex": "#c95838"
+        },
+        "$description": "Hairlines and dividers on ground: ink at 16% over ground. Decorative, never the only way to find something."
+      },
+      "panel": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0667,
+            0.0667,
+            0.0667
+          ],
+          "hex": "#111111"
+        },
+        "$description": "Inset figure panel. Sampled."
+      },
+      "panel-ink": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "hex": "#ffffff"
+        },
+        "$description": "Title, legend text and ticks on panel. Holds 4.5:1."
+      }
+    },
+    "harbor": {
+      "$description": "Deep navy ground with white ink, a sky accent and a paper panel. The one dark card of the set.",
+      "ground": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1098,
+            0.2039,
+            0.3451
+          ],
+          "hex": "#1c3458"
+        },
+        "$description": "Card background, one flat colour edge to edge. Sampled."
+      },
+      "ink": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "hex": "#ffffff"
+        },
+        "$description": "Headline, body and figure text on ground. Holds 4.5:1."
+      },
+      "ink-muted": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6314,
+            0.702,
+            0.8118
+          ],
+          "hex": "#a1b3cf"
+        },
+        "$description": "Secondary text on ground. Sampled; holds 4.5:1."
+      },
+      "accent": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6157,
+            0.8275,
+            0.9882
+          ],
+          "hex": "#9dd3fc"
+        },
+        "$description": "One emphasised phrase or figure on ground. Sampled; holds 4.5:1, so it may be text at any size."
+      },
+      "rule": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.251,
+            0.3294,
+            0.451
+          ],
+          "hex": "#405473"
+        },
+        "$description": "Hairlines and dividers on ground: ink at 16% over ground. Decorative, never the only way to find something."
+      },
+      "panel": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9569,
+            0.9451,
+            0.9176
+          ],
+          "hex": "#f4f1ea"
+        },
+        "$description": "Inset figure panel: paper, so the figure reads as a light map on a dark card. Sampled."
+      },
+      "panel-ink": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1098,
+            0.2039,
+            0.3451
+          ],
+          "hex": "#1c3458"
+        },
+        "$description": "Title, legend text and ticks on panel. Holds 4.5:1."
+      }
+    },
+    "bloom": {
+      "$description": "Pink ground with near-black ink. Pairs with the orchid categories.",
+      "ground": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9412,
+            0.5804,
+            0.7412
+          ],
+          "hex": "#f094bd"
+        },
+        "$description": "Card background, one flat colour edge to edge. Sampled."
+      },
+      "ink": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0667,
+            0.0667,
+            0.0667
+          ],
+          "hex": "#111111"
+        },
+        "$description": "Headline, body and figure text on ground. Holds 4.5:1."
+      },
+      "ink-muted": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4196,
+            0.1765,
+            0.2941
+          ],
+          "hex": "#6b2d4b"
+        },
+        "$description": "Secondary text on ground. Sampled as #753654, which measured 4.0:1; darkened in lightness only to hold 4.5:1."
+      },
+      "accent": {
+        "$value": "{card.bloom.ink}",
+        "$description": "No second colour on this ground: emphasis is weight, or a chip filled with ink."
+      },
+      "rule": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8,
+            0.498,
+            0.6314
+          ],
+          "hex": "#cc7fa1"
+        },
+        "$description": "Hairlines and dividers on ground: ink at 16% over ground. Decorative, never the only way to find something."
+      },
+      "panel": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0667,
+            0.0667,
+            0.0667
+          ],
+          "hex": "#111111"
+        },
+        "$description": "Inset figure panel. Sampled."
+      },
+      "panel-ink": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "hex": "#ffffff"
+        },
+        "$description": "Title, legend text and ticks on panel. Holds 4.5:1."
+      }
+    },
+    "saffron": {
+      "$description": "Yellow ground with near-black ink. Pairs with the harvest ramp.",
+      "ground": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9647,
+            0.7961,
+            0.3529
+          ],
+          "hex": "#f6cb5a"
+        },
+        "$description": "Card background, one flat colour edge to edge. Sampled."
+      },
+      "ink": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0667,
+            0.0667,
+            0.0667
+          ],
+          "hex": "#111111"
+        },
+        "$description": "Headline, body and figure text on ground. Holds 4.5:1."
+      },
+      "ink-muted": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4471,
+            0.3255,
+            0.0039
+          ],
+          "hex": "#725301"
+        },
+        "$description": "Secondary text on ground. Sampled as #735402 at 4.54:1; moved one step to leave a margin over 4.5:1."
+      },
+      "accent": {
+        "$value": "{card.saffron.ink}",
+        "$description": "No second colour on this ground: emphasis is weight, or a chip filled with ink."
+      },
+      "rule": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8196,
+            0.6784,
+            0.3059
+          ],
+          "hex": "#d1ad4e"
+        },
+        "$description": "Hairlines and dividers on ground: ink at 16% over ground. Decorative, never the only way to find something."
+      },
+      "panel": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0667,
+            0.0667,
+            0.0667
+          ],
+          "hex": "#111111"
+        },
+        "$description": "Inset figure panel. Sampled."
+      },
+      "panel-ink": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "hex": "#ffffff"
+        },
+        "$description": "Title, legend text and ticks on panel. Holds 4.5:1."
+      }
+    }
+  },
+  "plate": {
+    "$type": "color",
+    "$description": "Data colours for the figure panel inside a card: a gridded map, a chart, a legend. Tuned to the card panels, not to a basemap, so on a live map use the data tokens instead. A name ending in -sampled holds the colours as recovered from the source screenshot, kept for reference: each fails the measure its description names, and the same name without the suffix is the one to use.",
+    "seq": {
+      "$description": "Amounts on a card panel. Step 1 is low and sits nearest the panel: dark on the dark panel, light on the paper one.",
+      "kiln": {
+        "1": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1686,
+              0.1412,
+              0.1373
+            ],
+            "hex": "#2b2423"
+          }
+        },
+        "2": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3647,
+              0.2118,
+              0.1608
+            ],
+            "hex": "#5d3629"
+          }
+        },
+        "3": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5804,
+              0.2863,
+              0.1922
+            ],
+            "hex": "#944931"
+          }
+        },
+        "4": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8118,
+              0.3882,
+              0.251
+            ],
+            "hex": "#cf6340"
+          }
+        },
+        "5": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9255,
+              0.5922,
+              0.4706
+            ],
+            "hex": "#ec9778"
+          }
+        },
+        "6": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9647,
+              0.7961,
+              0.7216
+            ],
+            "hex": "#f6cbb8"
+          }
+        },
+        "7": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9882,
+              0.9882,
+              0.9686
+            ],
+            "hex": "#fcfcf7"
+          }
+        },
+        "$description": "Sequential on the dark panel: char through orange-red to near-white. Slope, heat, intensity. The sampled ramp re-spaced to even steps in CAM02-UCS; both ends are the sampled ones."
+      },
+      "kiln-sampled": {
+        "1": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1686,
+              0.1412,
+              0.1373
+            ],
+            "hex": "#2b2423"
+          }
+        },
+        "2": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3176,
+              0.1961,
+              0.1529
+            ],
+            "hex": "#513227"
+          }
+        },
+        "3": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5961,
+              0.2902,
+              0.1961
+            ],
+            "hex": "#984a32"
+          }
+        },
+        "4": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8667,
+              0.4118,
+              0.2627
+            ],
+            "hex": "#dd6943"
+          }
+        },
+        "5": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9373,
+              0.6314,
+              0.5176
+            ],
+            "hex": "#efa184"
+          }
+        },
+        "6": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9686,
+              0.8275,
+              0.7569
+            ],
+            "hex": "#f7d3c1"
+          }
+        },
+        "7": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9882,
+              0.9882,
+              0.9686
+            ],
+            "hex": "#fcfcf7"
+          }
+        },
+        "$description": "Reference only: kiln as sampled from the source legend. Fails evenness: its steps vary by a coefficient of 0.17 against a ceiling of 0.1, so equal differences in the data look unequal."
+      },
+      "tide": {
+        "1": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8471,
+              0.8353,
+              0.8039
+            ],
+            "hex": "#d8d5cd"
+          }
+        },
+        "2": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5608,
+              0.7255,
+              0.9255
+            ],
+            "hex": "#8fb9ec"
+          }
+        },
+        "3": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2902,
+              0.4431,
+              0.7725
+            ],
+            "hex": "#4a71c5"
+          }
+        },
+        "4": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1333,
+              0.1961,
+              0.4157
+            ],
+            "hex": "#22326a"
+          }
+        },
+        "$description": "Four ordered classes on the paper panel: a neutral 'none' and three blues. Flood zones, depth, coverage. Steps 2 and 3 were sampled as #82b4f0 and #4c73c8 and moved by under 3 CAM02-UCS units to even the steps; the ends are the sampled ones. Steps 1 and 2 are under 3:1 against the paper panel by design: 'none' and 'low' recede, and the grid's gaps separate the cells."
+      },
+      "harvest": {
+        "1": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3059,
+              0.2353,
+              0.1255
+            ],
+            "hex": "#4e3c20"
+          }
+        },
+        "2": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.451,
+              0.3333,
+              0.1882
+            ],
+            "hex": "#735530"
+          }
+        },
+        "3": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5961,
+              0.4353,
+              0.2431
+            ],
+            "hex": "#986f3e"
+          }
+        },
+        "4": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.749,
+              0.549,
+              0.2863
+            ],
+            "hex": "#bf8c49"
+          }
+        },
+        "5": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8784,
+              0.6941,
+              0.3725
+            ],
+            "hex": "#e0b15f"
+          }
+        },
+        "6": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9569,
+              0.8549,
+              0.5765
+            ],
+            "hex": "#f4da93"
+          }
+        },
+        "7": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1,
+              0.9765,
+              0.851
+            ],
+            "hex": "#fff9d9"
+          }
+        },
+        "$description": "Sequential on the dark panel: umber through gold to cream. Built from the sampled parcel colours, which fail as categories (see cat.harvest-sampled), as an even single-family ramp."
+      }
+    },
+    "div": {
+      "$description": "Change around a midpoint on the dark panel. The middle step is the midpoint; name its value in the legend.",
+      "relief": {
+        "1": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1647,
+              0.2196,
+              0.2902
+            ],
+            "hex": "#2a384a"
+          }
+        },
+        "2": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3373,
+              0.451,
+              0.5373
+            ],
+            "hex": "#567389"
+          }
+        },
+        "3": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.549,
+              0.6627,
+              0.6314
+            ],
+            "hex": "#8ca9a1"
+          }
+        },
+        "4": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8824,
+              0.8353,
+              0.6392
+            ],
+            "hex": "#e1d5a3"
+          }
+        },
+        "5": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9176,
+              0.5882,
+              0.3765
+            ],
+            "hex": "#ea9660"
+          }
+        },
+        "6": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.749,
+              0.3373,
+              0.1922
+            ],
+            "hex": "#bf5631"
+          }
+        },
+        "7": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5373,
+              0.098,
+              0.0275
+            ],
+            "hex": "#891907"
+          }
+        },
+        "$description": "Diverging: navy through sage to sand, then orange to rust. Elevation around a datum, anomaly, gain and loss. Built from the sampled hypsometric ramp: the cool arm keeps the sampled colours, the warm arm ends darker than the sampled vermilion so both arms darken step by step and carry near-equal weight, and the pale blush top is dropped."
+      },
+      "relief-sampled": {
+        "1": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1608,
+              0.2118,
+              0.2824
+            ],
+            "hex": "#293648"
+          }
+        },
+        "2": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2549,
+              0.3569,
+              0.4549
+            ],
+            "hex": "#415b74"
+          }
+        },
+        "3": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3608,
+              0.4824,
+              0.5647
+            ],
+            "hex": "#5c7b90"
+          }
+        },
+        "4": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4941,
+              0.6275,
+              0.6314
+            ],
+            "hex": "#7ea0a1"
+          }
+        },
+        "5": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6706,
+              0.749,
+              0.6392
+            ],
+            "hex": "#abbfa3"
+          }
+        },
+        "6": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8824,
+              0.8353,
+              0.6392
+            ],
+            "hex": "#e1d5a3"
+          }
+        },
+        "7": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9137,
+              0.7098,
+              0.4824
+            ],
+            "hex": "#e9b57b"
+          }
+        },
+        "8": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.898,
+              0.4667,
+              0.2824
+            ],
+            "hex": "#e57748"
+          }
+        },
+        "9": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.949,
+              0.8392,
+              0.7961
+            ],
+            "hex": "#f2d6cb"
+          }
+        },
+        "$description": "Reference only: the hypsometric tint as sampled from the source legend, low to high. Pictorial, not measurable: lightness rises, falls and rises again, so step 6 and step 9 are 4 CAM02-UCS units apart for a tritan reader and steps 5 and 7 are 9 apart for a protan reader. Two different heights can look the same."
+      }
+    },
+    "cat": {
+      "$description": "Categories on the dark card panel.",
+      "orchid": {
+        "1": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9961,
+              0.8863,
+              0.9412
+            ],
+            "hex": "#fee2f0"
+          },
+          "$description": "Blush."
+        },
+        "2": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4078,
+              0.3451,
+              0.5804
+            ],
+            "hex": "#685894"
+          },
+          "$description": "Indigo."
+        },
+        "3": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9176,
+              0.4627,
+              0.4118
+            ],
+            "hex": "#ea7669"
+          },
+          "$description": "Coral."
+        },
+        "4": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5882,
+              0.5255,
+              0.8157
+            ],
+            "hex": "#9686d0"
+          },
+          "$description": "Lavender."
+        },
+        "5": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8902,
+              0.6275,
+              0.7451
+            ],
+            "hex": "#e3a0be"
+          },
+          "$description": "Pink."
+        },
+        "6": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6863,
+              0.4392,
+              0.5451
+            ],
+            "hex": "#af708b"
+          },
+          "$description": "Plum."
+        },
+        "$description": "Six categories in a pink and violet family, used in order: each prefix is the most distinct set of its size. Six of the eight sampled colours with lightness and chroma adjusted and hue held, so every pair stays at least 16 apart in CAM02-UCS for normal, protan, deutan and tritan readers at full and half severity, and each holds 3:1 on the dark panel."
+      },
+      "orchid-sampled": {
+        "1": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9137,
+              0.6314,
+              0.7608
+            ],
+            "hex": "#e9a1c2"
+          },
+          "$description": "Pink."
+        },
+        "2": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9765,
+              0.8667,
+              0.9216
+            ],
+            "hex": "#f9ddeb"
+          },
+          "$description": "Blush."
+        },
+        "3": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6157,
+              0.302,
+              0.451
+            ],
+            "hex": "#9d4d73"
+          },
+          "$description": "Plum."
+        },
+        "4": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3725,
+              0.1804,
+              0.2745
+            ],
+            "hex": "#5f2e46"
+          },
+          "$description": "Wine."
+        },
+        "5": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8588,
+              0.498,
+              0.4549
+            ],
+            "hex": "#db7f74"
+          },
+          "$description": "Coral."
+        },
+        "6": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9373,
+              0.7608,
+              0.4784
+            ],
+            "hex": "#efc27a"
+          },
+          "$description": "Amber."
+        },
+        "7": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5765,
+              0.5176,
+              0.8
+            ],
+            "hex": "#9384cc"
+          },
+          "$description": "Lavender."
+        },
+        "8": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.302,
+              0.2627,
+              0.4157
+            ],
+            "hex": "#4d436a"
+          },
+          "$description": "Indigo."
+        },
+        "$description": "Reference only: the eight soil-patch colours as sampled. Six of the 28 pairs fall under 16 CAM02-UCS for some reader (pink and amber are 7.6 apart for a tritan reader), and wine and indigo are under 3:1 on the dark panel. Texture for neighbouring patches at most, never a legend."
+      },
+      "harvest-sampled": {
+        "1": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.949,
+              0.8235,
+              0.4667
+            ],
+            "hex": "#f2d277"
+          },
+          "$description": "Gold."
+        },
+        "2": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1,
+              0.9765,
+              0.851
+            ],
+            "hex": "#fff9d9"
+          },
+          "$description": "Cream."
+        },
+        "3": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9176,
+              0.8549,
+              0.698
+            ],
+            "hex": "#eadab2"
+          },
+          "$description": "Sand."
+        },
+        "4": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7647,
+              0.6745,
+              0.4392
+            ],
+            "hex": "#c3ac70"
+          },
+          "$description": "Khaki."
+        },
+        "5": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8275,
+              0.6078,
+              0.3098
+            ],
+            "hex": "#d39b4f"
+          },
+          "$description": "Ochre."
+        },
+        "6": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6392,
+              0.3765,
+              0.2275
+            ],
+            "hex": "#a3603a"
+          },
+          "$description": "Sienna."
+        },
+        "7": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5255,
+              0.3843,
+              0.2196
+            ],
+            "hex": "#866238"
+          },
+          "$description": "Umber."
+        },
+        "8": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4157,
+              0.3882,
+              0.3216
+            ],
+            "hex": "#6a6352"
+          },
+          "$description": "Taupe."
+        },
+        "$description": "Reference only: the eight parcel-patch colours as sampled, one yellow-brown family. Ten of the 28 pairs fall under 16 CAM02-UCS for some reader (sienna and umber are 1.8 apart for a protan reader), so no legend can be read from it. For amounts use seq.harvest; as decoration it only says 'these neighbours differ'."
+      }
+    }
   }
 }

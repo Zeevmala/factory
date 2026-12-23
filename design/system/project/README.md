@@ -58,6 +58,20 @@ Never borrow across layers. A basemap colour is not a button colour; a data colo
 - Colour is never the only cue. People carry an initial, categories a legend, states a word.
 - Stacking order, bottom to top: basemap fills, data areas, roads, data lines, labels, markers, selection.
 
+## Cards and figure panels
+
+An explainer card, a landing section or a social image is a poster, not a map application's interface. It has palettes of its own, and they never cross into the three layers above.
+
+- A card is one flat ground, one ink and one inset panel: `--cw-card-<name>-ground`, `-ink`, `-ink-muted`, `-accent`, `-rule`, `-panel` and `-panel-ink`, for the five names `paper`, `ember`, `harbor`, `bloom` and `saffron`. Build it with the `cw-explainer` component, which picks the palette with a modifier.
+- A card does not follow the theme. Its colours are the same in light and dark.
+- Paper first, and for anything long. Ember, bloom and saffron are loud: each once in a set, one band on a page. Harbor is the dark one.
+- `-ink` and `-ink-muted` hold 4.5:1 on their ground. On ember, ink reaches 5.9:1: nothing below 15px there.
+- `-accent` is a second colour only on paper, where it holds 3:1 and is for title-size text or a mark, and on harbor, where it may be text at any size. On the other three, emphasis is weight or a chip filled with ink.
+- A figure inside the panel uses the `--cw-plate-*` tokens, each on the panel it was tuned for. Amounts: `--cw-plate-seq-kiln-1` to `-7` or `--cw-plate-seq-harvest-1` to `-7` on the dark panel, step 1 low and dark. Ordered zones: `--cw-plate-seq-tide-1` to `-4` on harbor's paper panel, step 1 meaning none. Change around a midpoint: `--cw-plate-div-relief-1` to `-7` on the dark panel, the midpoint named in the key. Categories: `--cw-plate-cat-orchid-1` to `-6` on the dark panel, used in order.
+- Never draw with a token ending in `-sampled`. Those record the colours as recovered from the source; each fails a check, and its description says which.
+- What "Data on the map" says about reading still holds in a panel: seven classes at most, six categories at most, a key whenever colour carries data, a rate or a density and not a raw count, colour never the only cue.
+- On a live map, a sheet, a control or a legend over the map: the `--cw-data-*` and semantic tokens, never these.
+
 ## Type
 
 - Interface text is IBM Plex Sans, with IBM Plex Sans Hebrew next in the stack so mixed strings fall through to it. Use the classes: `cw-display`, `cw-title-1`, `cw-title-2`, `cw-body`, `cw-body-strong`, `cw-small`.
@@ -99,3 +113,5 @@ Never borrow across layers. A basemap colour is not a button colour; a data colo
 ## Attribution
 
 The `emrld`, `geyser` and `earth` ramps are CARTOColors, licensed CC BY 4.0: credit CARTO where a map using them is published. IBM Plex is licensed under the SIL Open Font License 1.1.
+
+The card and plate palettes began as colours sampled from a card set published by Isotach and were measured and corrected here; no wording, wordmark or map of theirs is part of the system. See `design/NOTICE.md`.

@@ -1,0 +1,159 @@
+<!-- @dsCard group="Editorial" height=640 subtitle="Five card palettes, each with its figure palette" -->
+<style>
+  body { margin: 0; padding: 16px; background: var(--cw-surface-0); color: var(--cw-text); font-family: var(--cw-font-sans, var(--font-sans)); }
+  .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+</style>
+<div class="row">
+  <article class="cw-explainer">
+    <header class="cw-explainer__head"><span class="cw-explainer__index">01 / 05</span><span class="cw-explainer__tag">Paper</span></header>
+    <h3 class="cw-explainer__title">Above and below, <span class="cw-explainer__accent">around one line</span></h3>
+    <p class="cw-explainer__lede">Sand is the midpoint. Navy falls away from it, rust rises.</p>
+    <figure class="cw-explainer__plate">
+      <figcaption class="cw-explainer__plate-title">Synthetic surface, seven classes</figcaption>
+      <svg class="cw-explainer__grid" data-plate="div-relief" data-steps="7" data-seed="1" role="img" aria-label="A grid of cells coloured with the relief ramp"></svg>
+      <div class="cw-explainer__ramp" data-ramp="div-relief" data-steps="7"></div>
+      <div class="cw-explainer__scale"><span>−3</span><span>0</span><span>+3</span></div>
+    </figure>
+    <p class="cw-explainer__figure">7 <span class="cw-explainer__unit">steps, diverging</span></p>
+    <dl class="cw-explainer__stats" data-contrast></dl>
+  </article>
+  <article class="cw-explainer cw-explainer--ember">
+    <header class="cw-explainer__head"><span class="cw-explainer__index">02 / 05</span><span class="cw-explainer__tag">Ember</span></header>
+    <h3 class="cw-explainer__title">Little is dark, much glows</h3>
+    <p class="cw-explainer__lede">Kiln starts at the panel and leaves it in even steps.</p>
+    <figure class="cw-explainer__plate">
+      <figcaption class="cw-explainer__plate-title">Synthetic surface, seven classes</figcaption>
+      <svg class="cw-explainer__grid" data-plate="seq-kiln" data-steps="7" data-seed="2" role="img" aria-label="A grid of cells coloured with the kiln ramp"></svg>
+      <div class="cw-explainer__ramp" data-ramp="seq-kiln" data-steps="7"></div>
+      <div class="cw-explainer__scale"><span>Low</span><span>High</span></div>
+    </figure>
+    <p class="cw-explainer__figure">7 <span class="cw-explainer__unit">steps, sequential</span></p>
+    <dl class="cw-explainer__stats" data-contrast></dl>
+  </article>
+  <article class="cw-explainer cw-explainer--harbor">
+    <header class="cw-explainer__head"><span class="cw-explainer__index">03 / 05</span><span class="cw-explainer__tag">Harbor</span></header>
+    <h3 class="cw-explainer__title">Most of it is <span class="cw-explainer__accent">none</span></h3>
+    <p class="cw-explainer__lede">Tide keeps the empty class quiet so three blues can speak.</p>
+    <figure class="cw-explainer__plate">
+      <figcaption class="cw-explainer__plate-title">Synthetic zones, four classes</figcaption>
+      <svg class="cw-explainer__grid" data-plate="seq-tide" data-steps="4" data-seed="3" data-breaks="0.66,0.82,0.94" role="img" aria-label="A grid of cells coloured with the tide classes"></svg>
+      <ul class="cw-explainer__key">
+        <li><span class="cw-explainer__swatch" style="--cw-swatch: var(--cw-plate-seq-tide-1)"></span>None</li>
+        <li><span class="cw-explainer__swatch" style="--cw-swatch: var(--cw-plate-seq-tide-2)"></span>Low</li>
+        <li><span class="cw-explainer__swatch" style="--cw-swatch: var(--cw-plate-seq-tide-3)"></span>Middle</li>
+        <li><span class="cw-explainer__swatch" style="--cw-swatch: var(--cw-plate-seq-tide-4)"></span>High</li>
+      </ul>
+    </figure>
+    <p class="cw-explainer__figure">4 <span class="cw-explainer__unit">ordered classes</span></p>
+    <dl class="cw-explainer__stats" data-contrast></dl>
+  </article>
+  <article class="cw-explainer cw-explainer--bloom">
+    <header class="cw-explainer__head"><span class="cw-explainer__index">04 / 05</span><span class="cw-explainer__tag">Bloom</span></header>
+    <h3 class="cw-explainer__title">Six kinds, told apart</h3>
+    <p class="cw-explainer__lede">Orchid stays separable for red-green and blue-yellow readers.</p>
+    <figure class="cw-explainer__plate">
+      <figcaption class="cw-explainer__plate-title">Synthetic patches, six categories</figcaption>
+      <svg class="cw-explainer__grid" data-plate="cat-orchid" data-steps="6" data-seed="4" role="img" aria-label="A grid of cells coloured with the orchid categories"></svg>
+      <ul class="cw-explainer__key">
+        <li><span class="cw-explainer__swatch" style="--cw-swatch: var(--cw-plate-cat-orchid-1)"></span>A</li>
+        <li><span class="cw-explainer__swatch" style="--cw-swatch: var(--cw-plate-cat-orchid-2)"></span>B</li>
+        <li><span class="cw-explainer__swatch" style="--cw-swatch: var(--cw-plate-cat-orchid-3)"></span>C</li>
+        <li><span class="cw-explainer__swatch" style="--cw-swatch: var(--cw-plate-cat-orchid-4)"></span>D</li>
+        <li><span class="cw-explainer__swatch" style="--cw-swatch: var(--cw-plate-cat-orchid-5)"></span>E</li>
+        <li><span class="cw-explainer__swatch" style="--cw-swatch: var(--cw-plate-cat-orchid-6)"></span>F</li>
+      </ul>
+    </figure>
+    <p class="cw-explainer__figure">6 <span class="cw-explainer__unit">categories at most</span></p>
+    <dl class="cw-explainer__stats" data-contrast></dl>
+  </article>
+  <article class="cw-explainer cw-explainer--saffron">
+    <header class="cw-explainer__head"><span class="cw-explainer__index">05 / 05</span><span class="cw-explainer__tag">Saffron</span></header>
+    <h3 class="cw-explainer__title">One family, read as amount</h3>
+    <p class="cw-explainer__lede">Harvest runs umber to cream. As categories it would blur.</p>
+    <figure class="cw-explainer__plate">
+      <figcaption class="cw-explainer__plate-title">Synthetic surface, seven classes</figcaption>
+      <svg class="cw-explainer__grid" data-plate="seq-harvest" data-steps="7" data-seed="5" role="img" aria-label="A grid of cells coloured with the harvest ramp"></svg>
+      <div class="cw-explainer__ramp" data-ramp="seq-harvest" data-steps="7"></div>
+      <div class="cw-explainer__scale"><span>Low</span><span>High</span></div>
+    </figure>
+    <p class="cw-explainer__figure">7 <span class="cw-explainer__unit">steps, sequential</span></p>
+    <dl class="cw-explainer__stats" data-contrast></dl>
+  </article>
+</div>
+<script>
+  (function () {
+    var ns = "http://www.w3.org/2000/svg";
+    var COLS = 26, ROWS = 18, PITCH = 10, CELL = 8;
+
+    // A smooth made-up surface, so the specimen shows gradients and patches without borrowing anyone's data.
+    function surface(x, y, k) {
+      return Math.sin(x * 0.29 + k) + Math.cos(y * 0.33 - k * 0.7) + 0.7 * Math.sin((x + y) * 0.16 + k * 1.3) + 0.3 * Math.cos((x - y) * 0.41 + k);
+    }
+
+    document.querySelectorAll("svg[data-plate]").forEach(function (svg) {
+      var name = svg.getAttribute("data-plate");
+      var steps = Number(svg.getAttribute("data-steps"));
+      var seed = Number(svg.getAttribute("data-seed"));
+      var cuts = svg.getAttribute("data-breaks");
+      var values = [];
+      for (var y = 0; y < ROWS; y += 1) for (var x = 0; x < COLS; x += 1) values.push(surface(x, y, seed));
+      var sorted = values.slice().sort(function (a, b) { return a - b; });
+      // Class breaks as shares of the cells: equal counts unless the card gives its own.
+      var shares = cuts ? cuts.split(",").map(Number) : Array.from({ length: steps - 1 }, function (_, i) { return (i + 1) / steps; });
+      var breaks = shares.map(function (share) { return sorted[Math.min(sorted.length - 1, Math.floor(share * sorted.length))]; });
+      svg.setAttribute("viewBox", "0 0 " + COLS * PITCH + " " + ROWS * PITCH);
+      values.forEach(function (value, i) {
+        var step = 1 + breaks.filter(function (b) { return value >= b; }).length;
+        var rect = document.createElementNS(ns, "rect");
+        rect.setAttribute("x", (i % COLS) * PITCH + 1);
+        rect.setAttribute("y", Math.floor(i / COLS) * PITCH + 1);
+        rect.setAttribute("width", CELL);
+        rect.setAttribute("height", CELL);
+        rect.setAttribute("rx", 1);
+        rect.style.fill = "var(--cw-plate-" + name + "-" + step + ")";
+        svg.appendChild(rect);
+      });
+    });
+
+    document.querySelectorAll("[data-ramp]").forEach(function (ramp) {
+      for (var n = 1; n <= Number(ramp.getAttribute("data-steps")); n += 1) {
+        var step = document.createElement("span");
+        step.style.background = "var(--cw-plate-" + ramp.getAttribute("data-ramp") + "-" + n + ")";
+        ramp.appendChild(step);
+      }
+    });
+
+    // Contrast is measured from what the browser resolved, so the numbers follow the tokens.
+    function luminance(colour) {
+      var channels = colour.match(/[\d.]+/g).slice(0, 3).map(function (v) {
+        var c = Number(v) / 255;
+        return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+    }
+    function ratio(a, b) {
+      var la = luminance(a), lb = luminance(b);
+      return ((Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)).toFixed(1) + ":1";
+    }
+    document.querySelectorAll(".cw-explainer").forEach(function (card) {
+      var ground = getComputedStyle(card).backgroundColor;
+      var plate = card.querySelector(".cw-explainer__plate");
+      var rows = [
+        ["Ink", ratio(getComputedStyle(card).color, ground)],
+        ["Muted", ratio(getComputedStyle(card.querySelector(".cw-explainer__lede")).color, ground)],
+        ["Panel text", ratio(getComputedStyle(plate).color, getComputedStyle(plate).backgroundColor)],
+      ];
+      var list = card.querySelector("[data-contrast]");
+      rows.forEach(function (row) {
+        var group = document.createElement("div");
+        var dt = document.createElement("dt");
+        var dd = document.createElement("dd");
+        dt.textContent = row[0];
+        dd.textContent = row[1];
+        group.appendChild(dt);
+        group.appendChild(dd);
+        list.appendChild(group);
+      });
+    });
+  })();
+</script>
