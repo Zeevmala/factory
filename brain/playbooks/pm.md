@@ -10,16 +10,34 @@ Know where the project stands without being asked, keep the next piece of work m
 
 Every project is run by the same departments. A project's `docs/teams.md` says who owns which files; where a project has no specialist for a department, the factory's build and review runs cover it.
 
-| Department | Looks after | Orchestrator grade | Evals prefix |
-| --- | --- | --- | --- |
-| Project management | milestone, critical path, questions, momentum | `project_mgmt` | `pm.` |
-| Development | the code, its types and tests | `web_app` | `dev.` |
-| QA | the gate, the evals, regressions | (all) | `qa.` |
-| Data | sources, licences, refreshes, attribute quality | `data_pipeline` | `data.` |
-| Spatial | CRS, geometry validity, geodesic measures, reference checks | `spatial_quality` | `geo.` |
-| Design | the map and the interface: legibility, accessibility, phone layout | `cartography_ux` | `design.` |
-| Platform | CI, deploy, headers, dependencies, secrets | `platform_delivery` | `site.` |
-| Model and evaluation | models and the data products made with them: the question an evaluation answers, the split, the baseline, the repeats, the model record | (not graded) | `ml.` |
+| Department | Id | Looks after |
+| --- | --- | --- |
+| Project management | `pm` | milestone, critical path, questions, momentum |
+| Development | `dev` | the code, its types and tests |
+| QA | `qa` | the gate, the evals, regressions |
+| Data | `data` | sources, licences, refreshes, attribute quality |
+| Spatial | `geo` | CRS, geometry validity, geodesic measures, reference checks |
+| Design | `design` | the map and the interface: legibility, accessibility, phone layout |
+| Platform | `site` | CI, deploy, headers, dependencies, secrets |
+| Model and evaluation | `ml` | models and the data products made with them: the question an evaluation answers, the split, the baseline, the repeats, the model record |
+
+There is one set of names. An eval's id starts with its department's id (`geo.depots`), the daily sweep files its counts under the same ids, and the portfolio check rolls projects up by them. The list itself is `evals/lib/departments.json`; a test fails when this table, `docs/teams.md` or the sweep names a department that is not in it.
+
+## One grader
+
+The project manager is the only one who judges a project, and the release gate below is the only scale: `pass`, `fail`, `unknown` or `n/a` per item. The daily sweep counts which pieces a repository has and copies this report's verdict and gate table; it gives no grade. The portfolio check reads those copies across projects; it does not run a gate, grade a department or propose tickets inside a connected project. Two judges of one project produce two answers and twice the proposals, and the owner is the one who has to reconcile them.
+
+When the owner or the portfolio check finds a judgement here wrong, the fix is a rule under "Learned" below or a golden task in `evals/factory/pm/`, so the one grader improves.
+
+## Active projects and the cap
+
+One person merges for every project, so the factory limits how many projects agents work on unasked.
+
+- A project is **active** when its repository carries the topic `factory-active`. Scheduled agents run there: this project manager every day, the design drift report every week.
+- Every other project is **resting**. Its CI, the daily sweep and everything the owner starts by hand (a `ready-for-agent` label, a manual run from the Actions tab, a pull request of his own) work as before; nothing scheduled spends an agent run on it, and a manual project-manager run there reports without proposing.
+- `brain/portfolio.json` sets `max_active`, the most projects that may be active at once. While more are active than that, every active project's manager still reports and files no new proposals. The run's `tier.json` says which case applies.
+
+The owner moves a project between tiers by adding or removing the topic. No agent changes a topic.
 
 ## The release gate
 

@@ -21,7 +21,10 @@ from pathlib import Path
 from typing import Any
 
 SCHEMA = "factory-evals/1"
-DEPARTMENTS: tuple[str, ...] = ("pm", "dev", "qa", "data", "geo", "design", "site", "ml")
+DEPARTMENTS: tuple[str, ...] = tuple(
+    d["id"]
+    for d in json.loads((Path(__file__).resolve().parent.parent / "lib" / "departments.json").read_text(encoding="utf-8"))["departments"]
+)
 KINDS: tuple[str, ...] = ("regression", "capability")
 STATUSES: tuple[str, ...] = ("pass", "fail", "skip")
 EVIDENCE_LIMIT = 2000
