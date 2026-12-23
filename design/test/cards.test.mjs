@@ -22,9 +22,12 @@ const TEXT = 4.5;
 const LARGE = 3;
 const CATEGORY_FLOOR = 16;
 const RAMP = { cv: 0.1, ratio: 0.8, minStep: 8, armBalance: 0.85, ends: 20 };
-const CARDS = ["paper", "ember", "harbor", "bloom", "saffron"];
+const CARDS = ["paper", "ember", "harbor", "bloom", "saffron", "sky", "pine", "lime", "wine", "lilac"];
+/** Grounds a colour-blind reader cannot tell apart must be closer than this to be called a pair; the brand book names each pair. */
+const GROUND_FLOOR = 8;
+const ALIKE_GROUNDS = ["lilac~sky", "lime~saffron"];
 /** Which panel each plate is drawn on: the card whose panel token is its ground. */
-const PANEL_OF = { kiln: "paper", harvest: "saffron", tide: "harbor", relief: "paper", orchid: "bloom" };
+const PANEL_OF = { kiln: "paper", harvest: "saffron", frost: "sky", moss: "lime", tide: "harbor", lagoon: "pine", relief: "paper", thermal: "wine", orchid: "bloom" };
 
 const tokens = loadTheme("light");
 const hex = (/** @type {string} */ key) => hexOf(tokens, key);
@@ -97,7 +100,18 @@ for (const card of CARDS) {
   });
 }
 
-for (const ramp of ["kiln", "harvest", "tide"]) {
+test("card grounds a colour-blind reader cannot tell apart are the pairs the brand book names", () => {
+  const alike = [];
+  for (let i = 0; i < CARDS.length; i += 1) {
+    for (let j = i + 1; j < CARDS.length; j += 1) {
+      const d = worstCaseUcs(hex(`card.${CARDS[i]}.ground`), hex(`card.${CARDS[j]}.ground`));
+      if (d.value < GROUND_FLOOR) alike.push([CARDS[i], CARDS[j]].sort().join("~"));
+    }
+  }
+  assert.deepEqual(alike.sort(), ALIKE_GROUNDS);
+});
+
+for (const ramp of ["kiln", "harvest", "frost", "moss", "tide", "lagoon"]) {
   test(`plate seq ${ramp}: leaves its panel step by step, evenly, for every reader`, () => {
     const steps = stepsOf(`plate.seq.${ramp}`);
     const panel = hexToOklch(hex(`card.${PANEL_OF[ramp]}.panel`)).L;
@@ -112,28 +126,30 @@ for (const ramp of ["kiln", "harvest", "tide"]) {
   });
 }
 
-test("plate div relief: light middle, arms that darken, balanced, ends apart for every reader", () => {
-  const steps = stepsOf("plate.div.relief");
-  assert.equal(steps.length % 2, 1, "a diverging ramp needs a middle step");
-  const mid = (steps.length - 1) / 2;
-  const lightness = steps.map((c) => hexToOklch(c).L);
-  assert.equal(Math.max(...lightness), lightness[mid], "the midpoint is not the lightest step");
-  for (let i = 1; i <= mid; i += 1) {
-    assert.ok(lightness[mid - i] < lightness[mid - i + 1], `cool arm does not darken at step ${mid - i + 1}`);
-    assert.ok(lightness[mid + i] < lightness[mid + i - 1], `warm arm does not darken at step ${mid + i + 1}`);
-  }
-  const even = rampEvenness(steps);
-  assert.ok(even.cv <= RAMP.cv, `cv ${even.cv.toFixed(3)}`);
-  assert.ok(even.ratio >= RAMP.ratio, `smallest over largest step ${even.ratio.toFixed(2)}`);
-  assert.ok(weakestStep(steps) >= RAMP.minStep, `weakest step ${weakestStep(steps).toFixed(1)}`);
-  const cool = rampEvenness(steps.slice(0, mid + 1)).length;
-  const warm = rampEvenness(steps.slice(mid)).length;
-  assert.ok(Math.min(cool, warm) / Math.max(cool, warm) >= RAMP.armBalance, `arm balance ${(Math.min(cool, warm) / Math.max(cool, warm)).toFixed(2)}`);
-  const ends = worstCaseUcs(steps[0], steps.at(-1));
-  assert.ok(ends.value >= RAMP.ends, `ends: ${ends.value.toFixed(1)} under ${ends.vision}`);
-  // No two steps of different arms may pass for each other, which is what the sampled tint gets wrong.
-  assert.ok(closestPair(steps).value >= RAMP.minStep, `closest pair: ${closestPair(steps).pair}`);
-});
+for (const ramp of ["relief", "thermal"]) {
+  test(`plate div ${ramp}: light middle, arms that darken, balanced, ends apart for every reader`, () => {
+    const steps = stepsOf(`plate.div.${ramp}`);
+    assert.equal(steps.length % 2, 1, "a diverging ramp needs a middle step");
+    const mid = (steps.length - 1) / 2;
+    const lightness = steps.map((c) => hexToOklch(c).L);
+    assert.equal(Math.max(...lightness), lightness[mid], "the midpoint is not the lightest step");
+    for (let i = 1; i <= mid; i += 1) {
+      assert.ok(lightness[mid - i] < lightness[mid - i + 1], `first arm does not darken at step ${mid - i + 1}`);
+      assert.ok(lightness[mid + i] < lightness[mid + i - 1], `second arm does not darken at step ${mid + i + 1}`);
+    }
+    const even = rampEvenness(steps);
+    assert.ok(even.cv <= RAMP.cv, `cv ${even.cv.toFixed(3)}`);
+    assert.ok(even.ratio >= RAMP.ratio, `smallest over largest step ${even.ratio.toFixed(2)}`);
+    assert.ok(weakestStep(steps) >= RAMP.minStep, `weakest step ${weakestStep(steps).toFixed(1)}`);
+    const cool = rampEvenness(steps.slice(0, mid + 1)).length;
+    const warm = rampEvenness(steps.slice(mid)).length;
+    assert.ok(Math.min(cool, warm) / Math.max(cool, warm) >= RAMP.armBalance, `arm balance ${(Math.min(cool, warm) / Math.max(cool, warm)).toFixed(2)}`);
+    const ends = worstCaseUcs(steps[0], steps.at(-1));
+    assert.ok(ends.value >= RAMP.ends, `ends: ${ends.value.toFixed(1)} under ${ends.vision}`);
+    // No two steps of different arms may pass for each other, which is what the sampled tint gets wrong.
+    assert.ok(closestPair(steps).value >= RAMP.minStep, `closest pair: ${closestPair(steps).pair}`);
+  });
+}
 
 test("plate cat orchid: six categories apart for every reader, each a mark on the dark panel", () => {
   const set = stepsOf("plate.cat.orchid");
@@ -150,12 +166,27 @@ test("plate cat orchid: six categories apart for every reader, each a mark on th
 
 test("every -sampled group fails what it says it fails and has a usable sibling", () => {
   const sampled = new Set([...tokens.keys()].map((key) => /^(plate\.[a-z]+\.[a-z0-9-]+-sampled)\.\d+$/.exec(key)?.[1]).filter(Boolean));
-  assert.deepEqual([...sampled].sort(), ["plate.cat.harvest-sampled", "plate.cat.orchid-sampled", "plate.div.relief-sampled", "plate.seq.kiln-sampled"]);
+  assert.deepEqual([...sampled].sort(), [
+    "plate.cat.harvest-sampled",
+    "plate.cat.orchid-sampled",
+    "plate.div.relief-sampled",
+    "plate.div.thermal-sampled",
+    "plate.seq.frost-sampled",
+    "plate.seq.kiln-sampled",
+    "plate.seq.lagoon-sampled",
+    "plate.seq.moss-sampled",
+  ]);
 
-  assert.ok(rampEvenness(stepsOf("plate.seq.kiln-sampled")).cv > RAMP.cv, "kiln-sampled is even after all: drop the suffix");
+  for (const uneven of ["plate.seq.kiln-sampled", "plate.seq.frost-sampled", "plate.seq.moss-sampled", "plate.seq.lagoon-sampled", "plate.div.thermal-sampled"]) {
+    assert.ok(rampEvenness(stepsOf(uneven)).cv > RAMP.cv, `${uneven} is even after all: drop the suffix`);
+  }
+  assert.ok(weakestStep(stepsOf("plate.seq.moss-sampled")) < RAMP.minStep, "moss-sampled keeps its steps apart after all");
+  assert.ok(weakestStep(stepsOf("plate.seq.lagoon-sampled")) < RAMP.minStep, "lagoon-sampled keeps its steps apart after all");
   assert.ok(closestPair(stepsOf("plate.div.relief-sampled")).value < RAMP.minStep, "relief-sampled keeps its steps apart after all");
   assert.ok(closestPair(stepsOf("plate.cat.orchid-sampled")).value < CATEGORY_FLOOR, "orchid-sampled is separable after all");
   assert.ok(closestPair(stepsOf("plate.cat.harvest-sampled")).value < CATEGORY_FLOOR, "harvest-sampled is separable after all");
 
-  for (const sibling of ["plate.seq.kiln", "plate.div.relief", "plate.cat.orchid", "plate.seq.harvest"]) assert.ok(stepsOf(sibling).length >= 4, sibling);
+  for (const sibling of ["plate.seq.kiln", "plate.div.relief", "plate.cat.orchid", "plate.seq.harvest", "plate.seq.frost", "plate.seq.moss", "plate.seq.lagoon", "plate.div.thermal"]) {
+    assert.ok(stepsOf(sibling).length >= 4, sibling);
+  }
 });

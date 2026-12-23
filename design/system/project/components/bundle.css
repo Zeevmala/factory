@@ -571,6 +571,56 @@
   --cw-explainer-panel-ink: var(--cw-card-saffron-panel-ink);
 }
 
+.cw-explainer--sky {
+  --cw-explainer-ground: var(--cw-card-sky-ground);
+  --cw-explainer-ink: var(--cw-card-sky-ink);
+  --cw-explainer-ink-muted: var(--cw-card-sky-ink-muted);
+  --cw-explainer-accent: var(--cw-card-sky-accent);
+  --cw-explainer-rule: var(--cw-card-sky-rule);
+  --cw-explainer-panel: var(--cw-card-sky-panel);
+  --cw-explainer-panel-ink: var(--cw-card-sky-panel-ink);
+}
+
+.cw-explainer--pine {
+  --cw-explainer-ground: var(--cw-card-pine-ground);
+  --cw-explainer-ink: var(--cw-card-pine-ink);
+  --cw-explainer-ink-muted: var(--cw-card-pine-ink-muted);
+  --cw-explainer-accent: var(--cw-card-pine-accent);
+  --cw-explainer-rule: var(--cw-card-pine-rule);
+  --cw-explainer-panel: var(--cw-card-pine-panel);
+  --cw-explainer-panel-ink: var(--cw-card-pine-panel-ink);
+}
+
+.cw-explainer--lime {
+  --cw-explainer-ground: var(--cw-card-lime-ground);
+  --cw-explainer-ink: var(--cw-card-lime-ink);
+  --cw-explainer-ink-muted: var(--cw-card-lime-ink-muted);
+  --cw-explainer-accent: var(--cw-card-lime-accent);
+  --cw-explainer-rule: var(--cw-card-lime-rule);
+  --cw-explainer-panel: var(--cw-card-lime-panel);
+  --cw-explainer-panel-ink: var(--cw-card-lime-panel-ink);
+}
+
+.cw-explainer--wine {
+  --cw-explainer-ground: var(--cw-card-wine-ground);
+  --cw-explainer-ink: var(--cw-card-wine-ink);
+  --cw-explainer-ink-muted: var(--cw-card-wine-ink-muted);
+  --cw-explainer-accent: var(--cw-card-wine-accent);
+  --cw-explainer-rule: var(--cw-card-wine-rule);
+  --cw-explainer-panel: var(--cw-card-wine-panel);
+  --cw-explainer-panel-ink: var(--cw-card-wine-panel-ink);
+}
+
+.cw-explainer--lilac {
+  --cw-explainer-ground: var(--cw-card-lilac-ground);
+  --cw-explainer-ink: var(--cw-card-lilac-ink);
+  --cw-explainer-ink-muted: var(--cw-card-lilac-ink-muted);
+  --cw-explainer-accent: var(--cw-card-lilac-accent);
+  --cw-explainer-rule: var(--cw-card-lilac-rule);
+  --cw-explainer-panel: var(--cw-card-lilac-panel);
+  --cw-explainer-panel-ink: var(--cw-card-lilac-panel-ink);
+}
+
 .cw-explainer__head {
   display: flex;
   align-items: center;
