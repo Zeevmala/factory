@@ -499,6 +499,240 @@
   line-height: 1.3;
 }
 
+/* ---------------------------------------------------------------- explainer card */
+
+/*
+ * An editorial card: one flat ground, one ink, one inset figure panel. The palette is
+ * picked with a modifier (paper is the default) and does not follow the theme: a card
+ * carries its own ground into light and dark pages alike. Not app chrome, not a live map.
+ */
+.cw-explainer {
+  --cw-explainer-ground: var(--cw-card-paper-ground);
+  --cw-explainer-ink: var(--cw-card-paper-ink);
+  --cw-explainer-ink-muted: var(--cw-card-paper-ink-muted);
+  --cw-explainer-accent: var(--cw-card-paper-accent);
+  --cw-explainer-rule: var(--cw-card-paper-rule);
+  --cw-explainer-panel: var(--cw-card-paper-panel);
+  --cw-explainer-panel-ink: var(--cw-card-paper-panel-ink);
+  box-sizing: border-box;
+  display: grid;
+  align-content: start;
+  gap: var(--cw-space-4);
+  inline-size: 320px;
+  max-inline-size: 100%;
+  padding: var(--cw-space-5);
+  border-radius: var(--cw-radius-lg);
+  background: var(--cw-explainer-ground);
+  color: var(--cw-explainer-ink);
+  font-family: var(--cw-font-sans, var(--font-sans));
+}
+
+.cw-explainer * {
+  box-sizing: border-box;
+}
+
+.cw-explainer--ember {
+  --cw-explainer-ground: var(--cw-card-ember-ground);
+  --cw-explainer-ink: var(--cw-card-ember-ink);
+  --cw-explainer-ink-muted: var(--cw-card-ember-ink-muted);
+  --cw-explainer-accent: var(--cw-card-ember-accent);
+  --cw-explainer-rule: var(--cw-card-ember-rule);
+  --cw-explainer-panel: var(--cw-card-ember-panel);
+  --cw-explainer-panel-ink: var(--cw-card-ember-panel-ink);
+}
+
+.cw-explainer--harbor {
+  --cw-explainer-ground: var(--cw-card-harbor-ground);
+  --cw-explainer-ink: var(--cw-card-harbor-ink);
+  --cw-explainer-ink-muted: var(--cw-card-harbor-ink-muted);
+  --cw-explainer-accent: var(--cw-card-harbor-accent);
+  --cw-explainer-rule: var(--cw-card-harbor-rule);
+  --cw-explainer-panel: var(--cw-card-harbor-panel);
+  --cw-explainer-panel-ink: var(--cw-card-harbor-panel-ink);
+}
+
+.cw-explainer--bloom {
+  --cw-explainer-ground: var(--cw-card-bloom-ground);
+  --cw-explainer-ink: var(--cw-card-bloom-ink);
+  --cw-explainer-ink-muted: var(--cw-card-bloom-ink-muted);
+  --cw-explainer-accent: var(--cw-card-bloom-accent);
+  --cw-explainer-rule: var(--cw-card-bloom-rule);
+  --cw-explainer-panel: var(--cw-card-bloom-panel);
+  --cw-explainer-panel-ink: var(--cw-card-bloom-panel-ink);
+}
+
+.cw-explainer--saffron {
+  --cw-explainer-ground: var(--cw-card-saffron-ground);
+  --cw-explainer-ink: var(--cw-card-saffron-ink);
+  --cw-explainer-ink-muted: var(--cw-card-saffron-ink-muted);
+  --cw-explainer-accent: var(--cw-card-saffron-accent);
+  --cw-explainer-rule: var(--cw-card-saffron-rule);
+  --cw-explainer-panel: var(--cw-card-saffron-panel);
+  --cw-explainer-panel-ink: var(--cw-card-saffron-panel-ink);
+}
+
+.cw-explainer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cw-space-3);
+}
+
+.cw-explainer__index {
+  color: var(--cw-explainer-ink-muted);
+  font-family: var(--cw-font-mono, var(--font-mono));
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+.cw-explainer__tag {
+  padding-block: 2px;
+  padding-inline: var(--cw-space-2);
+  border: var(--cw-stroke-hairline) solid var(--cw-explainer-ink);
+  border-radius: var(--cw-radius-pill);
+  font-family: var(--cw-font-condensed, var(--font-condensed));
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.cw-explainer__title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.3px;
+  text-wrap: balance;
+}
+
+/* One phrase of the title, and only where the palette has a second colour (paper, harbor). */
+.cw-explainer__accent {
+  color: var(--cw-explainer-accent);
+}
+
+.cw-explainer__lede {
+  margin: 0;
+  color: var(--cw-explainer-ink-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* The figure panel: the only place a plate palette is drawn. */
+.cw-explainer__plate {
+  display: grid;
+  gap: var(--cw-space-2);
+  margin: 0;
+  padding: var(--cw-space-3);
+  border-radius: var(--cw-radius-md);
+  background: var(--cw-explainer-panel);
+  color: var(--cw-explainer-panel-ink);
+}
+
+.cw-explainer__plate-title {
+  font-family: var(--cw-font-condensed, var(--font-condensed));
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.cw-explainer__grid {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+/* The key under the grid: classed steps, low at the inline start. */
+.cw-explainer__ramp {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  block-size: 8px;
+}
+
+.cw-explainer__ramp > span {
+  border-radius: var(--cw-radius-sm);
+}
+
+.cw-explainer__scale,
+.cw-explainer__key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--cw-space-1) var(--cw-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--cw-font-mono, var(--font-mono));
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+.cw-explainer__key {
+  justify-content: flex-start;
+  font-family: var(--cw-font-condensed, var(--font-condensed));
+  font-size: 13px;
+}
+
+.cw-explainer__key > li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cw-space-1);
+}
+
+.cw-explainer__swatch {
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: var(--cw-radius-sm);
+  background: var(--cw-swatch);
+}
+
+.cw-explainer__figure {
+  display: flex;
+  align-items: baseline;
+  gap: var(--cw-space-2);
+  margin: 0;
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cw-explainer__unit {
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.cw-explainer__stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--cw-space-3);
+  margin: 0;
+  padding-block-start: var(--cw-space-3);
+  border-block-start: var(--cw-stroke-hairline) solid var(--cw-explainer-rule);
+}
+
+.cw-explainer__stats dt {
+  color: var(--cw-explainer-ink-muted);
+  font-family: var(--cw-font-condensed, var(--font-condensed));
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.cw-explainer__stats dd {
+  margin: 0;
+  font-family: var(--cw-font-mono, var(--font-mono));
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cw-button {
     transition: none;

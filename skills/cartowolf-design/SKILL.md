@@ -1,6 +1,6 @@
 ---
 name: cartowolf-design
-description: Craft rules for the interface of a map application built on Cartowolf, so it looks intentional, reads at a glance and holds on a phone. Use whenever a change touches what a person sees or presses - a screen, a sheet, a legend, a control, a place card, empty, loading or error states, motion, colour, type, layout, RTL or accessibility - and before calling such a change done. Works with the brand book (.factory-run/design/BRANDBOOK.md or design/system/project/README.md), which owns the tokens; this skill owns the judgement.
+description: Craft rules for the interface of a map application built on Cartowolf, so it looks intentional, reads at a glance and holds on a phone. Use whenever a change touches what a person sees or presses - a screen, a sheet, a legend, a control, a place card, an explainer card or landing section, empty, loading or error states, motion, colour, type, layout, RTL or accessibility - and before calling such a change done. Works with the brand book (.factory-run/design/BRANDBOOK.md or design/system/project/README.md), which owns the tokens; this skill owns the judgement.
 ---
 
 # Cartowolf design: making it impeccable
@@ -116,7 +116,21 @@ A person does not meet screens; they meet a path through them. Design and review
 - Labels name the thing, buttons name the action, headings name the answer ("Waves 1.2 m at Gordon Beach", not "Results").
 - Units always; precision only as far as the data supports it.
 
-## 11. Before you call it done
+## 11. Explainer cards and landing sections
+
+Everything above is about a map application. A card that explains one idea, a band on a landing page, a README or social image is a poster, and the brand book gives it palettes of its own: `--cw-card-*` for the card and `--cw-plate-*` for the figure inside it, drawn with the `cw-explainer` component. They sit beside the map palettes and replace none of them.
+
+- **When.** Explainer sets, the sections of a project's landing page, README and social images, and the legend of a figure inside any of those. Never app chrome, a sheet, a control or anything over a live map: there the semantic and `--cw-data-*` tokens rule, as before.
+- **One idea, one figure.** A card holds a tag, a title that names the answer, one or two lines, one figure panel, one large number and at most three stats. If it needs a second figure it is two cards.
+- **A set has a rhythm.** Lead with paper, and use it for anything long. Each loud ground (ember, bloom, saffron) appears once in a set and never next to another loud one in a single phone view. Harbor is the one dark card, the pause. Past five cards, repeat paper before repeating a loud ground.
+- **The ground decides the figure.** On the dark panel: kiln or harvest for amounts, relief for change around a midpoint, orchid for up to six categories. On harbor's paper panel: tide, a quiet "none" class and three ordered blues. Do not move a plate palette to the other panel; its low end is tuned to recede into its own.
+- **The data decides the ramp, not the card.** A diverging ramp needs a real midpoint, named in the key. A sequential ramp needs amounts. One family of yellows and browns is a ramp, not a set of categories. The tokens ending in `-sampled` show what the source looked like and why it was changed: never draw with them.
+- **The gridded figure.** Cells on a regular pitch with a gap in the panel colour; a title inside the panel that says what the grid shows and where it is from; a key under the grid; end values on a ramp. Real data, or the word "synthetic" in the title.
+- **Type and size.** Plex, as everywhere. Title 28px, body 15px, figures and scales in mono. Nothing under 15px on ember, where ink reaches 5.9:1.
+- **Checks.** `node --test design/test/cards.test.mjs` holds text contrast and colour-vision separation for these tokens. It cannot see a layout: screenshot the card at 390px wide and blur it. The large number and the figure should survive.
+- **Where the look came from.** These palettes began as colours sampled from a card set another company published (`design/NOTICE.md`). The colours were measured and corrected here and the rules above are in our words. Section 1 still holds for everything else: no wordmark, wording, map, icon or screenshot of theirs.
+
+## 12. Before you call it done
 
 Run the project's evals and look at the result, not only the numbers:
 

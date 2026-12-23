@@ -46,3 +46,7 @@ For a reviewer (human or agent) looking at a change to what a person sees. Each 
 22. The main flow is written as steps and reviewed as a sequence of phone frames; the sheet height, the camera and the primary action hold steady between steps, and going back restores the earlier view.
 23. An active filter is visible without opening anything and can be cleared in one press; map controls sit above the sheet and move with it.
 24. A new pattern cites what was learned from shipping products as a rule in the author's words. Nothing of another product (screenshot, icon, illustration, wording, brand colour) is in the diff.
+
+## Cards and landing sections
+
+25. An explainer card or landing band uses `cw-explainer` with `--cw-card-*` and `--cw-plate-*` tokens only, each plate palette on its own panel, and no token ending in `-sampled`. Card colours stay off app chrome and the map; `--cw-data-*` colours stay out of the card's panel.
