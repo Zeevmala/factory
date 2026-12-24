@@ -1,20 +1,20 @@
 # Project status
 
-Generated 2026-12-23T09:55:34Z by `status/sweep.py`. 11 repositories, 11 open pull requests, 0 waiting for you. 0 active of at most 3.
+Generated 2026-12-24T10:16:59Z by `status/sweep.py`. 11 repositories, 11 open pull requests, 0 waiting for you. 0 active of at most 3.
 
 | Repository | Tier | Health | Release | Pieces | CI | PRs | Issues | Waiting | Commits 7d / 30d | Last push |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [3D](https://github.com/Zeevmala/3D) | resting | ok | no report | 54% | passing | 2 | 0 | 0 | 2 / 12 | 2026-12-23 |
-| [3D-hydrology](https://github.com/Zeevmala/3D-hydrology) | resting | ok | no report | 96% | passing | 2 | 0 | 0 | 0 / 6 | 2026-12-21 |
-| [bike-nav](https://github.com/Zeevmala/bike-nav) | resting | ok | no report | 72% | passing | 1 | 3 | 0 | 5 / 33 | 2026-12-23 |
+| [3D](https://github.com/Zeevmala/3D) | resting | ok | no report | 54% | passing | 0 | 0 | 0 | 13 / 24 | 2026-12-23 |
+| [3D-hydrology](https://github.com/Zeevmala/3D-hydrology) | resting | ok | no report | 96% | passing | 3 | 0 | 0 | 0 / 6 | 2026-12-23 |
+| [bike-nav](https://github.com/Zeevmala/bike-nav) | resting | ok | no report | 72% | passing | 1 | 3 | 0 | 7 / 33 | 2026-12-23 |
 | [darkmap](https://github.com/Zeevmala/darkmap) | resting | ok | no report | 76% | passing | 0 | 3 | 0 | 1 / 15 | 2026-12-22 |
-| [factory](https://github.com/Zeevmala/factory) | resting | ok | no report | 63% | passing | 2 | 0 | 0 | 12 / 65 | 2026-12-23 |
+| [factory](https://github.com/Zeevmala/factory) | resting | ok | no report | 74% | passing | 1 | 0 | 0 | 18 / 72 | 2026-12-23 |
 | [Live-3D-transite-map-of-israel](https://github.com/Zeevmala/Live-3D-transite-map-of-israel) | resting | ok | no report | 11% | none | 0 | 4 | 0 | 1 / 1 | 2026-12-22 |
-| [meet-me-halfway](https://github.com/Zeevmala/meet-me-halfway) | resting | ok | no report | 90% | passing | 2 | 3 | 0 | 1 / 11 | 2026-12-23 |
-| [solelot](https://github.com/Zeevmala/solelot) | resting | ok | no report | 96% | passing | 0 | 3 | 0 | 1 / 100+ | 2026-12-22 |
-| [surfs-up](https://github.com/Zeevmala/surfs-up) | resting | ok | no report | 89% | passing | 1 | 3 | 0 | 1 / 11 | 2026-12-22 |
-| [world-population-globe](https://github.com/Zeevmala/world-population-globe) | resting | ok | no report | 82% | passing | 1 | 3 | 0 | 5 / 23 | 2026-12-22 |
-| [Zeevmala](https://github.com/Zeevmala/Zeevmala) | resting | ok | no report | – | none | 0 | 0 | 0 | 0 / 6 | 2026-12-15 |
+| [meet-me-halfway](https://github.com/Zeevmala/meet-me-halfway) | resting | ok | no report | 90% | passing | 2 | 3 | 0 | 2 / 12 | 2026-12-23 |
+| [solelot](https://github.com/Zeevmala/solelot) | resting | ok | no report | 96% | passing | 0 | 3 | 0 | 1 / 99+ | 2026-12-22 |
+| [surfs-up](https://github.com/Zeevmala/surfs-up) | resting | ok | no report | 87% | passing | 1 | 3 | 0 | 1 / 11 | 2026-12-22 |
+| [world-population-globe](https://github.com/Zeevmala/world-population-globe) | resting | ok | no report | 82% | passing | 2 | 3 | 0 | 5 / 21 | 2026-12-23 |
+| [Zeevmala](https://github.com/Zeevmala/Zeevmala) | resting | ok | no report | – | none | 1 | 0 | 0 | 0 / 6 | 2026-12-23 |
 
 ## Pieces
 
@@ -53,7 +53,7 @@ Generated 2026-12-23T09:55:34Z by `status/sweep.py`. 11 repositories, 11 open pu
 **factory**
 
 - pm: 5 of 6: missing licence
-- dev: 2 of 3: missing lint or type configuration
+- dev: 3 of 3
 - site: 2 of 5: missing deploy target configured, live URL on the repository, dependency updates automated
 
 **Live-3D-transite-map-of-israel**
@@ -81,7 +81,7 @@ Generated 2026-12-23T09:55:34Z by `status/sweep.py`. 11 repositories, 11 open pu
 
 **surfs-up**
 
-- pm: 8 of 9: missing licence
+- pm: 7 of 9: missing licence, no pull request open over 14 days
 - dev: 3 of 3
 - qa: 5 of 5
 - site: 4 of 5: missing dependency updates automated
