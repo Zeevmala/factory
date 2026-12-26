@@ -1,6 +1,6 @@
 # Brain
 
-The factory's shared context. Every build and review run gets a copy of this folder in `.factory-run/brain/` and reads it before it starts. The models are the same for everyone; this folder is the part that is yours.
+The factory's shared context. Sessions read it from this repository, and every review run gets a copy of this folder in `.factory-run/brain/` and reads it before it starts. The models are the same for everyone; this folder is the part that is yours.
 
 This repository is public, so only public-safe material goes here. Customer data, private decisions, numbers you would not post, and your personal second brain belong in a private repository. Runs never read that one.
 
@@ -13,18 +13,19 @@ This repository is public, so only public-safe material goes here. Customer data
 | `PRINCIPLES.md` | How you decide: engineering rules, stack defaults, GIS conventions. | You |
 | `STACK.md` | Default technology choices for new work, and where they do not apply. | You |
 | `DECISIONS.md` | Decisions that apply across projects, with the reason and the date. | You |
-| `playbooks/build.md`, `playbooks/review.md` | Lessons from past runs, condensed into rules for the next ones. | The weekly curate run proposes; you merge |
-| `digests/` | One file per week: what shipped, what failed, cost per ticket, what to stop. | The weekly curate run proposes; you merge |
+| `playbooks/build.md`, `playbooks/review.md` | Lessons from past work, condensed into rules for the next. | The weekly curate run proposes; you merge |
+| `playbooks/pm.md` | The departments and the release gate the `project-manager` agent judges against. | You |
+| `playbooks/state-machines.md` | How to check code whose bugs are about order. | You |
+| `digests/` | One file per week: what shipped, what failed, what reviews cost, what to stop. | The weekly curate run proposes; you merge |
 | `projects.txt` | Repositories connected to the factory. The curate run reads their week. | `Add-FactoryRepo.ps1` |
-| `portfolio.json` | `max_active`: how many projects may be active at once, where agents work unasked. A project is active when its repository carries the topic `factory-active`. | You |
 
-Runs also get the design system's brand book (`design/system/project/README.md`) as `.factory-run/design/BRANDBOOK.md`. What makes a map good, and the evidence for it, is a second brain with its own loop: `design/lab/`.
+Review runs also get the design system's brand book (`design/system/project/README.md`) as `.factory-run/design/BRANDBOOK.md`. What makes a map good, and the evidence for it, is a second brain with its own loop: `design/lab/`.
 
-Each project also keeps its own `docs/brain/`: `DECISIONS.md` for that project and `lessons/`, one dated file per lesson, written by build runs inside their pull requests.
+Each project also keeps its own `docs/brain/`: `DECISIONS.md` for that project and `lessons/`, one dated file per lesson, written by sessions inside their pull requests.
 
 ## Compiled views
 
-The logs are append-only, so they are easy to write and slow to read. At the start of every build and review run, `scripts/brain-views.mjs` compiles two views into `.factory-run/`:
+The logs are append-only, so they are easy to write and slow to read. At the start of every review run, `scripts/brain-views.mjs` compiles two views into `.factory-run/`; a session can run the script itself:
 
 | View | Built from | What it gives the run |
 | --- | --- | --- |
@@ -35,7 +36,7 @@ Neither is committed. They are derived from the files above, which stay the auth
 
 ## Rules
 
-1. Read before any task. Runs read `README.md`, `FACTS.md`, `PRINCIPLES.md`, `STACK.md` and the playbook for their role; `VOICE.md` when they write prose.
+1. Read before any task: `FACTS.md`, `PRINCIPLES.md`, `STACK.md` and the playbook for the role; `VOICE.md` before writing prose.
 2. Never overwrite an entry. Correct a dated entry by adding a new one that says what it replaces.
 3. Always date. Entries start with `YYYY-MM-DD`. Files that agents create carry the date in the name.
 4. Agents propose, you approve. Nothing here changes without a pull request that you merge, and the curate run can only touch `playbooks/` and `digests/`.

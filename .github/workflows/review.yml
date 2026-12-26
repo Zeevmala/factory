@@ -69,13 +69,12 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$PR" =~ ^[0-9]+$ ]] || { echo "::error::Not a PR number: $PR"; exit 1; }
-          meta=$(gh pr view "$PR" --repo "$REPO" --json baseRefName,headRefName,headRefOid,isCrossRepository,state)
+          meta=$(gh pr view "$PR" --repo "$REPO" --json baseRefName,headRefOid,isCrossRepository,state)
           if [ "$(jq -r .isCrossRepository <<<"$meta")" = "true" ]; then echo "::error::Fork PRs are not reviewed."; exit 1; fi
           if [ "$(jq -r .state <<<"$meta")" != "OPEN" ]; then echo "::error::PR #$PR is not open."; exit 1; fi
           {
             echo "number=$PR"
             echo "base=$(jq -r .baseRefName <<<"$meta")"
-            echo "head=$(jq -r .headRefName <<<"$meta")"
             echo "sha=$(jq -r .headRefOid <<<"$meta")"
           } >> "$GITHUB_OUTPUT"
 
@@ -182,9 +181,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR: ${{ steps.pr.outputs.number }}
-          HEAD_REF: ${{ steps.pr.outputs.head }}
           SHA: ${{ steps.pr.outputs.sha }}
-          AUTO_REWORK: ${{ vars.FACTORY_AUTO_REWORK || 'false' }}
           EXEC_FILE: ${{ steps.claude.outputs.execution_file }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
@@ -242,10 +239,3 @@ jobs:
           gh api --method POST "repos/$REPO/statuses/$SHA" \
             -f state="$state" -f context=factory/review -f description="$text" -f target_url="$RUN_URL" >/dev/null \
             || echo "::warning::Could not set the factory/review status on $SHA."
-
-          # Optional rework loop (off by default): send a blocked factory PR back to the queue.
-          # The build workflow's attempt cap bounds the loop; the next sweep picks it up.
-          if [ "$verdict" = "BLOCK" ] && [ "$AUTO_REWORK" = "true" ] && [[ "$HEAD_REF" =~ ^factory/issue-([0-9]+)$ ]]; then
-            issue="${BASH_REMATCH[1]}"
-            gh issue edit "$issue" --repo "$REPO" --remove-label in-review --add-label ready-for-agent || true
-          fi

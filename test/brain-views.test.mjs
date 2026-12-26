@@ -159,8 +159,17 @@ test("the factory's own decision log resolves with nothing left for a human", ()
   const out = view(readFileSync(join(root, "brain/DECISIONS.md"), "utf8"));
   assert.ok(!out.includes("Needs a human"));
   assert.match(out, /- 2026-11-16 — No GCP\..*\*\*Amended by the shared entry 2026-11-16 "GitHub is the platform/);
+  // The 2026-12-26 cut replaces two entries outright and amends five in part; nothing else is amended.
+  const [inForce, replaced] = out.split("## Replaced");
+  const cut = /\*\*Amended by the shared entry 2026-12-26 "/;
+  for (const opening of ["The building agent's token is read-only", "Every run records its cost", "Build and review runs receive", "Runs get two compiled views", "One set of departments and one grader"]) {
+    const line = inForce.split("\n").find((l) => l.includes(`— ${opening}`));
+    assert.ok(line && cut.test(line), `"${opening}" is amended by the cut, and still in force`);
+  }
+  assert.match(replaced, /~~2026-11-12 — One build at a time per repository\..*Replaced by the shared entry 2026-12-26/);
+  assert.match(replaced, /~~2026-12-22 — Scheduled agents run only in active projects.*Replaced by the shared entry 2026-12-26/);
   const amended = out.split("\n").filter((l) => l.includes("**Amended by"));
-  assert.equal(amended.length, 1);
+  assert.equal(amended.length, 6);
 });
 
 test("the command writes both views and tolerates missing inputs", () => {

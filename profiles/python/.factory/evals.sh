@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Evals: what "works" means for this project, measured, so the project manager can gate a release
-# on numbers instead of impressions. The factory runs the default branch's copy of this file daily
-# (pm.yml) on a read-only runner; unattended build runs cannot edit it, so the loop never grades
-# itself. Every line records one check into $EVALS_OUT; see the factory's evals/README.md.
+# Evals: what "works" means for this project, measured, so a release is gated on numbers instead
+# of impressions. A session or the project-manager agent runs it; a change to this file is a
+# change to .factory/, which a session asks about first, so the work never grades itself.
+# Every line records one check into $EVALS_OUT; see the factory's evals/README.md.
 #
 # Run it yourself:  FACTORY_EVALS=../factory/evals bash .factory/evals.sh && node ../factory/evals/bin/evals-report.mjs
 set -uo pipefail

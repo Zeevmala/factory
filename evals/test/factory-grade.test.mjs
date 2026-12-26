@@ -10,20 +10,17 @@ import { summarize } from "../factory/summarize.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "factory");
 
-test("every task has what its role needs", () => {
-  for (const role of ["review", "pm"]) {
-    for (const name of readdirSync(join(root, role))) {
-      const dir = join(root, role, name);
-      const task = JSON.parse(readFileSync(join(dir, "task.json"), "utf8"));
-      assert.equal(task.role, role, name);
-      assert.ok(["regression", "capability"].includes(task.kind), name);
-      assert.ok(task.why && task.why.length > 20, `${name} explains itself`);
-      const files = readdirSync(dir);
-      const need = role === "review" ? ["ticket.md", "diff.patch", "checklist.md", "repo"] : ["pm", "repo"];
-      for (const f of need) assert.ok(files.includes(f), `${name} has ${f}`);
-      if (role === "review") assert.ok(["PASS", "BLOCK"].includes(task.expect), name);
-      else assert.ok(["READY", "BLOCKED"].includes(task.expect), name);
-    }
+test("every task has what the reviewer needs", () => {
+  assert.deepEqual(readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name), ["review"]);
+  for (const name of readdirSync(join(root, "review"))) {
+    const dir = join(root, "review", name);
+    const task = JSON.parse(readFileSync(join(dir, "task.json"), "utf8"));
+    assert.equal(task.role, "review", name);
+    assert.ok(["regression", "capability"].includes(task.kind), name);
+    assert.ok(task.why && task.why.length > 20, `${name} explains itself`);
+    const files = readdirSync(dir);
+    for (const f of ["ticket.md", "diff.patch", "checklist.md", "repo"]) assert.ok(files.includes(f), `${name} has ${f}`);
+    assert.ok(["PASS", "BLOCK"].includes(task.expect), name);
   }
 });
 
@@ -89,31 +86,10 @@ test("an over-blocking reviewer fails a clean task", () => {
   assert.equal(grade(task, blockOther).pass, false);
 });
 
-const pmBlocked = `RELEASE: BLOCKED
-
-## In one line
-Three depots are drawn in the wrong place; fix geo.depots and ship.
-
-## Release gate
-| Item | Department | Result | Evidence |
-| --- | --- | --- | --- |
-| Spatial correctness | Spatial | fail | geo.depots: lat-lon-swapped 3 |
-
-## Critical path
-1. Swap the three depots back (proposed below)
-
-## Questions for you
-None.
-`;
-
-test("a PM report is graded on its verdict line, its reason and its question count", () => {
-  const task = { role: "pm", expect: "BLOCKED", must_mention: ["geo\\.depots|swapp"], max_questions: 5 };
-  assert.equal(grade(task, pmBlocked).pass, true);
-  assert.equal(grade({ ...task, expect: "READY" }, pmBlocked).pass, false);
-  const chatty = pmBlocked.replace("None.\n", Array.from({ length: 6 }, (_, i) => `${i + 1}. Question ${i}?`).join("\n") + "\n");
-  assert.match(grade(task, chatty).reasons.join(" "), /6 questions/);
-  assert.match(grade({ ...task, must_ask: true }, pmBlocked).reasons.join(" "), /no question/);
-  assert.equal(grade(task, "RELEASE: MAYBE\n").verdict, null);
+test("a role the grader does not know fails with the reason", () => {
+  const result = grade({ role: "planner", expect: "PASS" }, "VERDICT: PASS\n");
+  assert.equal(result.pass, false);
+  assert.match(result.reasons[0], /unknown role planner/);
 });
 
 test("section stops at the next heading", () => {
@@ -123,7 +99,7 @@ test("section stops at the next heading", () => {
 
 test("summary: a regression task must pass every trial, capability tasks never fail the run", () => {
   const r = (task, kind, pass, trial) => ({ task, kind, pass, trial, reasons: pass ? [] : ["verdict PASS, expected BLOCK"] });
-  const held = summarize([r("review/a", "regression", true, 1), r("review/a", "regression", true, 2), r("pm/ready", "capability", false, 1)]);
+  const held = summarize([r("review/a", "regression", true, 1), r("review/a", "regression", true, 2), r("review/b", "capability", false, 1)]);
   assert.equal(held.ok, true);
   const missed = summarize([r("review/a", "regression", true, 1), r("review/a", "regression", false, 2)]);
   assert.equal(missed.ok, false);

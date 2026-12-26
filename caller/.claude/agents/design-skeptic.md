@@ -39,6 +39,6 @@ Append to the design doc, never rewrite it:
    - Resolution: _open_
 ```
 
-The owner (or the author, with the owner) replaces each `_open_` with the outcome: `changed: <how>`, `kept: <why>`, or `checked: <what showed>`. A resolution that sets a rule a later ticket must respect also goes into `docs/brain/DECISIONS.md` as a dated line. The design is not approved while a challenge is open; the build run treats an open challenge in the doc it implements as a question for `BLOCKED.md`.
+The owner (or the author, with the owner) replaces each `_open_` with the outcome: `changed: <how>`, `kept: <why>`, or `checked: <what showed>`. A resolution that sets a rule a later ticket must respect also goes into `docs/brain/DECISIONS.md` as a dated line. The design is not approved while a challenge is open; a session that implements the doc treats an open challenge as a question for the owner.
 
 Then tell the owner in a few lines: how many challenges, the one that matters most, and what you would check first. If you found nothing worth raising, say so and append nothing.

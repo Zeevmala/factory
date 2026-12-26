@@ -77,12 +77,12 @@ class DeriveHealth(unittest.TestCase):
         self.assertEqual(len(reasons), 2)
 
     def test_label_waiting_for_owner_is_attention(self) -> None:
-        health, reasons = sweep.derive_health(status(factory_labels={"needs-info": 1}))
+        health, reasons = sweep.derive_health(status(factory_labels={"ready-for-human": 1}))
         self.assertEqual(health, "attention")
-        self.assertIn("needs-info", reasons[0])
+        self.assertIn("ready-for-human", reasons[0])
 
-    def test_ready_for_agent_alone_is_not_attention(self) -> None:
-        self.assertEqual(sweep.derive_health(status(factory_labels={"ready-for-agent": 3}))[0], "ok")
+    def test_a_passed_review_alone_is_not_attention(self) -> None:
+        self.assertEqual(sweep.derive_health(status(factory_labels={"review-pass": 3}))[0], "ok")
 
     def test_stale_boundary_is_strictly_greater(self) -> None:
         self.assertEqual(sweep.derive_health(status(days_since_push=sweep.STALE_AFTER_DAYS))[0], "ok")
@@ -110,6 +110,21 @@ class Report(unittest.TestCase):
         self.assertIn("a\\|b", markdown)
         self.assertIn("## Why", markdown)
 
+    def test_the_page_carries_counts_and_no_judgement(self) -> None:
+        repo = active()
+        repo.pieces = sweep.build_pieces(repo, FULL)
+        repo.health, repo.reasons = sweep.derive_health(repo)
+        report = sweep.build_report("o", [repo], NOW)
+        self.assertEqual(report["schema_version"], 5)
+        self.assertNotIn("tier", report["repositories"][0])
+        self.assertNotIn("release", report["repositories"][0])
+        self.assertEqual(set(report["rules"]), {"stale_after_days", "needs_owner_labels", "failed_conclusions"})
+        page = sweep.render_markdown(report)
+        self.assertIn("| Repository | Health | Pieces | CI | PRs |", page)
+        self.assertIn("](https://example.test/o/demo) | ok | 100% | passing |", page)
+        self.assertNotIn("Release", page)
+        self.assertNotIn("Tier", page)
+        self.assertNotIn("Audit", page)
 
 
 NOW = datetime(2026, 12, 11, 12, 0, tzinfo=timezone.utc)
@@ -210,115 +225,6 @@ class Pieces(unittest.TestCase):
         self.assertTrue(sweep._is_test("test-smoke.js"))
         self.assertFalse(sweep._is_test("src/latest.ts"))
         self.assertFalse(sweep._is_test("test.html"))
-
-
-REPORT = """RELEASE: BLOCKED
-
-## In one line
-Three depots are drawn in the wrong place.
-
-## Release gate
-| Item | Department | Result | Evidence |
-| --- | --- | --- | --- |
-| Gate | Development | pass | `bash .factory/check.sh` exits 0 |
-| Spatial correctness | Spatial | **fail** | geo.depots: lat-lon-swapped 3 \\| of 41 |
-| Design | design | PASS | design.home.a11y |
-| Live | Platform | maybe | not checked |
-| README | Somebody else | n/a | a library |
-| not a row |
-
-## Critical path
-| Step | Owner | Result | Why |
-| --- | --- | --- | --- |
-| 1 | you | fail | this table is not the gate |
-"""
-
-
-class Release(unittest.TestCase):
-    DEPARTMENTS = sweep.load_departments()
-
-    def test_the_verdict_and_the_gate_rows_are_read(self) -> None:
-        parsed = sweep.parse_pm_report(REPORT, self.DEPARTMENTS)
-        self.assertEqual(parsed["verdict"], "blocked")
-        self.assertEqual(
-            [(g["item"], g["department"], g["result"]) for g in parsed["gate"]],
-            [
-                ("Gate", "dev", "pass"),
-                ("Spatial correctness", "geo", "fail"),
-                ("Design", "design", "pass"),
-                ("Live", "site", "unknown"),
-                ("README", None, "n/a"),
-            ],
-        )
-        self.assertIn("lat-lon-swapped 3", parsed["gate"][1]["evidence"])
-
-    def test_a_numbered_table_and_windows_line_endings_read_the_same(self) -> None:
-        numbered = "RELEASE: READY\r\n\r\n## Release gate\r\n| # | Item | Department | Result | Evidence |\r\n| --- | --- | --- | --- | --- |\r\n| 1 | Gate | dev | pass | exit 0 |\r\n"
-        parsed = sweep.parse_pm_report(numbered, self.DEPARTMENTS)
-        self.assertEqual((parsed["verdict"], parsed["gate"]), ("ready", [{"item": "Gate", "department": "dev", "result": "pass", "evidence": "exit 0"}]))
-
-    def test_a_report_without_a_verdict_line_is_not_a_report(self) -> None:
-        self.assertIsNone(sweep.parse_pm_report("Road to production\n\nRELEASE: READY\n", self.DEPARTMENTS))
-        self.assertIsNone(sweep.parse_pm_report("", self.DEPARTMENTS))
-
-    def test_long_evidence_is_cut(self) -> None:
-        body = "RELEASE: BLOCKED\n## Release gate\n| Gate | dev | fail | " + "x" * 900 + " |\n"
-        self.assertEqual(len(sweep.parse_pm_report(body, self.DEPARTMENTS)["gate"][0]["evidence"]), sweep.EVIDENCE_LIMIT)
-
-    def test_the_issue_gives_the_age_and_the_link(self) -> None:
-        issue = {"body": REPORT, "updated_at": "2026-12-09T05:45:00Z", "html_url": "https://example.test/o/demo/issues/7"}
-        release = sweep.release_from_issue(issue, self.DEPARTMENTS, NOW)
-        self.assertEqual((release["verdict"], release["age_days"], release["url"]), ("blocked", 2, "https://example.test/o/demo/issues/7"))
-        self.assertEqual(sweep.release_from_issue({"body": "hello"}, self.DEPARTMENTS, NOW)["verdict"], "unreadable")
-
-    def test_the_report_reaches_the_page_and_nothing_is_graded(self) -> None:
-        repo = active(tier="active")
-        repo.pieces = sweep.build_pieces(repo, FULL)
-        repo.release = sweep.release_from_issue({"body": REPORT, "updated_at": "2026-12-09T05:45:00Z", "html_url": "https://example.test/7"}, self.DEPARTMENTS, NOW)
-        repo.health, repo.reasons = sweep.derive_health(repo)
-        page = sweep.render_markdown(sweep.build_report("o", [repo], NOW))
-        self.assertIn("| active | ok | blocked (2026-12-09) | 100% |", page)
-        self.assertIn("**demo**: [blocked](https://example.test/7), 2 of 5 items pass", page)
-        self.assertIn("- Spatial correctness (geo): fail. geo.depots: lat-lon-swapped 3", page)
-        self.assertIn("- Live (site): unknown. not checked", page)
-        self.assertNotIn("this table is not the gate", page)
-        self.assertNotIn("Audit", page)
-
-    def test_a_project_without_a_report_says_so(self) -> None:
-        page = sweep.render_markdown(sweep.build_report("o", [active()], NOW))
-        self.assertIn("| resting | unknown | no report |", page)
-
-
-class Tiers(unittest.TestCase):
-    def test_the_topic_decides_the_tier(self) -> None:
-        self.assertEqual(sweep.tier_of(["maps", "factory-active"]), "active")
-        self.assertEqual(sweep.tier_of(["maps"]), "resting")
-        self.assertEqual(sweep.tier_of(None), "resting")
-
-    def test_the_cap_comes_from_the_portfolio_file(self) -> None:
-        import tempfile
-        from pathlib import Path
-
-        self.assertEqual(sweep.load_max_active(), 3)
-        with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder, "portfolio.json")
-            path.write_text('{"max_active": 5}', encoding="utf-8")
-            self.assertEqual(sweep.load_max_active(path), 5)
-            path.write_text('{"max_active": "many"}', encoding="utf-8")
-            self.assertEqual(sweep.load_max_active(path), sweep.DEFAULT_MAX_ACTIVE)
-            self.assertEqual(sweep.load_max_active(Path(folder, "missing.json")), sweep.DEFAULT_MAX_ACTIVE)
-
-    def test_under_the_cap_is_a_plain_count(self) -> None:
-        report = sweep.build_report("o", [status(name="a", tier="active"), status(name="b")], NOW, max_active=3)
-        self.assertEqual((report["totals"]["active"], report["totals"]["over_cap"]), (1, False))
-        self.assertIn("1 active of at most 3.", sweep.render_markdown(report))
-
-    def test_over_the_cap_is_said_first_and_plainly(self) -> None:
-        repos = [status(name=n, tier="active") for n in "abcd"]
-        report = sweep.build_report("o", repos, NOW, max_active=3)
-        self.assertTrue(report["totals"]["over_cap"])
-        self.assertIn("**4 projects are active and the cap is 3.**", sweep.render_markdown(report).splitlines()[2])
-
 
 
 class Trend(unittest.TestCase):

@@ -1,5 +1,5 @@
 // The evals results file: one JSON document per run, written by the check tools in
-// evals/bin and read by the project-manager run, the dashboard and people.
+// evals/bin and read by the project-manager agent, the dashboard and people.
 // Shape (schema "factory-evals/1"):
 //   { schema, project, commit, generated_at, checks: [Check] }
 //   Check = { id, department, kind, status, value, threshold, evidence }

@@ -8,17 +8,15 @@ name: status
 # repositories only (the users/<owner>/repos endpoint). Private ones are left out on
 # purpose: their names, issue titles and CI state would be published.
 #
-# The sweep counts and copies; it grades nothing. Each project's one judgement is its project
-# manager's "Road to production" report, whose verdict and gate table the sweep copies in.
+# The sweep counts; it grades nothing.
 
 on:
   schedule:
-    # Once a day, an hour before the daily portfolio check reads the result
-    # (prompts/orchestrate.md); run it by hand for anything sooner.
+    # Once a day; run it by hand for anything sooner.
     - cron: "17 3 * * *"
   workflow_dispatch:
   pull_request:
-    paths: ["status/**", "evals/lib/departments.json", "brain/portfolio.json", ".github/workflows/status.yml"]
+    paths: ["status/**", "evals/lib/departments.json", ".github/workflows/status.yml"]
 
 permissions: {}
 

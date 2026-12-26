@@ -2,9 +2,8 @@
 
 Writes four JSON files of flat rows: ``projects.json`` (one row per project),
 ``actions.json`` (what waits for the owner), ``weekly.json`` (commits per week) and
-``departments.json`` (each project manager's release gate, one row per item). No
-network: it only reshapes. Nothing here judges: the gate results are the project
-manager's, copied by the sweep from its "Road to production" report.
+``departments.json`` (the pieces each project has, one row per department). No
+network: it only reshapes. Nothing here judges: the rows are the sweep's counts.
 
 Usage::
 
@@ -26,16 +25,9 @@ DEPARTMENTS: tuple[str, ...] = tuple(
         (Path(__file__).resolve().parent.parent / "evals" / "lib" / "departments.json").read_text(encoding="utf-8")
     )["departments"]
 )
-GATE_ORDER: tuple[str, ...] = ("fail", "unknown", "pass", "n/a")
-REPORT_FRESH_DAYS = 7
 LEVELS: tuple[str, ...] = ("Prototype", "Gated", "Connected", "Live", "Maintained")
 LIVE_WITHIN_DAYS = 90
 OLD_PR_AFTER_DAYS = 14
-
-
-def worst(results: list[str]) -> str:
-    """The result that decides a department: a fail outranks an unknown, which outranks a pass. Empty for none."""
-    return min(results, key=GATE_ORDER.index) if results else ""
 
 
 def parse_time(value: str) -> datetime:
@@ -46,8 +38,8 @@ def level_requirements(repo: dict[str, Any], now: datetime) -> list[list[tuple[s
     """What each level above Prototype asks for, in order, as (requirement, met) pairs.
 
     A level is a rung, not a grade: it says how far a project is along the road every
-    project takes (checked on every change, built by the factory, in front of readers,
-    looked after), and what the next rung needs.
+    project takes (checked on every change, connected to the factory's gate and reviewer,
+    in front of readers, looked after), and what the next rung needs.
     """
     card = (repo.get("pieces") or {}).get("departments", {})
 
@@ -57,9 +49,6 @@ def level_requirements(repo: dict[str, Any], now: datetime) -> list[list[tuple[s
     delivery = repo.get("delivery") or {}
     last_deploy = delivery.get("last_deploy_at")
     deployed = bool(last_deploy) and now - parse_time(last_deploy) <= timedelta(days=LIVE_WITHIN_DAYS)
-    release = repo.get("release") or {}
-    age = release.get("age_days")
-    results = [row["result"] for row in release.get("gate", [])]
     return [
         [
             ("its own CI workflow", has("site", "own CI workflow")),
@@ -77,8 +66,6 @@ def level_requirements(repo: dict[str, Any], now: datetime) -> list[list[tuple[s
         [
             ("automated dependency updates", has("site", "dependency updates automated")),
             (f"no pull request open over {OLD_PR_AFTER_DAYS} days", (repo.get("oldest_pr_days") or 0) <= OLD_PR_AFTER_DAYS),
-            (f"a project manager's report from the last {REPORT_FRESH_DAYS} days", age is not None and age <= REPORT_FRESH_DAYS),
-            ("no release gate item failing", bool(results) and "fail" not in results),
         ],
     ]
 
@@ -108,13 +95,10 @@ def build(report: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
         name = repo["name"]
         level, lacking = level_of(level_requirements(repo, now))
         delivery = repo.get("delivery") or {}
-        labels = repo.get("factory_labels") or {}
-        release = repo.get("release") or {}
-        gate = release.get("gate") or []
+        card = (repo["pieces"] or {}).get("departments", {})
         row: dict[str, Any] = {
             "name": name,
             "visibility": repo["visibility"],
-            "tier": repo.get("tier") or "resting",
             "what": repo.get("description") or "",
             "url": repo["url"],
             "live_url": repo.get("live_url") or repo.get("homepage") or "",
@@ -134,20 +118,13 @@ def build(report: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
             "run_fail_pct": None if delivery.get("run_fail_rate") is None else round(100 * delivery["run_fail_rate"]),
             "open_prs": repo.get("open_prs") or 0,
             "oldest_pr_days": repo.get("oldest_pr_days"),
-            "proposals": labels.get("proposal", 0),
-            "approved": labels.get("ready-for-agent", 0),
-            "release": release.get("verdict") or "",
-            "release_updated_at": release.get("updated_at") or "",
-            "release_url": release.get("url") or "",
-            "gate_passed": sum(1 for g in gate if g["result"] == "pass"),
-            "gate_items": len(gate),
-            "blockers": " | ".join(g["item"] for g in gate if g["result"] in ("fail", "unknown")),
             "swept_at": report["generated_at"],
         }
+        # One column per department: the share of its pieces that are there, None where it has none to count.
         for department in DEPARTMENTS:
-            row[department] = worst([g["result"] for g in gate if g["department"] == department])
-        for g in gate:
-            departments.append({"project": name, "department": g["department"] or "", "item": g["item"], "result": g["result"], "evidence": g["evidence"]})
+            row[department] = card[department]["score"] if department in card else None
+        for department, counted in card.items():
+            departments.append({"project": name, "department": department, "have": counted["have"], "of": counted["of"], "score": counted["score"], "missing": " | ".join(counted["missing"])})
         projects.append(row)
 
         buckets = repo.get("commits_weekly") or []
@@ -167,8 +144,6 @@ def build(report: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
             old = pull["age_days"] > OLD_PR_AFTER_DAYS
             draft = " (draft)" if pull.get("draft") else ""
             act("Pull request", pull["title"] + draft, f"Open {pull['age_days']} days" + (": review, merge or close" if old else ""), pull["url"], pull["age_days"], 2 if old else 3)
-        if labels.get("proposal"):
-            act("Proposals", f"{labels['proposal']} proposals to approve or close", "Label one ready-for-agent to have it built", f"{repo['url']}/issues?q=is%3Aopen+label%3Aproposal", None, 4)
 
     actions.sort(key=lambda a: (a["rank"], -(a["age_days"] or 0), a["project"]))
     projects.sort(key=lambda p: (p["level"], p["name"]))

@@ -1,11 +1,11 @@
 name: curate
 
 # Runs in the factory repository itself, once a week. Reads the week in every repo
-# listed in brain/projects.txt (lessons, run and review comments, owner comments,
+# listed in brain/projects.txt (lessons, review comments, owner comments,
 # outcomes, cost lines), has an agent write a dated digest and rewrite the playbooks,
 # and opens one pull request that may touch brain/playbooks/ and brain/digests/ only.
-# Same split as build.yml: the agent's job holds a read-only token; a clean job checks
-# the patch's paths and publishes.
+# The agent's job holds a read-only token; a clean job checks the patch's paths and
+# publishes.
 
 on:
   schedule:
@@ -54,7 +54,7 @@ jobs:
             echo "Digest file to write: brain/digests/$week.md"
           } > "$wk/INDEX.md"
 
-          markers='<!-- factory-(run|review) -->'
+          markers='<!-- factory-review -->'
           humans='["OWNER","MEMBER","COLLABORATOR"]'
 
           grep -vE '^[[:space:]]*(#|$)' brain/projects.txt | tr -d '\r' | while IFS= read -r repo; do

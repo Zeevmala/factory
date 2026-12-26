@@ -64,9 +64,9 @@ function Set-FactorySlug {
         [Parameter(Mandatory)][string]$Slug,
         [Parameter(Mandatory)][string]$Tag
     )
-    $buildPath = Join-Path $Root '.github/workflows/build.yml'
-    $match = [regex]::Match((Get-Content -LiteralPath $buildPath -Raw), '(?m)^\s*FACTORY_REPO:\s*(\S+)\s*$')
-    if (-not $match.Success) { throw "FACTORY_REPO not found in $buildPath." }
+    $reviewPath = Join-Path $Root '.github/workflows/review.yml'
+    $match = [regex]::Match((Get-Content -LiteralPath $reviewPath -Raw), '(?m)^\s*FACTORY_REPO:\s*(\S+)\s*$')
+    if (-not $match.Success) { throw "FACTORY_REPO not found in $reviewPath." }
     $current = $match.Groups[1].Value
     $utf8 = [System.Text.UTF8Encoding]::new($false)
 
@@ -113,7 +113,7 @@ try {
     if ($LASTEXITCODE -ne 0) {
         Invoke-Native gh @(
             'repo', 'create', $slug, '--public', '--source', '.', '--remote', 'origin', '--push',
-            '--description', 'Design-gated software factory: reusable GitHub Actions workflows, prompts and gate profiles'
+            '--description', 'Shared toolkit for my projects: gate profiles, a pull-request reviewer, the Cartowolf design system, a brain, evals and a status sweep'
         ) | Out-Null
         Write-Host "  + created https://github.com/$slug"
     }

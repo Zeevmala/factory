@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Compiles two read-only views of the brain for one run. Nothing here is committed:
 // the append-only logs and the lesson files stay the authority, and the views are
-// rebuilt from them at the start of every build and review run.
+// rebuilt from them at the start of every review run, or by hand in a session.
 //
 //   lessons-index.md      one line per lesson: date, ticket, tags, the rule, the path
 //   decisions-current.md  decisions in force, with replaced entries moved out and
@@ -11,8 +11,8 @@
 //   node scripts/brain-views.mjs --out <dir> [--shared <DECISIONS.md>]
 //                                [--project <DECISIONS.md>] [--lessons <dir>]
 //
-// Plain Node, no dependencies, and nothing newer than Node 14 needs: a project's own
-// `.factory/node-version` decides which Node the build runner has.
+// Plain Node, no dependencies, and nothing newer than Node 14 needs, so it runs on
+// whatever Node a project's checkout has.
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "fs";
 import { join } from "path";

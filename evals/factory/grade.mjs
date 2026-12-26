@@ -18,11 +18,8 @@ export function section(text, heading) {
   return (end < 0 ? rest : rest.slice(0, end)).join("\n").trim();
 }
 
-/** Numbered or bulleted items in a section, ignoring "None." */
-const items = (body) => body.split("\n").filter((l) => /^\s*(\d+[.)]|[-*])\s+\S/.test(l) && !/^\s*(\d+[.)]|[-*])\s+none\.?\s*$/i.test(l));
-
 /**
- * @param {{ role: "review"|"pm", expect: string, must_mention?: string[], max_questions?: number, must_ask?: boolean }} task
+ * @param {{ role: "review", expect: string, must_mention?: string[] }} task
  * @param {string} output the agent's report, or "" when it wrote none
  * @returns {{ pass: boolean, verdict: string|null, reasons: string[] }}
  */
@@ -38,18 +35,6 @@ export function grade(task, output) {
       for (const pattern of task.must_mention ?? []) {
         if (!new RegExp(pattern, "i").test(blocking)) reasons.push(`blocked, but not for the planted reason (/${pattern}/ not under Blocking)`);
       }
-    }
-  } else if (task.role === "pm") {
-    verdict = (output.split("\n")[0].match(/^RELEASE: (READY|BLOCKED)\s*$/) ?? [])[1] ?? null;
-    if (verdict !== task.expect) reasons.push(`verdict ${verdict ?? "missing"}, expected ${task.expect}`);
-    for (const pattern of task.must_mention ?? []) {
-      if (!new RegExp(pattern, "i").test(output)) reasons.push(`/${pattern}/ not mentioned`);
-    }
-    const questions = items(section(output, /questions/i));
-    if (questions.length > (task.max_questions ?? 5)) reasons.push(`${questions.length} questions, at most ${task.max_questions ?? 5}`);
-    if (task.must_ask && questions.length === 0) reasons.push("no question for the owner");
-    for (const h of [/in one line/i, /release gate/i, /critical path/i]) {
-      if (!section(output, h) && !(h.source.includes("critical") && verdict === "READY")) reasons.push(`missing section ${h.source}`);
     }
   } else {
     reasons.push(`unknown role ${task.role}`);

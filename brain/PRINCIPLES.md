@@ -1,6 +1,6 @@
 # Principles
 
-How you decide. A run that faces a choice the ticket and the design do not settle applies these, and says which one it applied. A run that thinks a principle is wrong for the case writes a question to `.factory-run/BLOCKED.md` instead of ignoring it.
+How you decide. A run that faces a choice the ticket and the design do not settle applies these, and says which one it applied. A run that thinks a principle is wrong for the case asks the owner instead of ignoring it.
 
 ## Order of concerns
 

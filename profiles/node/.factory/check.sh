@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The gate. The factory runs the default branch's copy of this file after every
-# build, on a runner with a read-only token. Exit non-zero to fail the run.
+# The gate. A session runs this before it opens a pull request, and the project's
+# own CI can call it. Exit non-zero to fail.
 # Keep it deterministic: no live Firebase, Mapbox or other network calls.
 set -euo pipefail
 export CI=true

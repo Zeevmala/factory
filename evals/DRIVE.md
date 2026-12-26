@@ -90,8 +90,8 @@ Matchers: `eq`, `gt`, `gte`, `lt`, `lte`, `between [a,b]`, `match` (regex), `len
 
 ## Where scenarios live
 
-- `.factory/scenarios/`: the owner's. Protected like the rest of `.factory/`; a build run can't
-  change them, so they stay a fixed check on its work.
+- `.factory/scenarios/`: the owner's. Like the rest of `.factory/`, a session asks before it
+  changes them, so they stay a fixed check on its work.
 - `scenarios/`: the agent's own, added while it works on a change. Run with
   `--kind capability --prefix qa.drive-own`, so they report but don't block until the owner moves one
   into `.factory/scenarios/`.

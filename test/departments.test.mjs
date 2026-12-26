@@ -64,9 +64,29 @@ test("no prompt, playbook or status script names a department of the retired gra
   for (const file of files) assert.doesNotMatch(read(file), retired, file);
 });
 
-test("only the project manager is told to judge; the portfolio check is told not to", () => {
-  const portfolio = read("prompts/orchestrate.md");
-  assert.match(portfolio, /You grade nothing/);
-  assert.doesNotMatch(portfolio, /Grade the|A to F|Run the gate\./);
-  assert.match(read("prompts/pm.md"), /You are the only one who judges this project/);
+test("only the project manager is told to judge, on request, and it does not build", () => {
+  const playbook = read("brain/playbooks/pm.md");
+  assert.match(playbook, /The project manager is the only one who judges a project/);
+  assert.match(playbook, /nothing judges on a schedule/);
+  const agent = read("caller/.claude/agents/project-manager.md");
+  assert.match(agent, /You judge; you do not build\./);
+  assert.match(agent, /brain\/playbooks\/pm\.md/);
+  assert.doesNotMatch(read("status/sweep.py") + read("status/dashboard.py"), /RELEASE: |parse_pm_report|release_from_issue/);
+});
+
+test("nothing that stays points at the removed build line", () => {
+  const gone = /build\.yml|pm\.yml|drift\.yml|prompts\/(build|pm|drift|orchestrate)\.md|tier\.sh|portfolio\.json|factory-active|ready-for-agent|pm-report/;
+  const workflows = readdirSync(join(root, ".github/workflows")).map((f) => `.github/workflows/${f}`);
+  assert.deepEqual(workflows.sort(), ["brain", "curate", "design", "evals-tools", "evals", "lab", "review", "status"].map((n) => `.github/workflows/${n}.yml`).sort());
+  const files = [
+    ...workflows,
+    ...readdirSync(join(root, "prompts")).map((f) => `prompts/${f}`),
+    ...readdirSync(join(root, "brain/playbooks")).map((f) => `brain/playbooks/${f}`),
+    "caller/.github/workflows/factory.yml", "caller/CLAUDE.factory.md", "caller/docs/teams.md", "caller/.claude/agents/project-manager.md",
+    "status/sweep.py", "status/dashboard.py", "evals/README.md", "brain/README.md", "Add-FactoryRepo.ps1", "Deploy-Factory.ps1",
+  ];
+  for (const file of files) assert.doesNotMatch(read(file), gone, file);
+  // The README names the old build workflow once, in the rollout note that says what breaks.
+  assert.doesNotMatch(read("README.md").replace(/\*\*Rollout order[^\n]*/, ""), gone, "README.md");
+  assert.doesNotMatch(read("caller/.github/workflows/factory.yml"), /schedule:|issues:\n\s+types|workflow_dispatch/);
 });

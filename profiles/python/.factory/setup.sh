@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs once before the agent starts. Install what the gate needs; nothing else.
+# Run once in a fresh checkout, before the gate. Install what the gate needs; nothing else.
 # Heavy extras (GPU wheels, full training stacks) do not belong here: the gate
 # runs on a CPU runner and should exercise logic on small fixtures.
 set -euo pipefail

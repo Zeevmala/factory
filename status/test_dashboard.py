@@ -1,4 +1,4 @@
-"""Tests for the dashboard rows: the level ladder, the action queue and the release gate rows."""
+"""Tests for the dashboard rows: the level ladder, the action queue and the pieces by department."""
 
 from __future__ import annotations
 
@@ -9,20 +9,6 @@ from typing import Any
 import dashboard
 
 NOW = datetime(2026, 12, 11, 12, 0, tzinfo=timezone.utc)
-RELEASE = {
-    "verdict": "blocked",
-    "updated_at": "2026-12-10T05:45:00Z",
-    "age_days": 1,
-    "url": "https://example.test/o/demo/issues/7",
-    "gate": [
-        {"item": "Gate", "department": "dev", "result": "pass", "evidence": "exit 0"},
-        {"item": "Spatial correctness", "department": "geo", "result": "unknown", "evidence": "no geo. evals"},
-        {"item": "Live", "department": "site", "result": "pass", "evidence": "200"},
-        {"item": "README", "department": "pm", "result": "n/a", "evidence": "a library"},
-    ],
-}
-
-
 def pieces(**missing: list[str]) -> dict[str, Any]:
     names = ("pm", "dev", "qa", "site")
     return {"score": 80, "departments": {n: {"score": 100, "have": 1, "of": 1, "missing": missing.get(n, [])} for n in names}}
@@ -34,7 +20,6 @@ def repo(**overrides: Any) -> dict[str, Any]:
         "full_name": "o/demo",
         "url": "https://example.test/o/demo",
         "visibility": "public",
-        "tier": "active",
         "health": "ok",
         "ci": "passing",
         "pieces": pieces(),
@@ -45,7 +30,6 @@ def repo(**overrides: Any) -> dict[str, Any]:
         "workflows": [],
         "factory_labels": {},
         "oldest_pr_days": None,
-        "release": RELEASE,
     }
     base.update(overrides)
     return base
@@ -78,22 +62,23 @@ class Levels(unittest.TestCase):
     def test_an_old_deploy_is_not_live(self) -> None:
         self.assertEqual(level(repo(delivery={"last_deploy_at": "2026-06-01T00:00:00Z"}))[0], 2)
 
-    def test_a_failing_gate_item_keeps_a_live_project_from_maintained(self) -> None:
-        failing = {**RELEASE, "gate": [{"item": "Live", "department": "site", "result": "fail", "evidence": "x"}]}
-        self.assertEqual(level(repo(release=failing)), (3, ["no release gate item failing"]))
+    def test_an_old_pull_request_keeps_a_live_project_from_maintained(self) -> None:
+        self.assertEqual(level(repo(oldest_pr_days=30)), (3, ["no pull request open over 14 days"]))
 
-    def test_an_old_report_keeps_a_live_project_from_maintained(self) -> None:
-        self.assertEqual(level(repo(release={**RELEASE, "age_days": 30})), (3, ["a project manager's report from the last 7 days"]))
+    def test_no_dependency_updates_keeps_a_live_project_from_maintained(self) -> None:
+        got = level(repo(pieces=pieces(site=["dependency updates automated"])))
+        self.assertEqual(got, (3, ["automated dependency updates"]))
 
-    def test_no_report_cannot_be_maintained(self) -> None:
-        self.assertEqual(level(repo(release=None))[0], 3)
+    def test_a_release_report_is_not_asked_for(self) -> None:
+        names = [name for rung in dashboard.level_requirements(repo(), NOW) for name, _ in rung]
+        self.assertFalse([n for n in names if "report" in n or "release gate" in n])
 
 
 class Rows(unittest.TestCase):
     def report(self, *repos: dict[str, Any]) -> dict[str, Any]:
         return {"generated_at": "2026-12-11T12:00:00Z", "owner": "o", "repositories": list(repos)}
 
-    def test_red_ci_comes_first_then_old_pull_requests_then_proposals(self) -> None:
+    def test_red_ci_comes_first_then_what_waits_then_old_pull_requests(self) -> None:
         r = repo(
             ci="failing",
             workflows=[{"name": "CI", "conclusion": "failure", "url": "https://example.test/run"}],
@@ -101,12 +86,12 @@ class Rows(unittest.TestCase):
                 {"number": 1, "title": "new", "age_days": 2, "url": "u1"},
                 {"number": 2, "title": "old", "age_days": 30, "url": "u2", "draft": True},
             ],
-            factory_labels={"proposal": 3},
+            needs_owner=[{"number": 9, "title": "blocked", "kind": "pr", "labels": ["review-block"], "url": "u9"}],
+            factory_labels={"review-block": 1},
         )
         kinds = [(a["kind"], a["title"]) for a in dashboard.build(self.report(r))["actions"]]
-        self.assertEqual(kinds[0][0], "Red CI")
-        self.assertEqual([k for k, _ in kinds[1:]], ["Pull request", "Pull request", "Proposals"])
-        self.assertEqual(kinds[1][1], "old (draft)")
+        self.assertEqual([k for k, _ in kinds], ["Red CI", "Needs you", "Pull request", "Pull request"])
+        self.assertEqual(kinds[2][1], "old (draft)")
 
     def test_the_sweeps_live_url_is_the_projects_link(self) -> None:
         rows = dashboard.build(self.report(repo(live_url="https://site.test/")))
@@ -120,23 +105,18 @@ class Rows(unittest.TestCase):
         weeks = dashboard.build(self.report(repo()))["weekly"]
         self.assertEqual([(w["week_ending"], w["commits"]) for w in weeks], [("2026-11-27", 0), ("2026-12-04", 2), ("2026-12-11", 1)])
 
-    def test_a_project_row_carries_the_managers_verdict_by_department(self) -> None:
+    def test_a_project_row_carries_each_departments_share_of_pieces(self) -> None:
         row = dashboard.build(self.report(repo()))["projects"][0]
-        self.assertEqual((row["tier"], row["release"], row["gate_passed"], row["gate_items"]), ("active", "blocked", 2, 4))
-        self.assertEqual(row["blockers"], "Spatial correctness")
-        self.assertEqual({d: row[d] for d in dashboard.DEPARTMENTS}, {"pm": "n/a", "dev": "pass", "qa": "", "data": "", "geo": "unknown", "design": "", "site": "pass", "ml": ""})
-        self.assertNotIn("overall", row)
+        self.assertEqual({d: row[d] for d in dashboard.DEPARTMENTS}, {"pm": 100, "dev": 100, "qa": 100, "data": None, "geo": None, "design": None, "site": 100, "ml": None})
+        for gone in ("tier", "release", "gate_items", "blockers", "proposals", "approved", "overall"):
+            self.assertNotIn(gone, row)
 
-    def test_every_gate_item_is_a_department_row_and_a_fail_decides_its_department(self) -> None:
-        release = {**RELEASE, "gate": RELEASE["gate"] + [{"item": "CI", "department": "site", "result": "fail", "evidence": "red"}]}
-        rows = dashboard.build(self.report(repo(release=release)))
-        self.assertEqual(len(rows["departments"]), 5)
-        self.assertEqual(rows["departments"][1], {"project": "demo", "department": "geo", "item": "Spatial correctness", "result": "unknown", "evidence": "no geo. evals"})
-        self.assertEqual(rows["projects"][0]["site"], "fail")
-
-    def test_a_project_without_a_report_has_empty_gate_columns(self) -> None:
-        rows = dashboard.build(self.report(repo(release=None, tier="resting")))
-        self.assertEqual((rows["projects"][0]["release"], rows["projects"][0]["gate_items"], rows["departments"]), ("", 0, []))
+    def test_every_counted_department_is_a_row_that_names_what_is_missing(self) -> None:
+        card = pieces(qa=["caller workflow", "evals .factory/evals.sh"])
+        card["departments"]["qa"].update(score=60, have=3, of=5)
+        rows = dashboard.build(self.report(repo(pieces=card)))["departments"]
+        self.assertEqual([r["department"] for r in rows], ["pm", "dev", "qa", "site"])
+        self.assertEqual(rows[2], {"project": "demo", "department": "qa", "have": 3, "of": 5, "score": 60, "missing": "caller workflow | evals .factory/evals.sh"})
 
 
 if __name__ == "__main__":

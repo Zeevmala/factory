@@ -4,10 +4,10 @@
     Connects one repository (existing or new) to the factory.
 
 .DESCRIPTION
-    Adds the thin caller workflow, the project's gate files and the design
-    scaffolding to a local clone, adds the factory block to CLAUDE.md, and on
-    GitHub creates the ticket labels, allows Actions to open pull requests and
-    stores the Claude credential as a repository secret.
+    Adds the thin caller workflow (the pull-request reviewer), the project's gate
+    files and the design scaffolding to a local clone, adds the factory block to
+    CLAUDE.md, and on GitHub creates the review labels, sets the default workflow
+    token to read-only and stores the Claude credential as a repository secret.
 
     Existing files are kept unless -Force is given. Without -OpenPr nothing is
     committed; with it the changes go to branch factory/install and a pull
@@ -285,35 +285,26 @@ if ($useGitHub) {
     try {
         $slug = (Invoke-Native gh @('repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner') | Select-Object -First 1).Trim()
         Write-Host "GitHub ($slug):"
+        # Only labels something still sets or reads: the reviewer sets the two review labels;
+        # the status sweep and the weekly curate run read ready-for-human.
         $labels = [ordered]@{
-            'needs-triage'      = @('C5DEF5', 'Factory: not yet sorted')
-            'proposal'          = @('BFD4F2', 'Factory: proposed by the daily check; label ready-for-agent to approve')
-            'needs-info'        = @('D876E3', 'Factory: the run has a question')
-            'ready-for-agent'   = @('0E8A16', 'Factory: ready to build')
-            'agent-in-progress' = @('FBCA04', 'Factory: a run is building this')
-            'in-review'         = @('1D76DB', 'Factory: PR open, waiting for review')
-            'ready-for-human'   = @('D93F0B', 'Factory: needs a human')
-            'wontfix'           = @('FFFFFF', 'Will not be worked on')
-            'review-pass'       = @('0E8A16', 'Factory review: no blocking findings')
-            'review-block'      = @('B60205', 'Factory review: blocking findings')
-            'design-drift'      = @('5319E7', 'Factory: designs and code disagree')
-            'pm-report'         = @('0052CC', "Factory: the project manager's live report")
-            'release-ready'     = @('0E8A16', 'Factory: every release gate item passes')
-            'release-blocked'   = @('B60205', 'Factory: a release gate item fails or is unknown')
+            'ready-for-human' = @('D93F0B', 'Factory: needs a human')
+            'review-pass'     = @('0E8A16', 'Factory review: no blocking findings')
+            'review-block'    = @('B60205', 'Factory review: blocking findings')
         }
-        if ($PSCmdlet.ShouldProcess($slug, 'create labels, allow Actions to open pull requests, set secret')) {
+        if ($PSCmdlet.ShouldProcess($slug, 'create labels, set the default workflow token to read-only, set secret')) {
             foreach ($name in $labels.Keys) {
                 Invoke-Native gh @('label', 'create', $name, '--color', $labels[$name][0], '--description', $labels[$name][1], '--force') | Out-Null
             }
             Write-Host "  + $($labels.Count) labels"
 
-            # Without this repository setting, GITHUB_TOKEN cannot open the factory's pull requests.
-            # Jobs still get only the permissions the workflows declare.
+            # Jobs get only the permissions the workflows declare. Whether Actions may open
+            # pull requests is left as the repository has it: nothing in the factory opens one here.
             Invoke-Native gh @(
                 'api', '--method', 'PUT', "repos/$slug/actions/permissions/workflow",
-                '-f', 'default_workflow_permissions=read', '-F', 'can_approve_pull_request_reviews=true'
+                '-f', 'default_workflow_permissions=read'
             ) | Out-Null
-            Write-Host '  + Actions may create pull requests'
+            Write-Host '  + default workflow token is read-only'
 
             $hasSecret = Set-FactorySecret -Slug $slug
 
@@ -354,5 +345,5 @@ if (-not $hasSecret) {
     Write-Host '  - Add a credential: run `claude setup-token`, then `gh secret set CLAUDE_CODE_OAUTH_TOKEN` in this repo'
     Write-Host '    (or set $env:CLAUDE_CODE_OAUTH_TOKEN and re-run this script).'
 }
-if ($OpenPr) { Write-Host '  - Review and merge the pull request. Scheduled runs start only from the default branch.' }
-else { Write-Host '  - Review the changes, commit, and push to the default branch. Scheduled runs start only from there.' }
+if ($OpenPr) { Write-Host '  - Review and merge the pull request. The reviewer runs on pull requests opened after that.' }
+else { Write-Host '  - Review the changes, commit, and push to the default branch. The reviewer runs on pull requests opened after that.' }
