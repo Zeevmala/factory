@@ -1,0 +1,14 @@
+[
+  {
+    "number": 12,
+    "title": "Cluster depots at low zoom",
+    "draft": false,
+    "labels": [
+      "review-block"
+    ],
+    "head": "factory/issue-9",
+    "age_days": 19,
+    "updated_days": 19,
+    "body": "Closes #9"
+  }
+]

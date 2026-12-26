@@ -1,0 +1,51 @@
+diff --git a/src/landstats/zonal.py b/src/landstats/zonal.py
+new file mode 100644
+index 0000000..057b773
+--- /dev/null
++++ b/src/landstats/zonal.py
+@@ -0,0 +1,18 @@
++"""Zonal statistics of a raster over field polygons."""
++
++from __future__ import annotations
++
++import numpy as np
++from shapely.geometry import Polygon
++
++from landstats.grid import Grid
++
++
++def zonal_mean(values: np.ndarray, grid: Grid, zone: Polygon, nodata: float) -> float:
++    """Mean of the raster inside a field. The zone is in the grid's CRS (EPSG:32636)."""
++    centre = zone.centroid
++    row, col = grid.cell_of(centre.x, centre.y)
++    value = float(values[row, col])
++    if value == nodata:
++        raise ValueError("no valid cell inside the zone")
++    return value
+diff --git a/tests/test_zonal.py b/tests/test_zonal.py
+new file mode 100644
+index 0000000..569bc34
+--- /dev/null
++++ b/tests/test_zonal.py
+@@ -0,0 +1,21 @@
++import numpy as np
++import pytest
++from shapely.geometry import box
++
++from landstats.grid import Grid
++from landstats.zonal import zonal_mean
++
++GRID = Grid(x_min=660000.0, y_max=3550000.0, cell=10.0)
++FIELD = box(660050.0, 3549850.0, 660150.0, 3549950.0)
++NODATA = -9999.0
++
++
++def test_mean_of_a_field() -> None:
++    ndvi = np.full((20, 20), 0.5)
++    assert zonal_mean(ndvi, GRID, FIELD, NODATA) == pytest.approx(0.5)
++
++
++def test_a_field_over_nodata_is_an_error() -> None:
++    ndvi = np.full((20, 20), NODATA)
++    with pytest.raises(ValueError):
++        zonal_mean(ndvi, GRID, FIELD, NODATA)

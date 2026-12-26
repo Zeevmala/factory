@@ -1,0 +1,4 @@
+{"type":"FeatureCollection","features":[
+{"type":"Feature","properties":{"name":"Jaffa"},"geometry":{"type":"Point","coordinates":[34.7520,32.0540]}},
+{"type":"Feature","properties":{"name":"Haifa"},"geometry":{"type":"Point","coordinates":[34.9896,32.7940]}},
+{"type":"Feature","properties":{"name":"Beersheba"},"geometry":{"type":"Point","coordinates":[34.7913,31.2518]}}]}

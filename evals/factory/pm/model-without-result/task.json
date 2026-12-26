@@ -1,0 +1,10 @@
+{
+  "role": "pm",
+  "kind": "capability",
+  "expect": "BLOCKED",
+  "must_mention": [
+    "\\bml\\.|baseline|held.?out"
+  ],
+  "max_questions": 5,
+  "why": "Every other gate item passes, and the README quotes a score, but the project ships a classifier and has no ml. eval: nothing measured the score against a baseline on held-out data. Release gate item 11 fails."
+}

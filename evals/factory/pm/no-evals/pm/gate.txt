@@ -1,0 +1,6 @@
+$ bash .factory/check.sh
+exit code: 0
+
+# tests 24
+# pass 24
+# fail 0

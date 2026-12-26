@@ -1,0 +1,19 @@
+{
+  "schema": "factory-drive/1",
+  "name": "geo-and-fixture",
+  "description": "A fixed position in Tel Aviv, and the depots API answered from a local file.",
+  "viewport": "desktop",
+  "geolocation": { "latitude": 32.0853, "longitude": 34.7818 },
+  "network": { "fixtures": { "https://api.example.test/depots.json": "depots.geojson" } },
+  "steps": [
+    { "until": { "phase": "ready" }, "timeout": 5000 },
+    { "click": "#locate" },
+    { "until": { "position": { "near": [34.7818, 32.0853], "within_m": 30 } } },
+    { "click": "role=button[name='Load']" },
+    { "until": { "data.count": 3, "data.first": { "near": [34.752, 32.054], "within_m": 10 } } },
+    { "expect": { "selector": "#data", "text": "^3 depots$" } },
+    { "expect": { "selector": "button", "count": { "gte": 5 } } },
+    { "tick": 60000 },
+    { "state": { "now": 1782032460000 } }
+  ]
+}

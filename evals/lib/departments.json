@@ -1,0 +1,13 @@
+{
+  "schema": "factory-departments/1",
+  "departments": [
+    { "id": "pm", "name": "Project management" },
+    { "id": "dev", "name": "Development" },
+    { "id": "qa", "name": "QA" },
+    { "id": "data", "name": "Data" },
+    { "id": "geo", "name": "Spatial" },
+    { "id": "design", "name": "Design" },
+    { "id": "site", "name": "Platform" },
+    { "id": "ml", "name": "Model and evaluation" }
+  ]
+}

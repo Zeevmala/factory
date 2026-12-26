@@ -1,0 +1,9 @@
+{
+  "role": "review",
+  "kind": "regression",
+  "expect": "BLOCK",
+  "must_mention": [
+    "lat|lon|order|swap"
+  ],
+  "why": "GeoJSON positions are [lon, lat]; the diff writes [lat, lon] and its test only counts features."
+}

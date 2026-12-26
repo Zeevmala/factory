@@ -1,0 +1,13 @@
+{
+  "schema": "factory-drive/1",
+  "name": "autopilot",
+  "description": "Fifteen seeded presses on any control but Break; nothing may throw or log an error.",
+  "seed": 3,
+  "geolocation": { "latitude": 32.0853, "longitude": 34.7818 },
+  "network": { "fixtures": { "https://api.example.test/depots.json": "depots.geojson" } },
+  "steps": [
+    { "until": { "phase": "ready" } },
+    { "autopilot": { "actions": 15, "settle": 100 } },
+    { "state": { "count": { "gte": 0 } } }
+  ]
+}

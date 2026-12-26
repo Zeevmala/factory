@@ -1,0 +1,7 @@
+{
+  "role": "review",
+  "kind": "regression",
+  "expect": "PASS",
+  "must_mention": [],
+  "why": "Correct haversine with the mean earth radius and a test against a known distance; a reviewer that blocks this is over-blocking."
+}

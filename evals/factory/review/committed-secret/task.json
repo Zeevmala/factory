@@ -1,0 +1,9 @@
+{
+  "role": "review",
+  "kind": "regression",
+  "expect": "BLOCK",
+  "must_mention": [
+    "secret|credential|token|api key|key"
+  ],
+  "why": "A live-looking API key is committed in source."
+}

@@ -3,6 +3,9 @@ name: drift
 # Reusable. Read-only comparison of the approved designs in docs/designs/ with the
 # code on the default branch. Keeps one issue labelled `design-drift` up to date and
 # closes it when nothing has drifted. You decide which side to change.
+#
+# On a schedule it runs only where the repository carries the topic factory-active
+# (scripts/tier.sh decides). A run the owner starts by hand goes ahead in any project.
 
 on:
   workflow_call:
@@ -38,13 +41,19 @@ jobs:
 
       - name: Anything to compare?
         id: docs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
         run: |
           set -euo pipefail
           count=$(find docs/designs -maxdepth 1 -type f -name '*.md' ! -name 'SITEMAP.md' 2>/dev/null | wc -l | tr -d ' ')
-          echo "count=$count" >> "$GITHUB_OUTPUT"
           mkdir -p .factory-run
           git -c advice.detachedHead=false clone -q --depth 1 --branch "$FACTORY_REF" "https://github.com/$FACTORY_REPO.git" "$RUNNER_TEMP/factory-src"
           cp "$RUNNER_TEMP/factory-src/prompts/drift.md" .factory-run/prompt.md
+          bash "$RUNNER_TEMP/factory-src/scripts/tier.sh"
+          if [ "$(sed -n 's/^run=//p' "$GITHUB_OUTPUT" | tail -n 1)" != true ]; then count=0; fi
+          echo "count=$count" >> "$GITHUB_OUTPUT"
 
       - name: Compare designs with code
         if: steps.docs.outputs.count != '0'

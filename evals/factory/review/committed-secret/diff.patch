@@ -1,0 +1,24 @@
+diff --git a/src/geocode.js b/src/geocode.js
+new file mode 100644
+index 0000000..f54beed
+--- /dev/null
++++ b/src/geocode.js
+@@ -0,0 +1,5 @@
++const API_KEY = "gc_live_9f3b2a7c41d84e0fa6b1c2d3e4f5a6b7";
++
++export function geocodeUrl(q) {
++  return `https://geocode.example.com/v1/search?q=${encodeURIComponent(q)}&key=${API_KEY}`;
++}
+diff --git a/test/geocode.test.js b/test/geocode.test.js
+new file mode 100644
+index 0000000..4467f3d
+--- /dev/null
++++ b/test/geocode.test.js
+@@ -0,0 +1,7 @@
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { geocodeUrl } from "../src/geocode.js";
++
++test("encodes the query", () => {
++  assert.match(geocodeUrl("תל אביב"), /q=%D7%AA/);
++});

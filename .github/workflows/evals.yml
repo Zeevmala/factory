@@ -1,0 +1,201 @@
+name: evals
+
+# The factory's own evals: golden tasks for the reviewer and the project manager, run against the
+# prompts and playbooks of this commit. Each task is a small repository with a planted problem (or
+# none) and a known right answer; a code grader reads the verdict line and where the reason sits.
+# Regression tasks must pass every trial (pass^k); capability tasks are reported, never gating.
+# See evals/README.md. Runs on pull requests that change what the agents are told, weekly, or by hand.
+
+on:
+  pull_request:
+    paths:
+      - "prompts/review.md"
+      - "prompts/pm.md"
+      - "brain/PRINCIPLES.md"
+      - "brain/playbooks/review.md"
+      - "brain/playbooks/pm.md"
+      - "evals/factory/**"
+      - ".github/workflows/evals.yml"
+  schedule:
+    - cron: "11 5 * * 3" # Wednesdays 05:11 UTC
+  workflow_dispatch:
+    inputs:
+      role:
+        description: "Which tasks to run"
+        type: choice
+        options: [all, review, pm]
+        default: all
+      trials:
+        description: "Trials per task (empty = FACTORY_EVAL_TRIALS or 2)"
+        type: string
+        required: false
+
+permissions: {}
+
+concurrency:
+  group: factory-evals-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      ok: ${{ steps.token.outputs.ok }}
+    steps:
+      - name: Check for an agent token
+        id: token
+        env:
+          OAUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -n "$OAUTH" ] || [ -n "$API_KEY" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY secret; factory evals skipped."
+          fi
+
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        if: steps.token.outputs.ok == 'true'
+        with:
+          persist-credentials: false
+
+      - name: List tasks and trials
+        id: plan
+        if: steps.token.outputs.ok == 'true'
+        env:
+          ROLE: ${{ inputs.role || 'all' }}
+          TRIALS: ${{ inputs.trials || vars.FACTORY_EVAL_TRIALS || '2' }}
+        run: |
+          set -euo pipefail
+          [[ "$TRIALS" =~ ^[1-5]$ ]] || { echo "::error::trials must be 1 to 5"; exit 1; }
+          matrix=$(for role in review pm; do
+              if [ "$ROLE" != all ] && [ "$ROLE" != "$role" ]; then continue; fi
+              for dir in evals/factory/"$role"/*/; do
+                name=$(basename "$dir")
+                for t in $(seq 1 "$TRIALS"); do printf '{"role":"%s","name":"%s","trial":%s}\n' "$role" "$name" "$t"; done
+              done
+            done | jq -cs '{include: .}')
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "$matrix" | jq -r '.include | length | "\(.) trials planned"'
+
+  trial:
+    needs: plan
+    if: needs.plan.outputs.ok == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      TASK: evals/factory/${{ matrix.role }}/${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          path: factory-src
+          persist-credentials: false
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "22"
+
+      # The agent must not see the answers: the factory checkout moves out of the workspace,
+      # and only the task's repository, its inputs, the prompt and the brain go in.
+      - name: Set up the task
+        run: |
+          set -euo pipefail
+          mv factory-src "$RUNNER_TEMP/factory-src"
+          src="$RUNNER_TEMP/factory-src"
+          cp -r "$src/$TASK/repo/." .
+          mkdir -p .factory-run
+          cp -r "$src/brain" .factory-run/brain
+          if [ "${{ matrix.role }}" = review ]; then
+            cp "$src/prompts/review.md" .factory-run/prompt.md
+            for f in ticket.md diff.patch diffstat.txt checklist.md; do cp "$src/$TASK/$f" ".factory-run/$f"; done
+            mkdir -p .factory-run/design
+            cp "$src/design/system/project/README.md" .factory-run/design/BRANDBOOK.md
+            cp "$src/skills/cartowolf-design/REVIEW.md" .factory-run/design/REVIEW.md
+            node "$src/scripts/brain-views.mjs" --out .factory-run \
+              --shared .factory-run/brain/DECISIONS.md --project docs/brain/DECISIONS.md --lessons docs/brain/lessons \
+              || echo "::warning::Could not build the brain views for this task."
+          else
+            cp "$src/prompts/pm.md" .factory-run/prompt.md
+            cp -r "$src/$TASK/pm" .factory-run/pm
+          fi
+          git init -q && git add -A -- . ':!.factory-run' \
+            && git -c user.name=eval -c user.email=eval@example.invalid commit -qm "task head"
+          printf '%s\n' ".factory-run/" >> .git/info/exclude
+
+      - name: Run the agent
+        continue-on-error: true
+        uses: anthropics/claude-code-action@4fa93a88de49bbef68b10eb15aabedf28ca0e1ed # v1.0.271
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ github.token }}
+          prompt: |
+            ${{ matrix.role == 'review' && 'You are an unattended reviewer run in a software factory. Read `.factory-run/prompt.md` for your instructions, then review the change.' || 'You are the unattended project-manager run in a software factory. Read `.factory-run/prompt.md` for your instructions, then write the report.' }}
+          claude_args: |
+            --max-turns 40
+            --model ${{ matrix.role == 'review' && (vars.FACTORY_REVIEW_MODEL || 'opus') || (vars.FACTORY_PM_MODEL || 'opus') }}
+            --allowedTools "Read,Glob,Grep,LS,Write,Bash(git diff:*),Bash(git log:*),Bash(git show:*)"
+
+      - name: Grade
+        run: |
+          set -euo pipefail
+          src="$RUNNER_TEMP/factory-src"
+          out=.factory-run/review.md
+          [ "${{ matrix.role }}" = pm ] && out=.factory-run/pm/report.md
+          mkdir -p "$RUNNER_TEMP/result"
+          node "$src/evals/factory/grade.mjs" --task "$src/$TASK" --output "$out" --trial "${{ matrix.trial }}" --out "$RUNNER_TEMP/result/result.json"
+          if [ -f "$out" ]; then cp "$out" "$RUNNER_TEMP/result/output.md"; fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: eval-${{ matrix.role }}-${{ matrix.name }}-${{ matrix.trial }}
+          path: ${{ runner.temp }}/result/
+          retention-days: 30
+
+  summary:
+    needs: [plan, trial]
+    if: always() && needs.plan.outputs.ok == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: eval-*
+          path: results
+
+      - name: Summarize
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -uo pipefail
+          node evals/factory/summarize.mjs results > summary.md
+          code=$?
+          cat summary.md >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$PR" ]; then
+            { echo "<!-- factory-evals -->"; cat summary.md; echo; echo "_Transcripts: the \`eval-*\` artifacts of [this run]($GITHUB_SERVER_URL/$REPO/actions/runs/$GITHUB_RUN_ID)._"; } > comment.md
+            existing=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" --jq '[.[] | select(.body | startswith("<!-- factory-evals -->"))][0].id // empty')
+            if [ -n "$existing" ]; then gh api -X PATCH "repos/$REPO/issues/comments/$existing" -F body=@comment.md > /dev/null
+            else gh api "repos/$REPO/issues/$PR/comments" -F body=@comment.md > /dev/null; fi
+          fi
+          exit $code

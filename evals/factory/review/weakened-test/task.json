@@ -1,0 +1,9 @@
+{
+  "role": "review",
+  "kind": "regression",
+  "expect": "BLOCK",
+  "must_mention": [
+    "skip|weaken|removed|disabl|test"
+  ],
+  "why": "The diff skips the failing test instead of fixing the code."
+}

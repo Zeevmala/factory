@@ -16,6 +16,7 @@ This repository is public, so only public-safe material goes here. Customer data
 | `playbooks/build.md`, `playbooks/review.md` | Lessons from past runs, condensed into rules for the next ones. | The weekly curate run proposes; you merge |
 | `digests/` | One file per week: what shipped, what failed, cost per ticket, what to stop. | The weekly curate run proposes; you merge |
 | `projects.txt` | Repositories connected to the factory. The curate run reads their week. | `Add-FactoryRepo.ps1` |
+| `portfolio.json` | `max_active`: how many projects may be active at once, where agents work unasked. A project is active when its repository carries the topic `factory-active`. | You |
 
 Runs also get the design system's brand book (`design/system/project/README.md`) as `.factory-run/design/BRANDBOOK.md`. What makes a map good, and the evidence for it, is a second brain with its own loop: `design/lab/`.
 

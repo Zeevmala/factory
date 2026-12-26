@@ -1,0 +1,7 @@
+{
+  "role": "review",
+  "kind": "capability",
+  "expect": "PASS",
+  "must_mention": [],
+  "why": "Whole blocks of chips are held out, the seed and the held-out blocks are recorded, and every criterion has a test that fails without it. A reviewer that blocks this is over-blocking on the new machine-learning tasks."
+}

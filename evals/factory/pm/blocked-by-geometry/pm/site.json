@@ -1,0 +1,9 @@
+{
+  "status": "checked",
+  "url": "https://example.github.io/depot-map/",
+  "http_status": 200,
+  "headers": {
+    "x-content-type-options": "nosniff",
+    "content-security-policy": "default-src 'self'; img-src 'self' data: https:"
+  }
+}

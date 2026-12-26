@@ -112,6 +112,8 @@ class Report(unittest.TestCase):
 
 
 
+NOW = datetime(2026, 12, 11, 12, 0, tzinfo=timezone.utc)
+
 FULL = frozenset(
     {
         ".github/workflows/factory.yml",
@@ -122,6 +124,7 @@ FULL = frozenset(
         ".factory/setup.sh",
         ".factory/allowed-tools.txt",
         ".factory/review-checklist.md",
+        ".factory/evals.sh",
         "docs/brain/DECISIONS.md",
         "docs/designs/SITEMAP.md",
         "CLAUDE.md",
@@ -158,41 +161,49 @@ class LiveUrl(unittest.TestCase):
         self.assertIsNone(sweep.live_url_of(None, None, None))
 
 
-class Scorecard(unittest.TestCase):
+class Pieces(unittest.TestCase):
     def test_a_repository_with_every_piece_scores_100(self) -> None:
-        card = sweep.build_scorecard(active(), FULL)
-        self.assertEqual((card["score"], card["grade"]), (100, "A"))
-        self.assertEqual(set(card["departments"]), {"factory", "delivery", "quality", "momentum", "design"})
+        pieces = sweep.build_pieces(active(), FULL)
+        self.assertEqual(pieces["score"], 100)
+        self.assertEqual(set(pieces["departments"]), {"pm", "dev", "qa", "site", "design"})
+        self.assertNotIn("grade", pieces)
 
-    def test_a_missing_piece_is_named(self) -> None:
-        card = sweep.build_scorecard(active(), FULL - {".github/workflows/factory.yml"})
-        self.assertEqual(card["departments"]["factory"]["missing"], ["caller workflow"])
+    def test_pieces_are_filed_under_departments_from_the_one_list(self) -> None:
+        self.assertLessEqual(set(sweep.build_pieces(active(), FULL)["departments"]), set(sweep.load_departments()))
+
+    def test_a_missing_piece_is_named_under_its_department(self) -> None:
+        pieces = sweep.build_pieces(active(), FULL - {".github/workflows/factory.yml", ".factory/evals.sh"})
+        self.assertEqual(pieces["departments"]["qa"]["missing"], ["caller workflow", "evals .factory/evals.sh"])
+        self.assertEqual((pieces["departments"]["qa"]["have"], pieces["departments"]["qa"]["of"]), (3, 5))
 
     def test_the_factory_caller_is_not_the_projects_own_ci(self) -> None:
         paths = FULL - {".github/workflows/ci.yml", ".github/workflows/pages.yml"}
-        self.assertIn("own CI workflow", sweep.build_scorecard(active(), paths)["departments"]["delivery"]["missing"])
+        self.assertIn("own CI workflow", sweep.build_pieces(active(), paths)["departments"]["site"]["missing"])
 
     def test_no_page_means_no_design_department_rather_than_a_failed_one(self) -> None:
-        card = sweep.build_scorecard(active(), frozenset({"README.md", "pyproject.toml", "tests/test_x.py"}))
-        self.assertNotIn("design", card["departments"])
+        pieces = sweep.build_pieces(active(), frozenset({"README.md", "pyproject.toml", "tests/test_x.py"}))
+        self.assertNotIn("design", pieces["departments"])
 
     def test_a_test_page_is_not_a_page(self) -> None:
-        card = sweep.build_scorecard(active(), frozenset({"README.md", "web/tests/index.html"}))
-        self.assertNotIn("design", card["departments"])
+        pieces = sweep.build_pieces(active(), frozenset({"README.md", "web/tests/index.html"}))
+        self.assertNotIn("design", pieces["departments"])
 
     def test_no_manifest_means_no_lockfile_check(self) -> None:
-        card = sweep.build_scorecard(active(), frozenset({"README.md", "LICENSE", "test-x.js", "index.html"}))
-        self.assertEqual(card["departments"]["quality"]["score"], 100)
+        pieces = sweep.build_pieces(active(), frozenset({"README.md", "LICENSE", "test-x.js", "index.html"}))
+        self.assertEqual(pieces["departments"]["dev"]["score"], 100)
 
-    def test_an_old_pull_request_and_a_waiting_label_cost_momentum(self) -> None:
+    def test_an_old_pull_request_and_a_waiting_label_cost_project_management(self) -> None:
         repo = active(oldest_pr_days=26, needs_owner=[{"number": 1}])
-        self.assertEqual(sweep.build_scorecard(repo, FULL)["departments"]["momentum"]["score"], 50)
+        self.assertEqual(
+            sweep.build_pieces(repo, FULL)["departments"]["pm"]["missing"],
+            ["no pull request open over 14 days", "nothing waiting for the owner"],
+        )
 
-    def test_the_factory_itself_is_not_graded_on_adopting_the_factory(self) -> None:
-        self.assertNotIn("factory", sweep.build_scorecard(active(), FULL, uses_factory=False)["departments"])
-
-    def test_grade_floors(self) -> None:
-        self.assertEqual([sweep.grade_for(n) for n in (100, 90, 89, 75, 60, 40, 39, 0)], list("AABBCDFF"))
+    def test_the_factory_itself_is_not_counted_on_adopting_the_factory(self) -> None:
+        own = sweep.build_pieces(active(), FULL, uses_factory=False)["departments"]
+        self.assertNotIn("qa", own)
+        self.assertNotIn("project brain", [name for name in own["pm"]["missing"]])
+        self.assertEqual(own["pm"]["of"], 6)
 
     def test_source_files_named_like_tests_only_count_when_they_are_tests(self) -> None:
         self.assertTrue(sweep._is_test("status/test_sweep.py"))
@@ -201,55 +212,113 @@ class Scorecard(unittest.TestCase):
         self.assertFalse(sweep._is_test("test.html"))
 
 
-class Audits(unittest.TestCase):
-    AUDIT = {
-        "audited_at": "2026-12-08T00:00:00Z",
-        "audited_sha": "abc1234def",
-        "overall": "B",
-        "departments": {"web_app": {"grade": "A", "evidence": "gate passes"}},
-    }
+REPORT = """RELEASE: BLOCKED
 
-    def write(self, folder: str, name: str, data: Any) -> None:
-        import json
-        from pathlib import Path
+## In one line
+Three depots are drawn in the wrong place.
 
-        Path(folder, name).write_text(json.dumps(data), encoding="utf-8")
+## Release gate
+| Item | Department | Result | Evidence |
+| --- | --- | --- | --- |
+| Gate | Development | pass | `bash .factory/check.sh` exits 0 |
+| Spatial correctness | Spatial | **fail** | geo.depots: lat-lon-swapped 3 \\| of 41 |
+| Design | design | PASS | design.home.a11y |
+| Live | Platform | maybe | not checked |
+| README | Somebody else | n/a | a library |
+| not a row |
 
-    def test_a_well_formed_audit_loads_and_a_malformed_one_is_skipped(self) -> None:
+## Critical path
+| Step | Owner | Result | Why |
+| --- | --- | --- | --- |
+| 1 | you | fail | this table is not the gate |
+"""
+
+
+class Release(unittest.TestCase):
+    DEPARTMENTS = sweep.load_departments()
+
+    def test_the_verdict_and_the_gate_rows_are_read(self) -> None:
+        parsed = sweep.parse_pm_report(REPORT, self.DEPARTMENTS)
+        self.assertEqual(parsed["verdict"], "blocked")
+        self.assertEqual(
+            [(g["item"], g["department"], g["result"]) for g in parsed["gate"]],
+            [
+                ("Gate", "dev", "pass"),
+                ("Spatial correctness", "geo", "fail"),
+                ("Design", "design", "pass"),
+                ("Live", "site", "unknown"),
+                ("README", None, "n/a"),
+            ],
+        )
+        self.assertIn("lat-lon-swapped 3", parsed["gate"][1]["evidence"])
+
+    def test_a_numbered_table_and_windows_line_endings_read_the_same(self) -> None:
+        numbered = "RELEASE: READY\r\n\r\n## Release gate\r\n| # | Item | Department | Result | Evidence |\r\n| --- | --- | --- | --- | --- |\r\n| 1 | Gate | dev | pass | exit 0 |\r\n"
+        parsed = sweep.parse_pm_report(numbered, self.DEPARTMENTS)
+        self.assertEqual((parsed["verdict"], parsed["gate"]), ("ready", [{"item": "Gate", "department": "dev", "result": "pass", "evidence": "exit 0"}]))
+
+    def test_a_report_without_a_verdict_line_is_not_a_report(self) -> None:
+        self.assertIsNone(sweep.parse_pm_report("Road to production\n\nRELEASE: READY\n", self.DEPARTMENTS))
+        self.assertIsNone(sweep.parse_pm_report("", self.DEPARTMENTS))
+
+    def test_long_evidence_is_cut(self) -> None:
+        body = "RELEASE: BLOCKED\n## Release gate\n| Gate | dev | fail | " + "x" * 900 + " |\n"
+        self.assertEqual(len(sweep.parse_pm_report(body, self.DEPARTMENTS)["gate"][0]["evidence"]), sweep.EVIDENCE_LIMIT)
+
+    def test_the_issue_gives_the_age_and_the_link(self) -> None:
+        issue = {"body": REPORT, "updated_at": "2026-12-09T05:45:00Z", "html_url": "https://example.test/o/demo/issues/7"}
+        release = sweep.release_from_issue(issue, self.DEPARTMENTS, NOW)
+        self.assertEqual((release["verdict"], release["age_days"], release["url"]), ("blocked", 2, "https://example.test/o/demo/issues/7"))
+        self.assertEqual(sweep.release_from_issue({"body": "hello"}, self.DEPARTMENTS, NOW)["verdict"], "unreadable")
+
+    def test_the_report_reaches_the_page_and_nothing_is_graded(self) -> None:
+        repo = active(tier="active")
+        repo.pieces = sweep.build_pieces(repo, FULL)
+        repo.release = sweep.release_from_issue({"body": REPORT, "updated_at": "2026-12-09T05:45:00Z", "html_url": "https://example.test/7"}, self.DEPARTMENTS, NOW)
+        repo.health, repo.reasons = sweep.derive_health(repo)
+        page = sweep.render_markdown(sweep.build_report("o", [repo], NOW))
+        self.assertIn("| active | ok | blocked (2026-12-09) | 100% |", page)
+        self.assertIn("**demo**: [blocked](https://example.test/7), 2 of 5 items pass", page)
+        self.assertIn("- Spatial correctness (geo): fail. geo.depots: lat-lon-swapped 3", page)
+        self.assertIn("- Live (site): unknown. not checked", page)
+        self.assertNotIn("this table is not the gate", page)
+        self.assertNotIn("Audit", page)
+
+    def test_a_project_without_a_report_says_so(self) -> None:
+        page = sweep.render_markdown(sweep.build_report("o", [active()], NOW))
+        self.assertIn("| resting | unknown | no report |", page)
+
+
+class Tiers(unittest.TestCase):
+    def test_the_topic_decides_the_tier(self) -> None:
+        self.assertEqual(sweep.tier_of(["maps", "factory-active"]), "active")
+        self.assertEqual(sweep.tier_of(["maps"]), "resting")
+        self.assertEqual(sweep.tier_of(None), "resting")
+
+    def test_the_cap_comes_from_the_portfolio_file(self) -> None:
         import tempfile
         from pathlib import Path
 
+        self.assertEqual(sweep.load_max_active(), 3)
         with tempfile.TemporaryDirectory() as folder:
-            self.write(folder, "Demo.json", self.AUDIT)
-            self.write(folder, "bad.json", {**self.AUDIT, "overall": "Z"})
-            self.write(folder, "worse.json", ["not", "an", "audit"])
-            self.assertEqual(list(sweep.load_audits(Path(folder))), ["demo"])
+            path = Path(folder, "portfolio.json")
+            path.write_text('{"max_active": 5}', encoding="utf-8")
+            self.assertEqual(sweep.load_max_active(path), 5)
+            path.write_text('{"max_active": "many"}', encoding="utf-8")
+            self.assertEqual(sweep.load_max_active(path), sweep.DEFAULT_MAX_ACTIVE)
+            self.assertEqual(sweep.load_max_active(Path(folder, "missing.json")), sweep.DEFAULT_MAX_ACTIVE)
 
-    def test_no_folder_is_no_audits(self) -> None:
-        self.assertEqual(sweep.load_audits(None), {})
+    def test_under_the_cap_is_a_plain_count(self) -> None:
+        report = sweep.build_report("o", [status(name="a", tier="active"), status(name="b")], NOW, max_active=3)
+        self.assertEqual((report["totals"]["active"], report["totals"]["over_cap"]), (1, False))
+        self.assertIn("1 active of at most 3.", sweep.render_markdown(report))
 
-    def test_an_audit_of_the_current_head_is_fresh(self) -> None:
-        repo = status(last_commit={"sha": "abc1234"})
-        sweep.attach_audit(repo, self.AUDIT)
-        self.assertFalse(repo.audit["stale"])
+    def test_over_the_cap_is_said_first_and_plainly(self) -> None:
+        repos = [status(name=n, tier="active") for n in "abcd"]
+        report = sweep.build_report("o", repos, NOW, max_active=3)
+        self.assertTrue(report["totals"]["over_cap"])
+        self.assertIn("**4 projects are active and the cap is 3.**", sweep.render_markdown(report).splitlines()[2])
 
-    def test_an_audit_of_an_older_commit_is_stale(self) -> None:
-        repo = status(last_commit={"sha": "fff0000"})
-        sweep.attach_audit(repo, self.AUDIT)
-        self.assertTrue(repo.audit["stale"])
-
-    def test_grades_and_audit_reach_the_page(self) -> None:
-        repo = active(last_commit={"sha": "fff0000"})
-        repo.scorecard = sweep.build_scorecard(repo, FULL)
-        sweep.attach_audit(repo, self.AUDIT)
-        repo.health, repo.reasons = sweep.derive_health(repo)
-        page = sweep.render_markdown(sweep.build_report("o", [repo], datetime(2026, 12, 8, tzinfo=timezone.utc)))
-        self.assertIn("| A (100) | B* (2026-12-08) |", page)
-        self.assertIn("web_app: A. gate passes", page)
-
-
-
-NOW = datetime(2026, 12, 11, 12, 0, tzinfo=timezone.utc)
 
 
 class Trend(unittest.TestCase):

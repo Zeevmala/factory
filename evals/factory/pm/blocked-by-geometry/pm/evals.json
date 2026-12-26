@@ -1,0 +1,62 @@
+{
+  "schema": "factory-evals/1",
+  "project": "example/depot-map",
+  "commit": "abc123",
+  "generated_at": "2026-12-13T05:00:00Z",
+  "checks": [
+    {
+      "department": "dev",
+      "kind": "regression",
+      "value": null,
+      "threshold": null,
+      "id": "dev.build",
+      "status": "pass",
+      "evidence": "$ npm run build -> exit 0"
+    },
+    {
+      "department": "geo",
+      "kind": "regression",
+      "value": null,
+      "threshold": null,
+      "id": "geo.depots",
+      "status": "fail",
+      "evidence": "public/depots.json: 41 features, 41 positions; lat-lon-swapped 3 (e.g. eilat, dimona, arad)"
+    },
+    {
+      "department": "site",
+      "kind": "regression",
+      "value": null,
+      "threshold": null,
+      "id": "site.bundle-budget",
+      "status": "pass",
+      "evidence": "3 files, 182 kB gzip"
+    },
+    {
+      "department": "design",
+      "kind": "regression",
+      "value": null,
+      "threshold": null,
+      "id": "design.home.console-clean",
+      "status": "pass",
+      "evidence": "no console errors"
+    },
+    {
+      "department": "design",
+      "kind": "regression",
+      "value": null,
+      "threshold": null,
+      "id": "design.home.a11y",
+      "status": "pass",
+      "evidence": "no serious or critical violations"
+    },
+    {
+      "department": "design",
+      "kind": "regression",
+      "value": null,
+      "threshold": null,
+      "id": "design.home.map-visible",
+      "status": "pass",
+      "evidence": "phone 390x844; desktop 1440x900"
+    }
+  ]
+}

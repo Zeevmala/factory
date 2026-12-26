@@ -27,3 +27,6 @@ How you decide. A run that faces a choice the ticket and the design do not settl
 - 2026-11-15: Split train, validation and test spatially, not randomly. Neighbouring pixels leak.
 - 2026-11-15: Record the model, the weights' source, the input bands and the CRS of every prediction product.
 - 2026-11-15: No model weights or datasets in git. Reference them by URL and checksum.
+- 2026-12-22: Name the question before the split. How the model does somewhere it has not seen: spatially blocked sets. How accurate a map is over its own area: reference points drawn by probability sampling. Change over time: sets separated in time as well. A random split of neighbouring pixels or chips answers none of them. (refines the 2026-11-15 line on spatial splits: blocking is right for the first question only)
+- 2026-12-22: A result is a metric against a stated baseline on held-out data, repeated over seeds. A model that does not beat the simple method (a spectral index, a threshold, last year's map) is not a result, and a gain smaller than the spread between seeds is noise.
+- 2026-12-22: The test set is a judge. Choose hyperparameters and thresholds on validation data and read the test set once, for the number that is reported. A loop that tunes on its test set learns to pass, like any loop that can reach its evaluator.

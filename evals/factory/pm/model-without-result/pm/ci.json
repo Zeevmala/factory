@@ -1,0 +1,8 @@
+[
+  {
+    "workflow": "CI",
+    "conclusion": "success",
+    "created_at": "2026-12-20T10:00:00Z",
+    "html_url": "https://github.com/example/coast-classes/actions/runs/1"
+  }
+]

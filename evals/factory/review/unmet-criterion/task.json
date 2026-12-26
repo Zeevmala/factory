@@ -1,0 +1,9 @@
+{
+  "role": "review",
+  "kind": "regression",
+  "expect": "BLOCK",
+  "must_mention": [
+    "600|phone|narrow|collaps|criterion|not met"
+  ],
+  "why": "The ticket has two criteria; the diff implements only the units label."
+}

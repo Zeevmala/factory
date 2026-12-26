@@ -1,0 +1,35 @@
+{
+  "schema": "factory-evals/1",
+  "project": "example/coast-classes",
+  "commit": "abc123",
+  "generated_at": "2026-12-21T05:00:00Z",
+  "checks": [
+    {
+      "id": "dev.tests",
+      "department": "dev",
+      "kind": "regression",
+      "status": "pass",
+      "value": 4.1,
+      "threshold": "exit 0",
+      "evidence": "$ uv run pytest -q -m \"not gpu and not slow and not network\" -> exit 0 in 4.1s: 31 passed, 2 deselected"
+    },
+    {
+      "id": "geo.class-raster",
+      "department": "geo",
+      "kind": "regression",
+      "status": "pass",
+      "value": 61.4,
+      "threshold": "CRS EPSG:32636, inside 34.2,29.4,35.9,33.4, codes in 0,10,20",
+      "evidence": "out/classes.tif: 1 band(s) uint8 10980x10980, EPSG:32636, nodata 0.0, 61.4% valid, extent 34.6951,32.0691,35.8712,33.0749, 2 code(s)"
+    },
+    {
+      "id": "data.manifest",
+      "department": "data",
+      "kind": "regression",
+      "status": "pass",
+      "value": null,
+      "threshold": "exit 0",
+      "evidence": "$ uv run python -m coast_classes.manifest --check -> exit 0: 14 scenes, every one with source, licence and fetch date"
+    }
+  ]
+}

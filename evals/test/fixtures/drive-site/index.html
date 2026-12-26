@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drive fixture</title>
+<style>
+  body { margin: 0; font: 16px system-ui, sans-serif; }
+  main { position: absolute; inset: 0; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; background: #dfe9f2; }
+  .panel { position: absolute; left: 8px; right: 8px; bottom: 8px; background: #fff; padding: 8px; }
+  button { min-height: 44px; margin: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <canvas id="map" role="img" aria-label="Map"></canvas>
+  <div class="panel">
+    <h1 id="status">Loading</h1>
+    <p id="roll">No roll yet</p>
+    <p id="pos">No position</p>
+    <p id="data">No data</p>
+    <button id="roll-btn" type="button">Roll</button>
+    <button id="locate" type="button">Locate</button>
+    <button id="load" type="button">Load</button>
+    <button id="count" type="button">Count</button>
+    <button id="break" type="button" data-factory-skip>Break</button>
+  </div>
+</main>
+<script>
+  // A stand-in app for the driver's own tests: a timer, randomness, the clock, geolocation and a
+  // fetch the scenario answers from a fixture. Its state is exposed only when the driver is present.
+  const state = { phase: "loading", roll: null, now: Date.now(), position: null, count: 0, data: null };
+  const $ = (id) => document.getElementById(id);
+  setTimeout(() => { state.phase = "ready"; $("status").textContent = "Ready"; }, 1000);
+  $("roll-btn").addEventListener("click", () => { state.roll = Math.floor(Math.random() * 1000); state.now = Date.now(); $("roll").textContent = `Rolled ${state.roll}`; });
+  $("count").addEventListener("click", () => { state.count += 1; });
+  $("locate").addEventListener("click", () => navigator.geolocation.getCurrentPosition((p) => {
+    state.position = [p.coords.longitude, p.coords.latitude];
+    $("pos").textContent = `At ${p.coords.latitude.toFixed(4)}, ${p.coords.longitude.toFixed(4)}`;
+  }));
+  $("load").addEventListener("click", async () => {
+    const r = await fetch("https://api.example.test/depots.json");
+    const g = await r.json();
+    state.data = { count: g.features.length, first: g.features[0].geometry.coordinates };
+    $("data").textContent = `${g.features.length} depots`;
+  });
+  $("break").addEventListener("click", () => { throw new Error("the Break button broke"); });
+  if (window.__FACTORY__) window.__factory = { state: () => ({ ...state, now: Date.now() }) };
+</script>
+</body>
+</html>

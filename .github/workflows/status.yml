@@ -7,15 +7,18 @@ name: status
 # The `status` branch is public, like this repository, so the sweep lists public
 # repositories only (the users/<owner>/repos endpoint). Private ones are left out on
 # purpose: their names, issue titles and CI state would be published.
+#
+# The sweep counts and copies; it grades nothing. Each project's one judgement is its project
+# manager's "Road to production" report, whose verdict and gate table the sweep copies in.
 
 on:
   schedule:
-    # Once a day, an hour before the orchestrator's daily check reads the result
+    # Once a day, an hour before the daily portfolio check reads the result
     # (prompts/orchestrate.md); run it by hand for anything sooner.
     - cron: "17 3 * * *"
   workflow_dispatch:
   pull_request:
-    paths: ["status/**", ".github/workflows/status.yml"]
+    paths: ["status/**", "evals/lib/departments.json", "brain/portfolio.json", ".github/workflows/status.yml"]
 
 permissions: {}
 
@@ -43,7 +46,7 @@ jobs:
           OWNER: ${{ github.repository_owner }}
         run: |
           set -euo pipefail
-          python3 status/sweep.py --owner "$OWNER" --out "$RUNNER_TEMP/status" --audits status/audits
+          python3 status/sweep.py --owner "$OWNER" --out "$RUNNER_TEMP/status"
           cat "$RUNNER_TEMP/status/STATUS.md" >> "$GITHUB_STEP_SUMMARY"
 
   publish:
@@ -64,7 +67,7 @@ jobs:
           OWNER: ${{ github.repository_owner }}
         run: |
           set -euo pipefail
-          python3 status/sweep.py --owner "$OWNER" --out "$RUNNER_TEMP/status" --audits status/audits
+          python3 status/sweep.py --owner "$OWNER" --out "$RUNNER_TEMP/status"
           cat "$RUNNER_TEMP/status/STATUS.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publish to the status branch

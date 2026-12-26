@@ -1,14 +1,15 @@
 name: brain
 
 # Checks the script that compiles the brain's read-only views (lessons index,
-# decisions in force), and that this repository's own decision log still resolves.
+# decisions in force), that this repository's own decision log still resolves, the tier
+# decision (scripts/tier.sh), and that every part of the factory names the same departments.
 
 on:
   pull_request:
-    paths: ["scripts/**", "test/**", "brain/DECISIONS.md", ".github/workflows/brain.yml"]
+    paths: ["scripts/**", "test/**", "brain/DECISIONS.md", "brain/playbooks/pm.md", "brain/portfolio.json", "caller/docs/teams.md", "caller/CLAUDE.factory.md", "prompts/**", "evals/lib/**", "status/*.py", ".github/workflows/brain.yml"]
   push:
     branches: [main]
-    paths: ["scripts/**", "test/**", "brain/DECISIONS.md", ".github/workflows/brain.yml"]
+    paths: ["scripts/**", "test/**", "brain/DECISIONS.md", "brain/playbooks/pm.md", "brain/portfolio.json", "caller/docs/teams.md", "caller/CLAUDE.factory.md", "prompts/**", "evals/lib/**", "status/*.py", ".github/workflows/brain.yml"]
 
 permissions:
   contents: read
@@ -24,5 +25,5 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 22
-      - name: Brain view tests
+      - name: Brain view, tier and department tests
         run: node --test test/*.test.mjs

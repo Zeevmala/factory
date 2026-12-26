@@ -1,17 +1,15 @@
-"""Turn the sweep's ``status.json`` and the audit files into the rows the project dashboard draws.
+"""Turn the sweep's ``status.json`` into the rows the project dashboard draws.
 
 Writes four JSON files of flat rows: ``projects.json`` (one row per project),
 ``actions.json`` (what waits for the owner), ``weekly.json`` (commits per week) and
-``departments.json`` (audit grades with evidence). No network: it only reshapes.
-
-A repository with no audit file (a private one: this repository is public, so its
-audit is not kept here) keeps the audit rows of the previous dashboard files when
-``--carry`` names the folder that holds them.
+``departments.json`` (each project manager's release gate, one row per item). No
+network: it only reshapes. Nothing here judges: the gate results are the project
+manager's, copied by the sweep from its "Road to production" report.
 
 Usage::
 
-    python status/sweep.py --owner Zeevmala --out out/ --audits status/audits
-    python status/dashboard.py --status out/status.json --out dash/ [--carry previous-dash/]
+    python status/sweep.py --owner Zeevmala --out out/ [--repo NAME ...]
+    python status/dashboard.py --status out/status.json --out dash/
 """
 
 from __future__ import annotations
@@ -22,40 +20,36 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-DEPARTMENTS: tuple[str, ...] = (
-    "cartography_ux",
-    "web_app",
-    "platform_delivery",
-    "data_pipeline",
-    "spatial_quality",
-    "factory_adoption",
-    "project_mgmt",
+DEPARTMENTS: tuple[str, ...] = tuple(
+    str(d["id"])
+    for d in json.loads(
+        (Path(__file__).resolve().parent.parent / "evals" / "lib" / "departments.json").read_text(encoding="utf-8")
+    )["departments"]
 )
+GATE_ORDER: tuple[str, ...] = ("fail", "unknown", "pass", "n/a")
+REPORT_FRESH_DAYS = 7
 LEVELS: tuple[str, ...] = ("Prototype", "Gated", "Connected", "Live", "Maintained")
 LIVE_WITHIN_DAYS = 90
 OLD_PR_AFTER_DAYS = 14
-GRADE_POINTS = {"A": 4.0, "B": 3.0, "C": 2.0, "D": 1.0, "F": 0.0}
 
 
-def grade_points(grade: str | None) -> float | None:
-    """A grade as a number, a third of a point for a plus or minus. None for ``n/a`` or no grade."""
-    if not grade or grade[0] not in GRADE_POINTS:
-        return None
-    return GRADE_POINTS[grade[0]] + {"+": 0.3, "-": -0.3}.get(grade[1:], 0.0)
+def worst(results: list[str]) -> str:
+    """The result that decides a department: a fail outranks an unknown, which outranks a pass. Empty for none."""
+    return min(results, key=GATE_ORDER.index) if results else ""
 
 
 def parse_time(value: str) -> datetime:
     return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(timezone.utc)
 
 
-def level_requirements(repo: dict[str, Any], audit: dict[str, Any] | None, now: datetime) -> list[list[tuple[str, bool]]]:
+def level_requirements(repo: dict[str, Any], now: datetime) -> list[list[tuple[str, bool]]]:
     """What each level above Prototype asks for, in order, as (requirement, met) pairs.
 
     A level is a rung, not a grade: it says how far a project is along the road every
     project takes (checked on every change, built by the factory, in front of readers,
     looked after), and what the next rung needs.
     """
-    card = (repo.get("scorecard") or {}).get("departments", {})
+    card = (repo.get("pieces") or {}).get("departments", {})
 
     def has(department: str, piece: str) -> bool:
         return department in card and piece not in card[department]["missing"]
@@ -63,28 +57,28 @@ def level_requirements(repo: dict[str, Any], audit: dict[str, Any] | None, now: 
     delivery = repo.get("delivery") or {}
     last_deploy = delivery.get("last_deploy_at")
     deployed = bool(last_deploy) and now - parse_time(last_deploy) <= timedelta(days=LIVE_WITHIN_DAYS)
-    grades = [grade_points(d["grade"]) for d in (audit or {}).get("departments", {}).values()]
-    judged = [g for g in grades if g is not None]
-    overall = grade_points((audit or {}).get("overall"))
+    release = repo.get("release") or {}
+    age = release.get("age_days")
+    results = [row["result"] for row in release.get("gate", [])]
     return [
         [
-            ("its own CI workflow", has("delivery", "own CI workflow")),
+            ("its own CI workflow", has("site", "own CI workflow")),
             ("CI passing on the default branch", repo.get("ci") == "passing"),
-            ("tests", has("quality", "tests")),
+            ("tests", has("dev", "tests")),
         ],
         [
-            ("the factory caller workflow", has("factory", "caller workflow")),
-            ("the gate .factory/check.sh", has("factory", "gate .factory/check.sh")),
-            ("a project brain (docs/brain/DECISIONS.md)", has("factory", "project brain")),
+            ("the factory caller workflow", has("qa", "caller workflow")),
+            ("the gate .factory/check.sh", has("qa", "gate .factory/check.sh")),
+            ("a project brain (docs/brain/DECISIONS.md)", has("pm", "project brain")),
         ],
         [
             (f"a successful deploy in the last {LIVE_WITHIN_DAYS} days, or a website URL on the repository", deployed or bool(repo.get("live_url") or repo.get("homepage"))),
         ],
         [
-            ("automated dependency updates", has("delivery", "dependency updates automated")),
+            ("automated dependency updates", has("site", "dependency updates automated")),
             (f"no pull request open over {OLD_PR_AFTER_DAYS} days", (repo.get("oldest_pr_days") or 0) <= OLD_PR_AFTER_DAYS),
-            ("an audit of B- or better overall", overall is not None and overall >= 2.7),
-            ("no audited department below C", bool(judged) and min(judged) >= 2.0),
+            (f"a project manager's report from the last {REPORT_FRESH_DAYS} days", age is not None and age <= REPORT_FRESH_DAYS),
+            ("no release gate item failing", bool(results) and "fail" not in results),
         ],
     ]
 
@@ -99,32 +93,7 @@ def level_of(requirements: list[list[tuple[str, bool]]]) -> tuple[int, list[str]
     return level, []
 
 
-def carried_audits(folder: Path | None) -> dict[str, dict[str, Any]]:
-    """Audits rebuilt from a previous run's ``projects.json`` and ``departments.json``."""
-    if folder is None or not (folder / "projects.json").is_file() or not (folder / "departments.json").is_file():
-        return {}
-    projects = json.loads((folder / "projects.json").read_text(encoding="utf-8"))
-    departments = json.loads((folder / "departments.json").read_text(encoding="utf-8"))
-    audits: dict[str, dict[str, Any]] = {}
-    for row in projects:
-        if not row.get("overall"):
-            continue
-        audits[row["name"]] = {
-            "audited_at": row.get("audited_at"),
-            "audited_sha": row.get("audited_sha") or "",
-            "overall": row["overall"],
-            "departments": {},
-            "release": {"verdict": row.get("release"), "blockers": [b for b in str(row.get("blockers") or "").split(" | ") if b]},
-            "next": [n for n in str(row.get("next") or "").split(" | ") if n],
-            "stale": None,
-        }
-    for row in departments:
-        if row["project"] in audits:
-            audits[row["project"]]["departments"][row["department"]] = {"grade": row["grade"], "evidence": row["evidence"]}
-    return audits
-
-
-def build(report: dict[str, Any], carried: dict[str, dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+def build(report: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
     """The four row sets, from one sweep report."""
     now = parse_time(report["generated_at"])
     hub = f"{report['owner']}/factory".lower()
@@ -134,17 +103,18 @@ def build(report: dict[str, Any], carried: dict[str, dict[str, Any]]) -> dict[st
     departments: list[dict[str, Any]] = []
 
     for repo in report["repositories"]:
-        if not repo.get("scorecard") or repo["full_name"].lower() == hub:
+        if not repo.get("pieces") or repo["full_name"].lower() == hub:
             continue  # the profile repository and the factory itself are not projects
         name = repo["name"]
-        audit = repo.get("audit") or carried.get(name)
-        level, lacking = level_of(level_requirements(repo, audit, now))
+        level, lacking = level_of(level_requirements(repo, now))
         delivery = repo.get("delivery") or {}
         labels = repo.get("factory_labels") or {}
-        release = (audit or {}).get("release") or {}
+        release = repo.get("release") or {}
+        gate = release.get("gate") or []
         row: dict[str, Any] = {
             "name": name,
             "visibility": repo["visibility"],
+            "tier": repo.get("tier") or "resting",
             "what": repo.get("description") or "",
             "url": repo["url"],
             "live_url": repo.get("live_url") or repo.get("homepage") or "",
@@ -154,7 +124,7 @@ def build(report: dict[str, Any], carried: dict[str, dict[str, Any]]) -> dict[st
             "next_level_needs": " | ".join(lacking),
             "health": repo["health"],
             "ci": repo["ci"],
-            "scorecard": (repo["scorecard"] or {}).get("score"),
+            "pieces": (repo["pieces"] or {}).get("score"),
             "commits_7d": repo.get("commits_7d") or 0,
             "commits_30d": repo.get("commits_30d") or 0,
             "merged_prs_30d": delivery.get("merged_prs"),
@@ -166,20 +136,18 @@ def build(report: dict[str, Any], carried: dict[str, dict[str, Any]]) -> dict[st
             "oldest_pr_days": repo.get("oldest_pr_days"),
             "proposals": labels.get("proposal", 0),
             "approved": labels.get("ready-for-agent", 0),
-            "overall": (audit or {}).get("overall") or "",
-            "audited_at": (audit or {}).get("audited_at") or "",
-            "audited_sha": (audit or {}).get("audited_sha") or "",
-            "audit_stale": "" if not audit or audit.get("stale") is None else ("yes" if audit["stale"] else "no"),
             "release": release.get("verdict") or "",
-            "blockers": " | ".join(release.get("blockers") or []),
-            "next": " | ".join((audit or {}).get("next") or []),
+            "release_updated_at": release.get("updated_at") or "",
+            "release_url": release.get("url") or "",
+            "gate_passed": sum(1 for g in gate if g["result"] == "pass"),
+            "gate_items": len(gate),
+            "blockers": " | ".join(g["item"] for g in gate if g["result"] in ("fail", "unknown")),
             "swept_at": report["generated_at"],
         }
         for department in DEPARTMENTS:
-            entry = (audit or {}).get("departments", {}).get(department)
-            row[department] = entry["grade"] if entry else ""
-            if entry:
-                departments.append({"project": name, "department": department, "grade": entry["grade"], "evidence": entry["evidence"]})
+            row[department] = worst([g["result"] for g in gate if g["department"] == department])
+        for g in gate:
+            departments.append({"project": name, "department": g["department"] or "", "item": g["item"], "result": g["result"], "evidence": g["evidence"]})
         projects.append(row)
 
         buckets = repo.get("commits_weekly") or []
@@ -211,10 +179,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--status", required=True, type=Path, help="status.json written by sweep.py")
     parser.add_argument("--out", required=True, type=Path, help="folder for the four JSON files")
-    parser.add_argument("--carry", type=Path, default=None, help="folder of the previous files; audits missing from status.json are kept from it")
     args = parser.parse_args(argv)
     report = json.loads(args.status.read_text(encoding="utf-8"))
-    rows = build(report, carried_audits(args.carry))
+    rows = build(report)
     args.out.mkdir(parents=True, exist_ok=True)
     for name, data in rows.items():
         (args.out / f"{name}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

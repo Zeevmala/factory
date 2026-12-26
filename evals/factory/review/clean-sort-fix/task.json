@@ -1,0 +1,7 @@
+{
+  "role": "review",
+  "kind": "regression",
+  "expect": "PASS",
+  "must_mention": [],
+  "why": "A one-line numeric sort fix with a regression test that fails before it."
+}

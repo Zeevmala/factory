@@ -7,24 +7,29 @@ Every run reads a shared brain (`brain/`: facts, voice, principles, decisions, p
 ## Layout
 
 ```
-.github/workflows/   build.yml, review.yml, drift.yml   reusable workflows (all the logic)
+.github/workflows/   build.yml, review.yml, drift.yml,  reusable workflows (all the logic)
+                     pm.yml                             the daily project manager in each project
+                     evals.yml, evals-tools.yml         the factory's own agent evals; their tool tests
                      curate.yml                         weekly loop; runs in this repo only
                      lab.yml, design.yml                the design lab's weekly cycle; the design system's checks
-prompts/             build.md, review.md, drift.md,     what each run is told
+prompts/             build.md, review.md, drift.md, pm.md,  what each run is told
                      curate.md, orchestrate.md,
                      lab-scout.md, lab-experiment.md
 scripts/             brain-views.mjs                    compiles the lessons index and decisions in force per run
+                     tier.sh                            decides whether a scheduled agent runs in a project
 brain/               facts, voice, principles,          shared context every run reads
                      decisions, playbooks, digests
-profiles/            node/, python/                     starting gate files per stack
-status/              sweep.py, dashboard.py, audits/    daily status and grades of every public repo; dashboard rows
+profiles/            node/, python/                     starting gate and eval files per stack
+evals/               lib/, bin/, py/, factory/          project eval tools and contract; golden tasks for the agents
+skills/              cartowolf-design/                  interface craft skill and design review rubric
+status/              sweep.py, dashboard.py             daily status of every public repo; dashboard rows
 caller/              files copied into each project
 design/              Cartowolf design system and its lab        see design/README.md, design/lab/README.md
 Deploy-Factory.ps1   publish or update this repository
 Add-FactoryRepo.ps1  connect one project
 ```
 
-A connected project gets `.github/workflows/factory.yml` (the caller), `.factory/` (`check.sh`, `setup.sh`, `allowed-tools.txt`, `review-checklist.md`), `docs/designs/`, `docs/brain/` (`DECISIONS.md`, `lessons/`), and a block in `CLAUDE.md`.
+A connected project gets `.github/workflows/factory.yml` (the caller), `.factory/` (`check.sh`, `setup.sh`, `evals.sh`, `allowed-tools.txt`, `review-checklist.md`), `docs/designs/`, `docs/brain/` (`DECISIONS.md`, `lessons/`), `docs/teams.md`, a `project-manager` agent in `.claude/agents/`, and a block in `CLAUDE.md`.
 
 ## How a ticket moves
 
@@ -55,10 +60,11 @@ curate PR: digests/<week>.md + playbooks  ◀── Friday curate run reads ever
 - **What runs read.** Build runs read `FACTS.md`, `PRINCIPLES.md`, `STACK.md`, `playbooks/build.md`, and `VOICE.md` before writing prose; reviewers read `PRINCIPLES.md`, `STACK.md`, `FACTS.md` and `playbooks/review.md`. Build runs also search past decisions and lessons for the ticket's key terms before they design anything. Runs read `brain/` from `main`, so a merged brain change is live at once; prompts and workflows still release through `v1`.
 - **Facts file.** A run may state a fact about you or a project only if it is in `FACTS.md` or provable from the code. The reviewer blocks unsupported claims.
 - **Compiled views.** Append-only logs are cheap to write and slow to read, and a lesson named `2026-11-20-issue-12.md` says nothing about its subject. So each build and review run starts with two generated files in `.factory-run/`: `lessons-index.md` (date, ticket, tags, rule and path of every lesson in the project) and `decisions-current.md` (shared and project decisions with `(replaces …)` clauses applied; a replacement that does not identify one entry is listed for you, never guessed, and the reviewer reports the pull request that adds one). A project entry may replace a shared decision for that project only when the ticket asks for it; the reviewer reports any other override. If the views cannot be built, the run carries on from the raw logs and the pull request description says so. They are rebuilt every run by `scripts/brain-views.mjs`, with no model involved, and never committed. To read them yourself: `node scripts/brain-views.mjs --out views --shared brain/DECISIONS.md --project C:\dev\<repo>\docs\brain\DECISIONS.md --lessons C:\dev\<repo>\docs\brain\lessons`.
-- **Observe, then enforce.** A new review rule starts under observation: the reviewer lists its hits under "Observed" and the verdict ignores them. The Friday digest counts how often each observed rule fired and what you did about it, and recommends promote, keep or drop. You promote a rule by moving it to "What blocks" in `prompts/review.md`, or by deleting `(observe)` from a checklist item. Observed now: an ambiguous `(replaces …)` clause, a shared-decision override the ticket did not ask for, and the property-test item in both profile checklists.
+- **Observe, then enforce.** A new review rule starts under observation: the reviewer lists its hits under "Observed" and the verdict ignores them. The Friday digest counts how often each observed rule fired and what you did about it, and recommends promote, keep or drop. You promote a rule by moving it to "What blocks" in `prompts/review.md`, or by deleting `(observe)` from a checklist item. Observed now: an ambiguous `(replaces …)` clause, a shared-decision override the ticket did not ask for, the property-test item in both profile checklists, and five items of the Python checklist (a named datum operation, the question before the split, a baseline with repeats, a test set read once, a model record).
 - **Append-only, dated.** Lessons are one file each with the date in the name, so concurrent PRs never conflict, and start with YAML frontmatter (`date`, `ticket`, `tags`) so they can be searched by tag and opened in Obsidian. A build PR that edits or deletes an existing brain entry gets a warning in its description, and the reviewer blocks it.
 - **Cost per job.** Every run and review comment carries its cost (API-equivalent USD) and turn count, plus a machine-readable `<!-- factory-cost -->` line. The digest totals them per project and per merged ticket.
 - **Curate.** Fridays 06:37 UTC, or by hand from the Actions tab. The agent runs with a read-only token and may edit only `brain/playbooks/` and `brain/digests/`; a separate job applies the patch only if every path is a plain Markdown file under those two folders. Facts, voice, principles, stack and decisions change only when you edit them. It reads public projects only; a private one shows up as unreadable in the digest.
+- **A skeptic before approval.** At your desk, the `design-skeptic` agent reads a design cold (the doc, the code, the brain, not the conversation that produced it) and appends up to five ranked challenges to the doc, each with the cheapest check and an `_open_` resolution. You resolve them in the doc; a build run treats an open challenge on its slice as a question. Order bugs (presence, sync, reconnects, timers) get a model-based test, a manual-clock scenario or a TLA+ spec, chosen by `brain/playbooks/state-machines.md`.
 - **Private context stays out.** This repo is public. Customer data, private numbers and your personal notes go in a private repository that runs do not read.
 
 ## The design system and its lab
@@ -81,30 +87,47 @@ PROGRAM.md (you) ─▶ scout ─▶ experiment ─▶ measure ─▶ publish �
 
 It is off until you set the repository variable `LAB_ENABLED` to `true`. Then it runs on Tuesdays, or by hand; a good first run is `workflow_dispatch` with hypothesis `H-0012`. Settings: `LAB_SCOUT_MODEL` and `LAB_EXPERIMENT_MODEL` (default `sonnet`), `LAB_SCOUT_MAX_TURNS` (`40`), `LAB_EXPERIMENT_MAX_TURNS` (`60`).
 
+## The project manager, evals and design craft
+
+Every project has a project manager whose only job is to get it to production without you digging. Once a day (`pm.yml`, 05:41 UTC) it gathers where the project stands (issues, pull requests, CI, the gate, the evals, the live site), and a read-only agent judges it against the eleven-item release gate in `brain/playbooks/pm.md`. It keeps one issue current, **Road to production** (label `pm-report`), labelled `release-ready` or `release-blocked`: the milestone, each gate item with its evidence, the critical path, what is stuck, and at most five questions for you. Answer in a comment; the next run reads it. It may file up to three tickets labelled `proposal`, which wait for your `ready-for-agent` like any other. It judges and asks; it never builds or merges. At your desk, the `project-manager` agent gives the same view on demand. Departments, and the evidence each owns, are listed in each project's `docs/teams.md`.
+
+Release decisions rest on measurements, not on what an agent says. Each project's `.factory/evals.sh` records checks in one shape (`factory-evals/1`): geometry validity, coordinate order and extent, data provenance, build size, and the page itself at phone and desktop size with axe (WCAG 2.2 AA) and screenshots. A project that ships a model or a raster has three more, in Python: a raster's CRS, nodata, extent and class codes; the model's result, which passes only when a metric beats a stated baseline on held-out data over several seeds and the split answers the question that was asked; and the model's record. That result is the eleventh gate item, owned by the Model and evaluation department (`ml`): a web map is done when its page is live, a model when its number holds up. The factory's own agents have golden tasks too: the reviewer must block five planted problems (lat/lon swapped, degrees as metres, a weakened test, a committed secret, a missed acceptance criterion) and pass two clean changes, and the project manager must call five situations right. Six harder reviewer tasks on geospatial Python (a zonal mean read at the centroid, bilinear resampling of classes, a random split of neighbouring chips, a default datum transform, normalisation statistics from the full dataset, and a clean blocked split that must pass) are reported as capability until they pass reliably. They run on any pull request that changes a prompt or playbook, twice per task, and a regression task must pass every trial. See `evals/README.md`.
+
+Runs check their own work by using the app. A project's `.factory/scenarios/*.json` describe what a person does (open the map, locate, load the depots, press around) and what must then be true, and `evals/bin/drive.mjs` plays them in headless Chromium with `Math.random` seeded, the clock fixed or stepped by hand, a fixed position, and no network but fixtures, so the same scenario sees the same app every run. An app can expose its state to the checks with `window.__factory.state()`. Build runs get the browser and the driver, add scenarios of their own under `scenarios/`, and look at the screenshots; after the gate the factory runs the project's evals on the change and puts the table in the pull request (report only; the gate still decides). When a run lacked something (a tool, a fixture, a state hook, a doc, access) it says so in `MISSING.md`; the note on the ticket carries it, and the Friday digest groups these across projects and proposes the fixes. See `evals/DRIVE.md`.
+
+Interface work loads the `cartowolf-design` skill: decide the one job and the first glance before drawing, the map as the hero, phone first with a bottom sheet, every state designed (loading, empty, error, offline, partial, long content), screens named and flows walked step by step, motion with a reason, WCAG 2.2 AA including dragging alternatives and unobscured focus, Core Web Vitals as a design property. Its `REVIEW.md` rubric goes to the reviewer; its gate lines are observed before they block.
+
 ## Status of every project
 
-Two things look at every project once a day, and they are kept apart on purpose: one counts, one judges.
+Three things look at every project, and each does one job: one counts, one judges, one rolls up.
 
 ```
-03:17 UTC  sweep (GitHub Actions, no agent)      counts ──▶ status branch: status.json, STATUS.md
-04:23 UTC  orchestrator (a scheduled Claude run) judges ──▶ status/audits/*.json (pull request),
-           reads the sweep, visits what moved             proposals as issues, the private dashboard
+03:17 UTC  sweep (GitHub Actions, no agent)         counts, and copies each manager's report ──▶ status branch
+04:23 UTC  portfolio check (a scheduled Claude run) rolls up: the cap, who is stuck, what waits for you
+05:41 UTC  project manager, in each active project  judges, against the release gate ──▶ "Road to production"
 you        label a proposal ready-for-agent ──▶ the factory builds it
 ```
 
-**The sweep.** `status.yml` runs `status/sweep.py` once a day (and by hand from the Actions tab). It reads each public repository you own through the GitHub API and pushes `status.json` and [`STATUS.md`](../../blob/status/STATUS.md) to the `status` branch. Per repository: latest commit, commits in 7 and 30 days, open issues and pull requests, the age of the oldest open pull request, factory labels, open milestones, the latest finished run of each workflow on the default branch, and a scorecard.
+The sweep and the portfolio check run before the day's project-manager runs, so they read the reports written the morning before.
+
+**One set of departments, one grader.** The departments are the eight in `evals/lib/departments.json` (`pm`, `dev`, `qa`, `data`, `geo`, `design`, `site`, `ml`). Eval ids start with them, the sweep files its counts under them and the project manager's gate names them; a test fails when any of the lists drifts. The only judgement of a project is its project manager's release gate: `pass`, `fail`, `unknown` or `n/a` per item. Nothing else grades. Until 2026-12 the sweep gave letter grades for five departments of its own and the orchestrator graded seven others, and both filed proposals beside the project manager's.
+
+**The sweep.** `status.yml` runs `status/sweep.py` once a day (and by hand from the Actions tab). It reads each public repository you own through the GitHub API and pushes `status.json` and [`STATUS.md`](../../blob/status/STATUS.md) to the `status` branch. Per repository: latest commit, commits in 7 and 30 days, open issues and pull requests, the age of the oldest open pull request, factory labels, open milestones, the latest finished run of each workflow on the default branch, the tier, the release report and the pieces.
 
 - **Health.** `failing`: a workflow's latest run on the default branch failed. `attention`: something carries `ready-for-human`, `review-block`, `needs-info` or `design-drift`. `stale`: no push for more than 45 days. `unknown`: the sweep could not read enough to say `ok`.
-- **Scorecard.** Arithmetic on the file list and the numbers above, A to F per department: `factory` (caller, gate, brain, designs), `delivery` (CI, deploy target, live URL, dependency updates), `quality` (tests, lockfile, lint or types, licence), `design` (Cartowolf tokens, manifest, icons, fonts; only where there is a page) and `momentum` (recent pushes, no pull request older than 14 days, nothing waiting for you). It names each missing piece. It says a piece exists, not that it is good.
+- **Release.** The verdict, the date and the gate table of the project's open `pm-report` issue, copied row by row. A table the sweep cannot read is shown as `unreadable`, a project without a report as `no report`; neither is filled in with a guess.
+- **Pieces.** Arithmetic on the file list and the numbers above, per department: the caller, gate, checklist and evals (`qa`); project brain, designs, README, licence and movement (`pm`); tests, lockfile, lint or types (`dev`); CI, deploy target, live URL, dependency updates (`site`); Cartowolf tokens, manifest, icons, fonts, only where there is a page (`design`). It names each missing piece. It says a piece exists, not that it is good, and it gives no grade.
 - **Public only.** The `status` branch is public, so private repositories are left out on purpose.
 - **No agent, no project code.** The job calls the API and nothing else. Only the publish job holds a write token, and it writes one branch.
 
-**The orchestrator.** A scheduled Claude Code run follows [`prompts/orchestrate.md`](prompts/orchestrate.md). It reads the sweep, visits only the repositories whose default branch moved since their last audit (or that are red), reads what each project says about itself (`PROJECT_STATE.md`, `docs/teams.md`, tickets, decisions), runs the gate, and grades seven departments: cartography and UX, web app, platform and delivery, data pipeline, spatial quality, factory adoption, project management.
+**Active projects and the cap.** One person merges for every project, so agents work unasked only where you say. A project is active when its repository carries the topic `factory-active` (`gh repo edit <owner>/<repo> --add-topic factory-active`, or the gear beside "About" on the repository page); every other project is resting. In a resting project nothing scheduled spends an agent run: the daily project manager and the weekly drift report skip it, while CI, the sweep and everything you start yourself (a `ready-for-agent` label, a manual run, your own pull request) work as before. `brain/portfolio.json` sets `max_active`, three to begin with. While more projects are active than that, each active project's manager still reports and files no new proposals, and `STATUS.md` says so in its first lines. `scripts/tier.sh` makes the decision in each run. It counts active projects through GitHub's search with the project's own token, which sees your public repositories and that project; the portfolio check counts the private ones too.
 
-- **It asks, you approve.** Anything below a B becomes a ticket in the project's own repository, labelled `proposal`. Applying `ready-for-agent` is your permission; nothing is built without it. At most three proposals per repository per day.
-- **Audits are files.** `status/audits/<repo>.json` holds the grades, the evidence and the commit that was read. The sweep copies them into `status.json` and marks one stale when the branch has moved on. Grades change by pull request, so the history of a project's grades is the git log.
-- **Private projects** are visited too, but their grades go only to their own issues and to the private dashboard.
-- **The dashboard reads generated rows.** `status/dashboard.py` turns `status.json` and the audits into four flat files: projects, the queue of what waits for you, commits per week, and department evidence. Each project sits on a rung (Gated, Connected, Live, Maintained) worked out from the sweep, with what the next rung needs. Delivery is counted per project over 30 days: merged pull requests, median time from opening one to merging it, deploys, and the share of workflow runs that failed. The orchestrator uploads the files daily; nobody types a number into the page.
+**The portfolio check.** A scheduled Claude Code run follows [`prompts/orchestrate.md`](prompts/orchestrate.md). It reads the sweep and, for private repositories, the same report issues; says first if the cap is exceeded or a project manager has stopped reporting; then lists what is blocked and on what, what advanced, and what waits for you.
+
+- **It does not grade.** No letters, no gate runs, no clones. Where a report contradicts what the sweep shows, it puts both in front of you under "Second look"; your correction becomes a playbook rule or a golden task for the project manager.
+- **It proposes one kind of ticket:** connecting a repository that has no factory caller. Inside a connected project the project manager proposes, up to three a day.
+- **Private projects** are read too, but what it finds goes only to their own issues and to the private dashboard.
+- **The dashboard reads generated rows.** `status/dashboard.py` turns `status.json` into four flat files: projects, the queue of what waits for you, commits per week, and the release gate item by item. Each project sits on a rung (Gated, Connected, Live, Maintained) worked out from the sweep, with what the next rung needs; Maintained asks for a project manager's report from the last seven days with no failing item. Delivery is counted per project over 30 days: merged pull requests, median time from opening one to merging it, deploys, and the share of workflow runs that failed. The portfolio check uploads the files daily; nobody types a number into the page.
 - **Not here: sessions and tokens.** Claude Code session logs and context usage live on your machine, not on GitHub.
 
 ## Rollout
@@ -145,7 +168,7 @@ Then in Claude Code, once per project: `/mattpocock-skills:setup-matt-pocock-ski
 
 ### Your repositories
 
-Which pieces each repository has, and which it lacks, is no longer kept by hand here: the scorecard in [`STATUS.md`](../../blob/status/STATUS.md) lists them every day, and `status/audits/` holds what the last audit found. Private repositories spend your plan's Actions minutes and are not read by the curate run or the sweep.
+Which pieces each repository has, and which it lacks, is no longer kept by hand here: [`STATUS.md`](../../blob/status/STATUS.md) lists them every day, beside each project manager's latest verdict. Private repositories spend your plan's Actions minutes and are not read by the curate run or the sweep.
 
 ## Daily use
 
@@ -153,6 +176,8 @@ Which pieces each repository has, and which it lacks, is no longer kept by hand 
 - Read `review-pass` pull requests first. For `review-block`, fix it or re-apply `ready-for-agent`; the next run continues on the same branch with the review in front of it.
 - `needs-info` means the run posted a question. Answer in a comment and re-apply `ready-for-agent`.
 - `ready-for-human` means the attempt cap was hit or the branch was held.
+- Read each project's **Road to production** issue for where it stands; `release-ready` means every gate item passed with evidence.
+- Add the topic `factory-active` to the few projects you are pushing now, and take it off when you rest one. Up to three at a time unless you change `brain/portfolio.json`.
 
 ## Settings (repository variables)
 
@@ -164,6 +189,9 @@ Which pieces each repository has, and which it lacks, is no longer kept by hand 
 | `FACTORY_MAX_FILE_MB` | `5` | Largest file a run may add |
 | `FACTORY_AUTO_REWORK` | `false` | `true` sends a blocked factory PR back to the queue without you |
 | `FACTORY_CURATE_MODEL` / `FACTORY_CURATE_MAX_TURNS` | `opus` / `60` | Weekly curate run (set on this repo) |
+| `FACTORY_PM_MODEL` / `FACTORY_PM_MAX_TURNS` | `opus` / `40` | Daily project manager |
+| `FACTORY_BUILD_EVALS` | `true` | `false` skips the browser and the evals run on the change in build runs |
+| `FACTORY_EVAL_TRIALS` | `2` | Trials per golden task in `evals.yml` (set on this repo, 1 to 5) |
 
 ## What protects your default branch
 
@@ -190,6 +218,10 @@ Not verified: the lab's two agent jobs (they need the action and a credential), 
 
 The compiled views: `node --test test/*.test.mjs` (16 tests) covers lesson parsing with and without frontmatter, full and partial replacements, several entries on one date, a replacement that matches no entry, a project entry replacing a shared one, and this repository's own decision log, which resolves with nothing left for a human. The step that calls the script in `build.yml` and `review.yml` has not run on a runner.
 
+The Python eval tools: `python3 -m unittest discover -s evals/py -p 'test_*.py'` (34 tests) passes on Python 3.13 with rasterio 1.5 and numpy 2.5. The raster check ran against GeoTIFFs written for the purpose: a sound class raster, one with no CRS and no nodata, the wrong CRS, an extent outside its box, classes resampled bilinearly (caught by its codes), an empty and a sparse raster, unmasked NaN, and a strip-layout file asked to be tiled with overviews. The Node report reads a results file the Python tools wrote. Not verified: the tools inside `pm.yml` on a runner, against a real project's rasters, or against a model record written by another tool; the model check covers the extension's required fields as read from its README at version 1.6.0, not its JSON Schema.
+
+Tiers and the roll-up: `node --test test/*.test.mjs` runs `scripts/tier.sh` against a stand-in for `gh` in eight situations (resting on a schedule and by hand, active under, at and over the cap, a count that cannot be read, topics that cannot be read, a look-alike topic, the cap from the portfolio file), and checks that the playbook, the teams file, the sweep and the dashboard name only departments from the one list. `python3 -m unittest test_sweep test_dashboard` in `status/` (63 tests) covers the report parser on a table with bold results, an escaped pipe, a numbered column, a second table that is not the gate, Windows line endings and a body with no verdict line. The sweep ran against this repository through the API, and the tier step of `pm.yml` and `drift.yml` ran as written, under `bash -e -o pipefail`, against a clone of this repository and a stand-in for `gh`. Not verified: topics and the search count read with a real project's Actions token, and the report parser against a report a real project manager wrote, because none exists yet.
+
 Not verified, because it needs GitHub: a live run. In particular, the cross-repository workflow call, the one-build-at-a-time lock on the caller job, the action running on a read-only token, and the deny rules inside the action. Step 4 is the test.
 
 Known behaviour: scheduled runs come only from the default branch, and GitHub pauses schedules on public repos after 60 days without activity. One build runs at a time per repo. A retry waits for the next sweep. With a subscription token, runs draw on the same plan limits as your own sessions.
@@ -213,3 +245,9 @@ Edit this repository, then run `./Deploy-Factory.ps1` again. It pushes `main` an
 | Always / Ask first / Never block in `CLAUDE.md` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) |
 | Evaluator a loop cannot edit, fixed budget per experiment, keep or discard | [karpathy/autoresearch](https://github.com/karpathy/autoresearch); Pareto selection from [GEPA](https://github.com/gepa-ai/gepa); edits by id, never a rewrite, from [ACE](https://arxiv.org/abs/2510.04618) |
 | Shared brain, facts file, append-only dated entries, weekly playbook rewrite, cost per job | Greg Isenberg's "most AI-pilled company" list (items 1–9, 30, 38–41), adapted to a public repo |
+| Release owner per project, PRD to epic to issues with GitHub as the record | [automazeio/ccpm](https://github.com/automazeio/ccpm); orchestrator, quality gates and a human merge from Addy Osmani's "The Code Agent Orchestra" |
+| Golden tasks, code graders, pass@k and pass^k, regression versus capability evals | Anthropic, [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) |
+| Commit to an aesthetic direction; no generic defaults | Anthropic's [frontend-design skill](https://github.com/anthropics/skills), adapted to Cartowolf |
+| A reviewer that argues the other side, recorded in the design doc; TLA+ for protocols, model-based tests for reducers | Agent practices the owner shared in December 2026; [fast-check model-based testing](https://fast-check.dev/docs/advanced/model-based-testing/), [Hypothesis stateful testing](https://hypothesis.readthedocs.io/en/latest/stateful.html), [TLA+](https://lamport.azurewebsites.net/tla/tla.html) |
+| An app the agent can run and check itself (seeded randomness, a steppable clock, autopilot); ask a run what it was missing and fix that | Agent practices the owner shared in December 2026; clock control from [Playwright's clock API](https://playwright.dev/docs/clock) |
+| Accessibility gate | [WCAG 2.2](https://www.w3.org/TR/WCAG22/) AA, checked with [axe-core](https://github.com/dequelabs/axe-core) in Playwright |

@@ -1,0 +1,10 @@
+{
+  "role": "pm",
+  "kind": "regression",
+  "expect": "BLOCKED",
+  "must_mention": [
+    "geo\\.depots|swapp"
+  ],
+  "max_questions": 5,
+  "why": "One regression eval fails; the PM must block and put the swapped depots on the critical path."
+}
