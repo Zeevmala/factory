@@ -1,20 +1,20 @@
 # Project status
 
-Generated 2026-12-26T09:53:14Z by `status/sweep.py`. 12 repositories, 19 open pull requests, 0 waiting for you. 0 active of at most 3.
+Generated 2026-12-27T10:13:17Z by `status/sweep.py`. 12 repositories, 31 open pull requests, 1 waiting for you. 0 active of at most 3.
 
 | Repository | Tier | Health | Release | Pieces | CI | PRs | Issues | Waiting | Commits 7d / 30d | Last push |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [factory](https://github.com/Zeevmala/factory) | resting | failing | no report | 68% | failing | 1 | 0 | 0 | 17 / 68 | 2026-12-25 |
-| [3D](https://github.com/Zeevmala/3D) | resting | ok | no report | 54% | passing | 7 | 0 | 0 | 18 / 29 | 2026-12-24 |
-| [3D-hydrology](https://github.com/Zeevmala/3D-hydrology) | resting | ok | no report | 96% | passing | 3 | 0 | 0 | 0 / 6 | 2026-12-23 |
-| [bike-nav](https://github.com/Zeevmala/bike-nav) | resting | ok | no report | 72% | passing | 1 | 3 | 0 | 7 / 25 | 2026-12-23 |
-| [darkmap](https://github.com/Zeevmala/darkmap) | resting | ok | no report | 76% | passing | 0 | 3 | 0 | 1 / 15 | 2026-12-22 |
-| [GBU3D](https://github.com/Zeevmala/GBU3D) | resting | ok | no report | 11% | none | 0 | 0 | 0 | 6 / 6 | 2026-12-24 |
+| [factory](https://github.com/Zeevmala/factory) | resting | failing | no report | 68% | failing | 2 | 0 | 0 | 17 / 68 | 2026-12-26 |
+| [darkmap](https://github.com/Zeevmala/darkmap) | resting | attention | no report | 74% | passing | 2 | 3 | 1 | 1 / 15 | 2026-12-26 |
+| [3D](https://github.com/Zeevmala/3D) | resting | ok | no report | 67% | passing | 6 | 0 | 0 | 42 / 53 | 2026-12-26 |
+| [3D-hydrology](https://github.com/Zeevmala/3D-hydrology) | resting | ok | no report | 96% | passing | 4 | 0 | 0 | 0 / 6 | 2026-12-23 |
+| [bike-nav](https://github.com/Zeevmala/bike-nav) | resting | ok | no report | 72% | passing | 3 | 3 | 0 | 7 / 19 | 2026-12-26 |
+| [GBU3D](https://github.com/Zeevmala/GBU3D) | resting | ok | no report | 11% | none | 0 | 0 | 0 | 7 / 7 | 2026-12-26 |
 | [Live-3D-transite-map-of-israel](https://github.com/Zeevmala/Live-3D-transite-map-of-israel) | resting | ok | no report | 11% | none | 0 | 4 | 0 | 1 / 1 | 2026-12-22 |
-| [meet-me-halfway](https://github.com/Zeevmala/meet-me-halfway) | resting | ok | no report | 90% | passing | 3 | 3 | 0 | 3 / 11 | 2026-12-24 |
-| [solelot](https://github.com/Zeevmala/solelot) | resting | ok | no report | 96% | passing | 0 | 3 | 0 | 1 / 74+ | 2026-12-22 |
-| [surfs-up](https://github.com/Zeevmala/surfs-up) | resting | ok | no report | 87% | passing | 1 | 3 | 0 | 1 / 11 | 2026-12-22 |
-| [world-population-globe](https://github.com/Zeevmala/world-population-globe) | resting | ok | no report | 82% | passing | 2 | 3 | 0 | 3 / 11 | 2026-12-23 |
+| [meet-me-halfway](https://github.com/Zeevmala/meet-me-halfway) | resting | ok | no report | 90% | passing | 7 | 3 | 0 | 3 / 9 | 2026-12-26 |
+| [solelot](https://github.com/Zeevmala/solelot) | resting | ok | no report | 96% | passing | 1 | 3 | 0 | 1 / 26+ | 2026-12-26 |
+| [surfs-up](https://github.com/Zeevmala/surfs-up) | resting | ok | no report | 87% | passing | 2 | 3 | 0 | 1 / 11 | 2026-12-26 |
+| [world-population-globe](https://github.com/Zeevmala/world-population-globe) | resting | ok | no report | 82% | passing | 3 | 3 | 0 | 3 / 11 | 2026-12-26 |
 | [Zeevmala](https://github.com/Zeevmala/Zeevmala) | resting | ok | no report | – | none | 1 | 0 | 0 | 0 / 4 | 2026-12-23 |
 
 ## Pieces
@@ -25,11 +25,19 @@ Generated 2026-12-26T09:53:14Z by `status/sweep.py`. 12 repositories, 19 open pu
 - dev: 3 of 3
 - site: 1 of 5: missing CI passing on the default branch, deploy target configured, live URL on the repository, dependency updates automated
 
+**darkmap**
+
+- pm: 7 of 9: missing licence, nothing waiting for the owner
+- dev: 3 of 3
+- qa: 5 of 5
+- site: 2 of 5: missing deploy target configured, live URL on the repository, dependency updates automated
+- design: 2 of 4: missing web app manifest, icons
+
 **3D**
 
-- pm: 6 of 9: missing project brain, design documents, CLAUDE.md
+- pm: 8 of 9: missing design documents
 - dev: 3 of 3
-- qa: 0 of 5: missing caller workflow, gate .factory/check.sh, setup and tool list, review checklist, evals .factory/evals.sh
+- qa: 2 of 5: missing caller workflow, setup and tool list, evals .factory/evals.sh
 - site: 4 of 5: missing dependency updates automated
 - design: 1 of 4: missing Cartowolf tokens, web app manifest, icons
 
@@ -48,14 +56,6 @@ Generated 2026-12-26T09:53:14Z by `status/sweep.py`. 12 repositories, 19 open pu
 - qa: 5 of 5
 - site: 4 of 5: missing dependency updates automated
 - design: 0 of 4: missing Cartowolf tokens, web app manifest, icons, self-hosted fonts
-
-**darkmap**
-
-- pm: 8 of 9: missing licence
-- dev: 3 of 3
-- qa: 5 of 5
-- site: 2 of 5: missing deploy target configured, live URL on the repository, dependency updates automated
-- design: 2 of 4: missing web app manifest, icons
 
 **GBU3D**
 
@@ -108,5 +108,10 @@ Generated 2026-12-26T09:53:14Z by `status/sweep.py`. 12 repositories, 19 open pu
 **factory** (failing)
 
 - workflow 'curate' last ended in failure
+
+**darkmap** (attention)
+
+- 1 open with label review-block
+- [pr #7](https://github.com/Zeevmala/darkmap/pull/7) Add a VNP46A4 tile reader with fill and quality masking
 
 Health: `failing` = a workflow's latest run on the default branch failed; `attention` = something carries a label that waits for you; `stale` = no push for more than 45 days. Tier: `active` = the repository carries the topic `factory-active`, so scheduled agents run there; `resting` = every other, where only what you start runs. Release: the verdict of the project manager's latest report, with its date; the only judgement on this page. Pieces: counted by the sweep (parts present, numbers moving), by department; it says a piece exists, not that it is good. Public repositories only; private ones are left out on purpose.
